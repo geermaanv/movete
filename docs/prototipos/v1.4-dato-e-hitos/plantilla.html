@@ -25,13 +25,19 @@ button{font:inherit;cursor:pointer;user-select:none}
 
     <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
       <sc-for list="{{tiles}}" as="t" hint-placeholder-count="12">
-        <button onClick="{{t.tap}}" onPointerDown="{{t.down}}" onPointerUp="{{cancel}}" onPointerLeave="{{cancel}}" onContextMenu="{{noMenu}}" aria-label="{{t.aria}}" style="height: 76px; border: {{t.border}}; border-radius: 14px; background: {{t.bg}}; color: {{t.fg}}; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left">
-          <span style="height: 20px; display: flex; align-items: center">
+        <button onClick="{{t.tap}}" onPointerDown="{{t.down}}" onPointerUp="{{cancel}}" onPointerLeave="{{cancel}}" onContextMenu="{{noMenu}}" aria-label="{{t.aria}}" style="height: 84px; border: {{t.border}}; border-radius: 14px; background: {{t.bg}}; color: {{t.fg}}; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left">
+          <span style="width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 4px">
+            <span style="font-size: 13px; font-weight: 600; line-height: 1.2">{{t.name}}</span>
+            <span style="height: 18px; flex-shrink: 0; display: flex; align-items: center">
             <sc-if value="{{t.isOk}}" hint-placeholder-val="{{false}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg></sc-if>
             <sc-if value="{{t.isNo}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if>
             <sc-if value="{{t.isSkip}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"></path></svg></sc-if>
+            </span>
           </span>
-          <span style="font-size: 13px; font-weight: 600; line-height: 1.2">{{t.name}}</span>
+          <span style="width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 4px; font-size: 12px; font-variant-numeric: tabular-nums">
+            <span style="opacity: 0.85">{{t.qty}}</span>
+            <span style="font-weight: 600">{{t.stat}}</span>
+          </span>
         </button>
       </sc-for>
     </div>
@@ -156,7 +162,7 @@ button{font:inherit;cursor:pointer;user-select:none}
   </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"diaTipico":{"editor":"enum","options":["5","6","7","8","9"],"default":"7"},"malasana":{"editor":"enum","options":["real","a un día del hito"],"default":"a un día del hito"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"diaTipico":{"editor":"enum","options":["5","6","7","8","9"],"default":"7"},"malasana":{"editor":"enum","options":["real","a un día del hito"],"default":"a un día del hito"},"datoCasilla":{"editor":"enum","options":["últimos 30 días + flecha","días seguidos","% del año"],"default":"últimos 30 días + flecha"},"$preview":{"width":390,"height":844}}'>
 var DAYS = __DAYS__;
 var S = {}; for (var k in DAYS) S[k] = new Set(DAYS[k].split(',').map(Number));
 var TODAY = 713;
@@ -202,6 +208,7 @@ var ITEMS = [
     fact: 'En 24 estudios, el tai chi no tuvo eventos graves atribuidos: es de lo más seguro que hay.', src: 'NIH NCCIH · moderada',
     hitos: [AUTO, { day: 84, teaser: 'menos caídas', text: 'El tai chi reduce alrededor de 20% la cantidad de personas mayores que se caen.', src: 'NIH NCCIH · alta' }] }
 ];
+var QTY = { sentadilla: '21', menton: '10', malasana: '60 s', sinpan: 'evitar' };
 var ANCHORS = ['al levantarme', 'después del café', 'después de desayunar', 'al cerrar la compu', 'después de almorzar', 'antes de cenar', 'al acostarme'];
 var ANCHOR0 = { sentadilla: 'después del café', malasana: 'al cerrar la compu', lectura: 'al acostarme', pasos: 'después de almorzar', menton: 'después del café', ruido: 'al acostarme' };
 var NEXT = { '': 'ok', ok: 'no', no: 'skip', skip: '' };
@@ -211,6 +218,15 @@ var LOOK = {
   no: { bg: '#ece9e1', fg: '#8a3b2c', border: '1px solid #ece9e1', word: 'no' },
   skip: { bg: '#f6f5f1', fg: '#6b6a66', border: '1px dashed #b9b5aa', word: 'salteado' }
 };
+// Dato de la casilla: cómo viene el hábito.
+function tileStat(it, todayOk, kind) {
+  if (!it.data) return todayOk ? (kind === 'días seguidos' ? '1 seguido' : kind === '% del año' ? '' : '1/30') : '';
+  var set = S[it.data], has = function (d) { return d === TODAY ? todayOk : set.has(d); };
+  if (kind === 'días seguidos') { var n = 0, d = todayOk ? TODAY : TODAY - 1; while (has(d)) { n++; d--; } return n === 1 ? '1 seguido' : n + ' seguidos'; }
+  if (kind === '% del año') { var y0 = 365, c = 0; for (var q = y0; q <= TODAY; q++) if (has(q)) c++; return Math.round(c / (TODAY - y0 + 1) * 100) + '% del año'; }
+  var a = 0, b = 0; for (var k = 0; k < 30; k++) { if (has(TODAY - k)) a++; if (has(TODAY - 30 - k)) b++; }
+  return a + '/30 ' + (a - b >= 2 ? '↑' : b - a >= 2 ? '↓' : '→');
+}
 // Días en verde antes de hoy. Los hábitos sin historial en este prototipo arrancan en 0.
 function baseTotal(it, malasanaMode) {
   if (it.id === 'malasana' && malasanaMode !== 'real') return 65;
@@ -296,7 +312,7 @@ var SOST_INICIO = { fact: 'Arranca una semana nueva: las fechas de comienzo (lun
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { st: ITEMS.map(function () { return ''; }), dato: -1, dato2: -1, hito: null, key: '' }; this.anc = Object.assign({}, ANCHOR0); this.det = -1; this.timer = null; this.long = false; }
   renderVals() {
-    var self = this, typical = Number(this.props.diaTipico ?? '7'), mode = this.props.malasana ?? 'a un día del hito';
+    var self = this, typical = Number(this.props.diaTipico ?? '7'), mode = this.props.malasana ?? 'a un día del hito', statKind = this.props.datoCasilla ?? 'últimos 30 días + flecha';
     var key = typical + '|' + mode;
     var s = this.state.key === key ? this.state : { st: ITEMS.map(function () { return ''; }), dato: -1, dato2: -1, hito: null };
     var st = s.st, target = typical + 1;
@@ -304,7 +320,7 @@ class Component extends DCLogic {
     var tiles = ITEMS.map(function (it, i) {
       var v = st[i], L = LOOK[v];
       var an = self.anc[it.id];
-      return { name: it.name, bg: L.bg, fg: L.fg, border: L.border, isOk: v === 'ok', isNo: v === 'no', isSkip: v === 'skip', aria: it.name + ': ' + L.word + (an ? ', ' + an : ''),
+      return { qty: QTY[it.id] || '', stat: tileStat(it, v === 'ok', statKind), name: it.name, bg: L.bg, fg: L.fg, border: L.border, isOk: v === 'ok', isNo: v === 'no', isSkip: v === 'skip', aria: it.name + ': ' + L.word + (an ? ', ' + an : ''),
         down: function () { self.long = false; clearTimeout(self.timer); self.timer = setTimeout(function () { self.long = true; self.det = i; self.setState({ key: key, st: st, dato: s.dato, dato2: s.dato2, hito: s.hito }); }, 500); },
         tap: function () {
           clearTimeout(self.timer); if (self.long) { self.long = false; return; }

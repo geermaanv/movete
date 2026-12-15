@@ -22,13 +22,13 @@ Decisiones tomadas:
 - **Métricas en el detalle** (como Loop y la pantalla de detalle de la app): progresión del ejercicio (objetivo de hoy, semana que viene, mínimo en viaje), resumen (puntaje, vs. hace un mes, últimos 30 días, total), calendario de 18 semanas, puntaje por mes, días por mes, por día de la semana (últimos 4 meses) y tramos más largos. El verde de hoy suma al instante.
 - **Cómo sostener hábitos** (13 datos verificados, sin "21 días" ni lo no verificado): tarjeta "Un día que no" al marcar un no (en la app, también al día siguiente); en el detalle, "Para sostenerlo" o "Un día que no" según el estado, y el dato del ancla (Keller 2021) bajo "Lo hago después de…"; "Comienzo" solo los lunes o el día 1.
 
-Prototipo publicado (versión 1797368589-7ac8) y probado: `node pruebas/proto14_test.js`.
+Prototipo publicado (versión 1797371456-8753) y probado: `node pruebas/proto14_test.js`.
 
 Validado por el usuario e implementado en la app (v1.4.0). Pendiente: que lo pruebe en el teléfono.
 
 ## Ideas anotadas (sin empezar)
 
-- Cada casilla muestra cómo viene el hábito: recomendado "últimos 30 días + flecha".
+- **Dato en la casilla** (en prototipo, falta elegir): cantidad (21, 60 s, evitar) y cómo viene el hábito. Tweak `datoCasilla` en el canvas: "últimos 30 días + flecha" (recomendado: no se corta), "días seguidos" (racha: un día en no la pone en 0) o "% del año" (engaña si el hábito empezó a mitad de año).
 
 ## Dónde está cada cosa
 
