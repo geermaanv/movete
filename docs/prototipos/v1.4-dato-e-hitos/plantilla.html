@@ -80,6 +80,56 @@ button{font:inherit;cursor:pointer;user-select:none}
           <button onClick="{{o.pick}}" style="border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.fg}}; border-radius: 12px; min-height: 44px; font-size: 14px; font-weight: 600">{{o.label}}</button>
         </sc-for>
       </div>
+      <sc-if value="{{d.isEx}}" hint-placeholder-val="{{true}}">
+      <div style="background: #fff; border: 1px solid #e3e1da; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 700">Progresión</h2>
+        <sc-for list="{{d.prog}}" as="p" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; gap: 10px; font-size: 14px"><span>{{p.k}}</span><span style="color: #3d3c38; text-align: right">{{p.v}}</span></div></sc-for>
+        <p style="margin: 0; font-size: 12px; color: #5f5e5a">Sube solo si pudiste hablar todo el tiempo y la técnica fue limpia. Si costó, se mantiene.</p>
+      </div>
+      </sc-if>
+      <h2 style="margin: 6px 0 0; font-size: 16px; font-weight: 700">Resumen</h2>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; background: #fff; border: 1px solid #e3e1da; border-radius: 14px; padding: 12px">
+        <sc-for list="{{d.overview}}" as="o" hint-placeholder-count="4">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 18px; font-weight: 700; color: {{o.color}}">{{o.v}}</span><span style="font-size: 12px; color: #5f5e5a; text-align: center">{{o.k}}</span></div>
+        </sc-for>
+      </div>
+      <span style="font-size: 12px; color: #5f5e5a; line-height: 1.4">Puntaje como en Loop: sube con cada día hecho y baja de a poco; un día salteado no lo mueve.</span>
+      <sc-if value="{{d.hasData}}" hint-placeholder-val="{{true}}">
+      <h2 style="margin: 6px 0 0; font-size: 16px; font-weight: 700">Calendario</h2>
+      <div style="background: #fff; border: 1px solid #e3e1da; border-radius: 14px; padding: 12px; display: flex; gap: 3px; justify-content: space-between" role="img" aria-label="Últimas 18 semanas">
+        <sc-for list="{{d.cal}}" as="wk" hint-placeholder-count="18">
+          <div style="display: flex; flex-direction: column; gap: 3px">
+            <sc-for list="{{wk.days}}" as="c" hint-placeholder-count="7"><div style="width: 14px; height: 14px; border-radius: 3px; background: {{c}}"></div></sc-for>
+          </div>
+        </sc-for>
+      </div>
+      <h2 style="margin: 6px 0 0; font-size: 16px; font-weight: 700">Puntaje por mes</h2>
+      <div style="background: #fff; border: 1px solid #e3e1da; border-radius: 14px; padding: 12px">
+        <div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); height: 110px; background: linear-gradient(#eeece6, #eeece6) 0 10px / 100% 1px no-repeat, linear-gradient(#eeece6, #eeece6) 0 55px / 100% 1px no-repeat, linear-gradient(#eeece6, #eeece6) 0 100px / 100% 1px no-repeat" role="img" aria-label="Puntaje de los últimos 12 meses">
+          <sc-for list="{{d.scoreDots}}" as="p" hint-placeholder-count="12"><div style="position: relative"><div style="position: absolute; left: 50%; bottom: {{p.b}}; width: 9px; height: 9px; margin-left: -4px; border-radius: 50%; background: #2f7d5b"></div><span style="position: absolute; left: 0; right: 0; bottom: {{p.lb}}; text-align: center; font-size: 10px; color: #5f5e5a">{{p.v}}</span></div></sc-for>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); font-size: 11px; color: #5f5e5a; text-align: center"><sc-for list="{{d.months}}" as="m" hint-placeholder-count="12"><span>{{m}}</span></sc-for></div>
+      </div>
+      <h2 style="margin: 6px 0 0; font-size: 16px; font-weight: 700">Días por mes</h2>
+      <div style="background: #fff; border: 1px solid #e3e1da; border-radius: 14px; padding: 12px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; align-items: end; height: 150px; box-sizing: border-box">
+        <sc-for list="{{d.hist}}" as="h" hint-placeholder-count="12">
+          <div style="display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; height: 100%"><span style="font-size: 11px; color: #2f7d5b; font-weight: 600">{{h.n}}</span><div style="width: 100%; height: {{h.h}}; background: #2f7d5b; border-radius: 3px 3px 0 0"></div><span style="font-size: 11px; color: #5f5e5a">{{h.m}}</span></div>
+        </sc-for>
+      </div>
+      <h2 style="margin: 6px 0 0; font-size: 16px; font-weight: 700">Por día de la semana</h2>
+      <div style="background: #fff; border: 1px solid #e3e1da; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 5px">
+        <sc-for list="{{d.freq}}" as="r" hint-placeholder-count="7">
+          <div style="display: grid; grid-template-columns: 34px minmax(0, 1fr) 40px; align-items: center; gap: 8px; font-size: 12px"><span style="color: #5f5e5a">{{r.k}}</span><div style="height: 10px; background: #eeece6; border-radius: 5px"><div style="width: {{r.w}}; height: 10px; background: #2f7d5b; border-radius: 5px"></div></div><span style="text-align: right">{{r.v}}</span></div>
+        </sc-for>
+        <p style="margin: 4px 0 0; font-size: 13px; color: #3d3c38">{{d.freqTxt}}</p>
+      </div>
+      <h2 style="margin: 6px 0 0; font-size: 16px; font-weight: 700">Tramos más largos</h2>
+      <div style="background: #fff; border: 1px solid #e3e1da; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+        <sc-for list="{{d.streaks}}" as="s" hint-placeholder-count="4">
+          <div style="display: grid; grid-template-columns: 82px minmax(0, 1fr); align-items: center; gap: 8px"><span style="font-size: 12px; color: #5f5e5a">{{s.from}}</span><div style="width: {{s.w}}; background: #d9d6cc; border-radius: 4px; font-size: 12px; font-weight: 600; padding: 3px 6px; box-sizing: border-box">{{s.n}} días</div></div>
+        </sc-for>
+      </div>
+      </sc-if>
       <div style="background: #fff; border: 1px solid #e3e1da; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
         <h2 style="margin: 0; font-size: 15px; font-weight: 700">Lo hago después de…</h2>
         <div style="display: flex; flex-wrap: wrap; gap: 6px">
@@ -185,6 +235,52 @@ function mineOf(it, today) {
   var c = today ? 1 : 0; for (var q = 1; q < 30; q++) if (S[it.data].has(TODAY - q)) c++;
   return it.name + ': ' + c + ' de los últimos 30 días en verde.';
 }
+// Métricas del detalle, como en Loop y en la pantalla de detalle de la app.
+var MON = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+var WD = ['lun','mar','mié','jue','vie','sáb','dom'];
+var WDL = ['lunes','martes','miércoles','jueves','viernes','sábados','domingos'];
+var EX = { sentadilla: { unit: 'en el día', start: 21, inc: 1, min: 5 }, menton: { unit: 'en el día', start: 10, inc: 1 }, malasana: { unit: 's en el día', start: 60, inc: 10, min: 30 } };
+function dObj(i) { return new Date(Date.UTC(2025, 0, 1) + i * 864e5); }
+function wdOf(i) { return (dObj(i).getUTCDay() + 6) % 7; }
+function monthIdx(i) { var x = dObj(i); return x.getUTCFullYear() * 12 + x.getUTCMonth(); }
+function fmtShort(i) { var x = dObj(i); return x.getUTCDate() + ' ' + MON[x.getUTCMonth()] + ' ' + String(x.getUTCFullYear()).slice(2); }
+function statsOf(set, todayMark) {
+  var m = Math.pow(0.5, 1 / 13), sc = 0, scoreAt = {};
+  for (var i = 0; i <= TODAY; i++) { if (!(i === TODAY && todayMark === 'skip')) sc = sc * m + (set.has(i) ? 1 : 0) * (1 - m); scoreAt[i] = sc; }
+  var cur = monthIdx(TODAY), months = []; for (var k = 11; k >= 0; k--) months.push(cur - k);
+  var scores = months.map(function (mi) { var s = 0, n = 0; for (var i = 0; i <= TODAY; i++) if (monthIdx(i) === mi) { s += scoreAt[i]; n++; } return n ? s / n : 0; });
+  var hist = months.map(function (mi) { var n = 0; set.forEach(function (i) { if (monthIdx(i) === mi) n++; }); return n; });
+  var maxH = Math.max.apply(null, hist.concat([1]));
+  var cal = [], start = TODAY - wdOf(TODAY) - 17 * 7;
+  for (var w = 0; w < 18; w++) { var days = []; for (var dd = 0; dd < 7; dd++) { var j = start + w * 7 + dd; days.push(j > TODAY ? 'transparent' : set.has(j) ? '#2f9e6b' : (j === TODAY && todayMark === 'no') ? '#c9b9a8' : '#e9e7e0'); } cal.push({ days: days }); }
+  // Por día de la semana: últimos 4 meses, igual que el dato de la app.
+  var cnt = [0,0,0,0,0,0,0], tot = [0,0,0,0,0,0,0], first = Math.min.apply(null, Array.from(set).concat([TODAY]));
+  for (var q = Math.max(first, TODAY - 119); q <= TODAY; q++) { tot[wdOf(q)]++; if (set.has(q)) cnt[wdOf(q)]++; }
+  var rate = cnt.map(function (c, k2) { return tot[k2] ? c / tot[k2] : 0; });
+  var best = rate.indexOf(Math.max.apply(null, rate)), worst = rate.indexOf(Math.min.apply(null, rate));
+  var runs = [], run = 0, rs = 0;
+  for (var r = first; r <= TODAY + 1; r++) { if (set.has(r)) { if (!run) rs = r; run++; } else if (run) { runs.push({ n: run, s: rs }); run = 0; } }
+  runs.sort(function (a, b) { return b.n - a.n || b.s - a.s; });
+  var top = runs.slice(0, 4), tmax = top.length ? top[0].n : 1;
+  var last30 = 0; for (var z = TODAY - 29; z <= TODAY; z++) if (set.has(z)) last30++;
+  var pct = function (x) { return Math.round(x * 100) + '%'; };
+  var sgn = function (x) { var v = Math.round(x * 100); return (v > 0 ? '+' : '') + v + '%'; };
+  return {
+    overview: [
+      { k: 'puntaje', v: pct(scoreAt[TODAY]), color: '#2f7d5b' },
+      { k: 'vs. hace un mes', v: sgn(scoreAt[TODAY] - (scoreAt[TODAY - 30] || 0)), color: '#1d1d1b' },
+      { k: 'últimos 30 días', v: String(last30), color: '#1d1d1b' },
+      { k: 'total', v: String(set.size), color: '#1d1d1b' }
+    ],
+    scoreDots: scores.map(function (v) { return { b: Math.round(6 + v * 90) + 'px', lb: Math.round(17 + v * 90) + 'px', v: String(Math.round(v * 100)) }; }),
+    hist: hist.map(function (n, k3) { return { n: n ? String(n) : '', h: Math.round(90 * n / maxH) + 'px', m: MON[months[k3] % 12].slice(0, 1).toUpperCase() }; }),
+    months: months.map(function (mi) { return MON[mi % 12].slice(0, 1).toUpperCase(); }),
+    cal: cal,
+    freq: WD.map(function (k4, i4) { return { k: k4, w: Math.round(rate[i4] * 100) + '%', v: pct(rate[i4]) }; }),
+    freqTxt: set.size ? 'Últimos 4 meses: los ' + WDL[best] + ' lo hacés el ' + pct(rate[best]) + ' de las veces; los ' + WDL[worst] + ', el ' + pct(rate[worst]) + '.' : '',
+    streaks: top.map(function (x) { return { from: fmtShort(x.s), n: String(x.n), w: Math.max(22, Math.round(100 * x.n / tmax)) + '%' }; })
+  };
+}
 // Cómo sostener hábitos: solo datos verificados (docs/investigacion/notas/Hitos de hábitos para movete/sostener_habitos.md).
 var SOST_NO = [
   { fact: 'Un día sin hacerlo no borra lo que venís construyendo: en un estudio, saltear una vez no cambió la formación del hábito.', src: 'Lally y otros 2010, Eur J Soc Psychol · moderada' },
@@ -255,7 +351,13 @@ class Component extends DCLogic {
       var di = this.det, dit = ITEMS[di], dv = st[di], DL = LOOK[dv], an = self.anc[dit.id];
       var tot = baseTotal(dit, mode) + (dv === 'ok' ? 1 : 0);
       var nh = hitosOf(dit, mode).filter(function (x) { return x.day > tot; })[0];
+      var dset = new Set(dit.data ? Array.from(S[dit.data]).filter(function (x) { return x < TODAY; }) : []); if (dv === 'ok') dset.add(TODAY);
+      var ds = statsOf(dset, dv), ex = EX[dit.id];
+      if (dit.id === 'malasana' && mode !== 'real') ds.overview[3].v = String(tot);
       d = { name: dit.name, bg: dv === '' ? '#ffffff' : DL.bg, fg: DL.fg,
+        overview: ds.overview, scoreDots: ds.scoreDots, hist: ds.hist, months: ds.months, cal: ds.cal, freq: ds.freq, freqTxt: ds.freqTxt, streaks: ds.streaks,
+        hasData: dset.size > 0, isEx: !!ex,
+        prog: ex ? [{ k: 'Objetivo de hoy', v: ex.start + ' ' + ex.unit }, { k: 'Semana que viene', v: (ex.start + ex.inc) + ' ' + ex.unit }].concat(ex.min ? [{ k: 'Mínimo en viaje', v: ex.min + ' ' + ex.unit }] : []) : [],
         sub: 'Hoy: ' + DL.word + (an ? ' · lo hacés ' + an : ''),
         mine: dit.data ? mineOf(dit, dv === 'ok') + ' ' + tot + ' días en verde en total.' : 'Todavía no hay historial en este prototipo.',
         ancla: SOST_ANCLA.fact, anclaSrc: 'Fuente: ' + SOST_ANCLA.src,

@@ -20,6 +20,13 @@ c.renderVals().tiles[iSq].down(); global._t(); v = c.renderVals();
 ok(v.isDetail && /Hoy: no/.test(v.d.sub), 'detalle abierto: ' + v.d.sub);
 ok(v.d.tipKicker === 'Un día que no' && v.d.tip.length > 20, 'detalle con dato para el día que no');
 ok(/Keller/.test(v.d.anclaSrc), 'dato del ancla con fuente');
+// métricas del detalle
+ok(v.d.overview.length === 4 && /%$/.test(v.d.overview[0].v) && v.d.hasData, 'resumen: ' + v.d.overview.map(o => o.k + ' ' + o.v).join(', '));
+ok(v.d.cal.length === 18 && v.d.cal.every(w => w.days.length === 7), 'calendario 18 semanas');
+ok(v.d.scoreDots.length === 12 && v.d.hist.length === 12 && v.d.months.length === 12, 'puntaje y días por mes: 12 meses');
+ok(v.d.freq.length === 7 && /lo hacés/.test(v.d.freqTxt), 'por día de la semana: ' + v.d.freqTxt);
+ok(v.d.streaks.length > 0, 'tramos: ' + v.d.streaks.map(s => s.n).join(', '));
+ok(v.d.isEx && v.d.prog[0].v === '21 en el día' && v.d.prog[1].v === '22 en el día', 'progresión: ' + v.d.prog.map(p => p.k + ' ' + p.v).join(' · '));
 // el click que sigue al long-press no cambia el estado
 c.renderVals().tiles[iSq].tap(); ok(c.renderVals().tiles[iSq].isNo, 'click tras long-press ignorado');
 // botones de estado del detalle
@@ -28,6 +35,8 @@ ok(v.d.tipKicker === 'Para sostenerlo', 'en verde muestra "Para sostenerlo"');
 c.renderVals().d.opts[2].pick(); ok(c.renderVals().tiles[iSq].isSkip, 'Salteado desde el detalle');
 c.renderVals().d.opts[2].pick(); ok(c.renderVals().tiles[iSq].bg === '#ffffff', 'tocar el activo lo vacía');
 c.renderVals().d.opts[1].pick(); ok(c.renderVals().tiles[iSq].isNo, 'No desde el detalle');
+{ const tot0 = +c.renderVals().d.overview[3].v; c.renderVals().d.opts[0].pick(); const t1 = +c.renderVals().d.overview[3].v; c.renderVals().d.opts[1].pick(); ok(t1 === tot0 + 1 && +c.renderVals().d.overview[3].v === tot0, 'el verde de hoy suma al total y al sacarlo vuelve'); }
+
 // ancla
 const an = c.renderVals().d.anchors; an[0].pick(); v = c.renderVals();
 ok(v.d.sub.includes(an[0].label.toLowerCase()), 'ancla elegida: ' + v.d.sub);
