@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { EXERCISE_BY_ID } from '../data/exercises';
-import { addDaysKey, dayKey, formatDay, mondayOf, MONTH, parseDayKey, weekdayPlural } from '../logic/dates';
-import { itemById, itemStats, itemSub, MARK_LABEL, markOf, setMark } from '../logic/board';
+import { ANCHORS, SOST_ANCLA } from '../data/motivacion';
+import { addDaysKey, dayKey, formatDay, mondayOf, MONTH, parseDayKey } from '../logic/dates';
+import { boardTarget, itemById, itemStats, itemSub, MARK_LABEL, markOf, setMark } from '../logic/board';
+import { detailMetrics, leftText, nextHitoOf, shortDate, tipFor } from '../logic/motivacion';
+import { evaluateExercise, isTravel, MINIMUM } from '../logic/plan';
 import { logEvent } from '../logic/eventlog';
 import { useStore } from '../logic/store';
 import type { Effort, Mark, SnackLog, Technique } from '../logic/types';
@@ -16,16 +19,21 @@ const STATES: Mark[] = ['ok', 'no', 'skip', ''];
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <View style={{ flex: 1, alignItems: 'center' }}>
-      <Text style={{ fontSize: 24, fontWeight: '700', color: C.fg, fontVariant: ['tabular-nums'] }}>{value}</Text>
+      <Text style={{ fontSize: 20, fontWeight: '700', color: C.fg, fontVariant: ['tabular-nums'] }}>{value}</Text>
       <Text style={[s.muted, { textAlign: 'center' }]}>{label}</Text>
     </View>
   );
+}
+
+function H2({ children }: { children: string }) {
+  return <Text style={s.h2}>{children}</Text>;
 }
 
 export function DetalleScreen({ itemId, now, close }: { itemId: string; now: Date; close: () => void }) {
   const { state, update } = useStore();
   const today = dayKey(now);
   const [day, setDay] = useState(today);
+  const [own, setOwn] = useState('');
   const item = itemById(state, itemId);
   if (!item) {
     return (
@@ -38,6 +46,21 @@ export function DetalleScreen({ itemId, now, close }: { itemId: string; now: Dat
   const habit = item.kind === 'habito' ? state.habits.find((h) => h.id === item.refId) : null;
   const mark = markOf(state, item, day);
   const stats = itemStats(state, item, today);
+  const met = detailMetrics(state, item, today);
+  const anchor = state.anchors?.[item.id];
+  const setAnchor = (a: string | null) => {
+    const v = a?.trim();
+    update((st) => {
+      const anchors = { ...(st.anchors ?? {}) };
+      if (v) anchors[item.id] = v;
+      else delete anchors[item.id];
+      return { ...st, anchors };
+    });
+  };
+  const tip = tipFor(state, item, today, markOf(state, item, today));
+  const nh = nextHitoOf(state, item);
+  const maxDays = Math.max(1, ...met.months.map((x) => x.days));
+  const maxRun = met.runs[0]?.n ?? 1;
 
   const choose = (m: Mark) => {
     update((st) => setMark(st, item, day, m, new Date()));
@@ -57,6 +80,9 @@ export function DetalleScreen({ itemId, now, close }: { itemId: string; now: Dat
   const lastMonday = dayKey(mondayOf(now));
   const cols = Array.from({ length: WEEKS }, (_, w) => addDaysKey(lastMonday, -7 * (WEEKS - 1 - w)));
   const progression = ex ? state.progression.filter((p) => p.exerciseId === ex.id).slice(0, 8) : [];
+  const unitTxt = ex ? (ex.unit === 'seg' ? ' s' : '') + (ex.perSide ? ' por lado' : '') + ' en el día' : '';
+  const curTarget = ex ? (state.exercises[ex.id]?.dailyTarget ?? ex.initialDailyTarget) : 0;
+  const forecast = ex ? evaluateExercise(state.logs, ex.id, curTarget, mondayOf(now)) : null;
 
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.scroll}>
@@ -66,6 +92,7 @@ export function DetalleScreen({ itemId, now, close }: { itemId: string; now: Dat
       <Text style={s.h1}>{ex ? ex.name : item.label}</Text>
       <Text style={s.muted}>
         {ex ? `Objetivo: ${itemSub(state, item, today)}${ex.unit === 'reps' ? ' repeticiones' : ''}` : habit?.kind === 'evitar' ? 'Hábito de evitar: verde = lo evitaste' : 'Hábito'}
+        {anchor ? ` · lo hacés ${anchor}` : ''}
       </Text>
 
       <Text style={s.h2}>{day === today ? 'Hoy' : formatDay(day)}</Text>
@@ -134,20 +161,39 @@ export function DetalleScreen({ itemId, now, close }: { itemId: string; now: Dat
         </>
       )}
 
-      {stats.bestWeekday && stats.bestWeekday.rate > stats.bestWeekday.overall + 0.05 && (
+      {ex && forecast && (
         <>
-          <Text style={s.h2}>Dato tuyo</Text>
+          <H2>Progresión</H2>
           <View style={s.card}>
-            <Text style={s.text}>
-              Los {weekdayPlural(stats.bestWeekday.day)} te sale el {Math.round(stats.bestWeekday.rate * 100)}% de las veces, contra {Math.round(stats.bestWeekday.overall * 100)}% en general (últimos 4 meses).
-            </Text>
+            <View style={s.between}>
+              <Text style={s.text}>Objetivo de hoy</Text>
+              <Text style={[s.text, { fontWeight: '600' }]}>{boardTarget(state, today, ex.id)}{unitTxt}</Text>
+            </View>
+            <View style={[s.between, { marginTop: 6 }]}>
+              <Text style={s.text}>Semana que viene, si sigue así</Text>
+              <Text style={[s.text, { fontWeight: '600' }]}>{forecast.to}{unitTxt}</Text>
+            </View>
+            {MINIMUM[ex.id] !== undefined && (
+              <View style={[s.between, { marginTop: 6 }]}>
+                <Text style={s.text}>Mínimo en viaje{isTravel(state, today) ? ' (hoy)' : ''}</Text>
+                <Text style={[s.text, { fontWeight: '600' }]}>{MINIMUM[ex.id]}{unitTxt}</Text>
+              </View>
+            )}
+            <Text style={[s.muted, { marginTop: 8 }]}>Esta semana: {forecast.reason}. Sube solo si pudiste hablar todo el tiempo y la técnica fue limpia.</Text>
+            {progression.map((p) => (
+              <View key={p.week + p.exerciseId} style={[s.between, { marginTop: 6 }]}>
+                <Text style={s.text}>{p.week}: {p.from} → {p.to}</Text>
+                <Text style={[s.muted, { flex: 1, textAlign: 'right' }]}>{p.reason}</Text>
+              </View>
+            ))}
           </View>
         </>
       )}
 
-      <Text style={s.h2}>Resumen</Text>
+      <H2>Resumen</H2>
       <View style={[s.card, s.row]}>
         <Stat value={`${stats.score}%`} label="puntaje" />
+        <Stat value={`${met.vsMonth > 0 ? '+' : ''}${met.vsMonth}%`} label="vs. hace un mes" />
         <Stat value={String(stats.last30)} label="últimos 30 días" />
         <Stat value={String(stats.total)} label="total" />
       </View>
@@ -192,15 +238,108 @@ export function DetalleScreen({ itemId, now, close }: { itemId: string; now: Dat
       </View>
       <Text style={s.muted}>Tocá un día para corregirlo.</Text>
 
-      {ex && progression.length > 0 && (
+      {stats.total > 0 && (
         <>
-          <Text style={s.h2}>Progresión</Text>
-          {progression.map((p) => (
-            <View key={p.week + p.exerciseId} style={[s.card, s.between]}>
-              <Text style={s.text}>{p.week}: {p.from} → {p.to}</Text>
-              <Text style={[s.muted, { flex: 1, textAlign: 'right' }]}>{p.reason}</Text>
-            </View>
-          ))}
+          <H2>Puntaje por mes</H2>
+          <View style={[s.card, { flexDirection: 'row', height: 130, paddingHorizontal: 6 }]} accessibilityLabel="Puntaje de los últimos 12 meses">
+            {met.months.map((mo) => (
+              <View key={mo.label} style={{ flex: 1, alignItems: 'center' }}>
+                <View style={{ flex: 1, width: '100%' }}>
+                  <View style={{ position: 'absolute', left: 0, right: 0, bottom: (mo.score / 100) * 80, alignItems: 'center' }}>
+                    <Text style={{ fontSize: 10, color: C.muted }}>{mo.score}</Text>
+                    <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: C.accent }} />
+                  </View>
+                </View>
+                <Text style={{ fontSize: 11, color: C.muted }}>{mo.label.slice(0, 1).toUpperCase()}</Text>
+              </View>
+            ))}
+          </View>
+
+          <H2>Días por mes</H2>
+          <View style={[s.card, { flexDirection: 'row', alignItems: 'flex-end', height: 150, gap: 4, paddingHorizontal: 8 }]}>
+            {met.months.map((mo) => (
+              <View key={mo.label} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' }}>
+                <Text style={{ fontSize: 11, color: C.accent, fontWeight: '600' }}>{mo.days || ''}</Text>
+                <View style={{ width: '100%', height: Math.round((90 * mo.days) / maxDays), backgroundColor: C.accent, borderTopLeftRadius: 3, borderTopRightRadius: 3 }} />
+                <Text style={{ fontSize: 11, color: C.muted }}>{mo.label.slice(0, 1).toUpperCase()}</Text>
+              </View>
+            ))}
+          </View>
+
+          <H2>Por día de la semana</H2>
+          <View style={s.card}>
+            {met.weekdays.map((w) => (
+              <View key={w.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 5 }}>
+                <Text style={[s.muted, { width: 34 }]}>{w.label}</Text>
+                <View style={{ flex: 1, height: 10, borderRadius: 5, backgroundColor: '#eeece6', overflow: 'hidden' }}>
+                  <View style={{ width: `${Math.round(w.rate * 100)}%`, height: '100%', backgroundColor: C.accent }} />
+                </View>
+                <Text style={[s.text, { width: 40, textAlign: 'right', fontSize: 12 }]}>{Math.round(w.rate * 100)}%</Text>
+              </View>
+            ))}
+            {!!met.weekdayText && <Text style={[s.text, { marginTop: 4, fontSize: 13 }]}>{met.weekdayText}</Text>}
+          </View>
+
+          <H2>Tramos más largos</H2>
+          <View style={s.card}>
+            {met.runs.map((r) => (
+              <View key={r.from} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                <Text style={[s.muted, { width: 82 }]}>{shortDate(r.from)}</Text>
+                <View style={{ flex: 1 }}>
+                  <View style={{ width: `${Math.max(22, Math.round((100 * r.n) / maxRun))}%`, backgroundColor: '#d9d6cc', borderRadius: 4, paddingVertical: 3, paddingHorizontal: 6 }}>
+                    <Text style={{ fontSize: 12, fontWeight: '600', color: C.fg }}>{r.n} días</Text>
+                  </View>
+                </View>
+              </View>
+            ))}
+          </View>
+        </>
+      )}
+
+      <H2>Lo hago después de…</H2>
+      <View style={s.card}>
+        <View style={[s.row, { flexWrap: 'wrap' }]}>
+          {[...ANCHORS, ...(anchor && !ANCHORS.includes(anchor) ? [anchor] : []), 'ninguno'].map((a) => {
+            const on = (anchor ?? 'ninguno') === a;
+            return (
+              <Pressable
+                key={a}
+                onPress={() => setAnchor(a === 'ninguno' ? null : a)}
+                style={{ paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: on ? C.fg : '#d9d6cc', backgroundColor: on ? C.fg : '#ffffff' }}
+              >
+                <Text style={{ color: on ? '#ffffff' : C.fg, fontSize: 13 }}>{a.charAt(0).toUpperCase() + a.slice(1)}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <TextInput
+          value={own}
+          onChangeText={setOwn}
+          onSubmitEditing={() => {
+            if (own.trim()) setAnchor(own);
+            setOwn('');
+          }}
+          placeholder="Escribí el tuyo (p. ej. después de lavarme los dientes)"
+          placeholderTextColor={C.muted}
+          returnKeyType="done"
+          style={{ borderWidth: 1, borderColor: C.line, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, marginTop: 10, color: C.fg }}
+        />
+        <Text style={[s.text, { marginTop: 10, fontSize: 13 }]}>{SOST_ANCLA.fact}</Text>
+        <Text style={[s.muted, { fontSize: 11, marginTop: 4 }]}>Fuente: {SOST_ANCLA.src}</Text>
+      </View>
+
+      <H2>{tip.kicker}</H2>
+      <View style={s.card}>
+        <Text style={s.text}>{tip.fact}</Text>
+        <Text style={[s.muted, { fontSize: 11, marginTop: 6 }]}>Fuente: {tip.src}</Text>
+      </View>
+
+      {nh && (
+        <>
+          <H2>Próximo hito</H2>
+          <View style={s.card}>
+            <Text style={s.text}>Día {nh.day} ({nh.teaser}): {leftText(nh.left)}.</Text>
+          </View>
         </>
       )}
     </ScrollView>

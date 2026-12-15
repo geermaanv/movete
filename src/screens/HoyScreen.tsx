@@ -1,7 +1,9 @@
+import { useEffect } from 'react';
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { dayKey, mondayOf, weekDays } from '../logic/dates';
-import { allGreenDays, BoardItem, boardItems, boardRows, dayBoard, itemSub, NEXT_MARK, setMark } from '../logic/board';
+import { BoardItem, boardItems, boardRows, dayBoard, itemSub, NEXT_MARK, setMark } from '../logic/board';
 import { logEvent } from '../logic/eventlog';
+import { counterLook, dayTarget, hoyCards, leftText, type MotivCard, nextHitos, reveal } from '../logic/motivacion';
 import { useStore } from '../logic/store';
 import type { Mark } from '../logic/types';
 import { C, s } from '../ui/theme';
@@ -79,6 +81,19 @@ function MiniBoard({ marks, label, isToday, future }: { marks: Mark[]; label: st
   );
 }
 
+export function CardView({ c }: { c: MotivCard }) {
+  const border = c.bg === '#ffffff' ? C.line : c.bg;
+  const sub = c.fg === '#ffffff' ? 'rgba(255,255,255,0.85)' : C.muted;
+  return (
+    <View style={[s.card, { backgroundColor: c.bg, borderColor: border, marginTop: 4 }]}>
+      <Text style={{ color: sub, fontSize: 13, fontWeight: '600' }}>{c.kicker}</Text>
+      {!!c.mine && <Text style={{ color: c.fg, fontSize: 15, fontWeight: '700', marginTop: 4 }}>{c.mine}</Text>}
+      <Text style={{ color: c.fg, fontSize: 15, lineHeight: 21, marginTop: 4 }}>{c.fact}</Text>
+      <Text style={{ color: sub, fontSize: 11, marginTop: 6 }}>{c.src}</Text>
+    </View>
+  );
+}
+
 export function HoyScreen({ now, openDetail }: { now: Date; openDetail: (itemId: string) => void }) {
   const { state, update } = useStore();
   const { height: winH } = useWindowDimensions();
@@ -89,7 +104,15 @@ export function HoyScreen({ now, openDetail }: { now: Date; openDetail: (itemId:
   // Alto de casilla según filas, para que el tablero entre en pantalla.
   const tileH = Math.max(72, Math.min(112, Math.floor((winH * 0.56) / rows) - 8));
   const week = weekDays(mondayOf(now));
-  const green30 = board.allGreen ? allGreenDays(state, today, 30) : 0;
+  const target = dayTarget(state, today, board, items);
+  const counter = counterLook(board, target);
+  const cards = hoyCards(state, today);
+  const next = nextHitos(state, 4);
+
+  // Al llegar a la meta (o a todo verde) queda guardado qué se destapó hoy.
+  useEffect(() => {
+    update((st) => reveal(st, today));
+  }, [state, today, update]);
 
   const cycle = (it: BoardItem, current: Mark) => {
     const next = NEXT_MARK[current];
@@ -99,15 +122,14 @@ export function HoyScreen({ now, openDetail }: { now: Date; openDetail: (itemId:
 
   return (
     <ScrollView contentContainerStyle={s.scroll}>
-      <View style={[s.between, { alignItems: 'flex-end' }]}>
+      <View style={[s.between, { alignItems: 'center', marginBottom: 12 }]}>
         <Text style={s.h1}>Hoy</Text>
-        <Text style={[s.text, { fontWeight: '700', fontVariant: ['tabular-nums'], color: board.allGreen ? TILE.ok.bg : C.fg, marginBottom: 4 }]}>
-          {board.ok} de {board.counted}
-        </Text>
-      </View>
-      {/* Barra: cuánto del tablero ya está en verde. */}
-      <View style={{ height: 6, borderRadius: 3, backgroundColor: C.line, overflow: 'hidden', marginBottom: 12 }}>
-        <View style={{ width: `${board.counted ? (board.ok / board.counted) * 100 : 0}%`, height: '100%', backgroundColor: TILE.ok.bg }} />
+        <View
+          accessibilityLabel={`${board.ok} de ${board.counted} en verde${state.reveals?.[today]?.dato ? ', dato del día destapado' : ''}`}
+          style={{ backgroundColor: counter.bg, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 12 }}
+        >
+          <Text style={{ fontSize: 15, fontWeight: '700', color: counter.fg, fontVariant: ['tabular-nums'] }}>{counter.text}</Text>
+        </View>
       </View>
 
       {Array.from({ length: rows }, (_, r) => (
@@ -131,20 +153,31 @@ export function HoyScreen({ now, openDetail }: { now: Date; openDetail: (itemId:
         </View>
       ))}
 
-      {board.allGreen ? (
-        <View style={[s.card, { backgroundColor: TILE.ok.bg, borderColor: TILE.ok.bg, marginTop: 4 }]}>
-          <Text style={[s.text, { color: '#fff', fontWeight: '700' }]}>Todo verde.</Text>
-          <Text style={{ color: '#fff', marginTop: 2 }}>
-            {green30 <= 1 ? 'Primer día todo verde de los últimos 30.' : `${green30} días todo verde en los últimos 30.`}
-          </Text>
-        </View>
-      ) : board.closed ? (
+      {cards.map((c) => (
+        <CardView key={c.kind + c.kicker} c={c} />
+      ))}
+      {board.closed && !board.allGreen && (
         <View style={[s.card, { marginTop: 4 }]}>
           <Text style={[s.text, { fontWeight: '700' }]}>Día cerrado: {board.ok} en verde.</Text>
           <Text style={[s.muted, { marginTop: 2 }]}>Mañana el tablero arranca de cero.</Text>
         </View>
-      ) : (
-        <Text style={[s.muted, { marginTop: 2 }]}>Tocá: hecho, no, salteado, vacío. Mantené apretado para ver el detalle.</Text>
+      )}
+
+      {next.length > 0 && (
+        <>
+          <Text style={s.h2}>Próximos hitos</Text>
+          <View style={[s.card, { paddingVertical: 4 }]}>
+            {next.map((n, i) => (
+              <View key={n.itemId} style={[s.between, { paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: C.line, gap: 8 }]}>
+                <View style={{ flex: 1 }}>
+                  <Text style={[s.text, { fontWeight: '600' }]}>{n.label} · día {n.day}</Text>
+                  <Text style={s.muted}>{n.teaser}</Text>
+                </View>
+                <Text style={{ color: '#2f7d5b', fontWeight: '600' }}>{leftText(n.left)}</Text>
+              </View>
+            ))}
+          </View>
+        </>
       )}
 
       <Text style={s.h2}>Esta semana</Text>

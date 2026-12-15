@@ -13,10 +13,22 @@ App personal (Android) de movimiento diario en "snacks" de 2–4 minutos dispara
 - Hoy es un **tablero de 3 columnas** con una casilla por ejercicio activo y por hábito (3×3, 3×4 o 3×5 según la lista). Ejercicios primero.
 - Cada casilla es binaria, como en Loop. Tocar cicla: **vacío → hecho (verde) → no → salteado → vacío**. Salteado no cuenta en contra (no entra en "N de M" ni en el puntaje).
 - Sin contar repeticiones: un ejercicio "hecho" guarda un snack con el objetivo del día (21 sentadillas), así la progresión semanal sigue funcionando. En el detalle se puede indicar, opcional, si costó, si no pudiste hablar o si la técnica fue regular: con eso el objetivo no sube.
-- **Incentivo: ver todo verde.** Arriba "N de M" y una barra verde; con todo en verde, tarjeta "Todo verde" con cuántos días todo verde hubo en los últimos 30 (sin rachas: un día malo no rompe nada). Si no queda nada vacío pero hay algún "no": "Día cerrado".
+- **Incentivo: ver todo verde.** Arriba solo el contador "N de M" (desde la v1.4, sin barra). Sin rachas: un día malo no rompe nada. Si no queda nada vacío pero hay algún "no": "Día cerrado".
 - Sin textos de reentrada ni "pendiente".
 - **Mantener apretado** abre el detalle: estado del día, cómo se hace (3 líneas), qué tener en cuenta, dato tuyo (día de la semana que mejor te sale), puntaje estilo Loop (m = 0,5^(1/13)), últimos 30 días, total, calendario de 18 semanas (tocar un día lo corrige) y progresión.
 - Debajo, la semana: 7 tableros chicos.
+
+## Motivación (v1.4)
+
+Lógica en `src/logic/motivacion.ts`; datos con fuente en `src/data/motivacion.ts` (copiados del prototipo `docs/prototipos/v1.4-dato-e-hitos/`, verificados en `docs/investigacion/`).
+
+- **Meta del día** = día típico + 1 verdes. Día típico: mediana de verdes de los últimos 28 días con al menos un verde (sin hoy); con menos de 7 días, la mitad del tablero. Nunca más que las casillas que cuentan.
+- **Contador "N de M"**: gris hasta la meta; verde (como la tarjeta del dato del día) al llegar; negro con ✓ (como la tarjeta del segundo dato) con todo verde.
+- **Dato del día**: al llegar a la meta se destapa un dato de una casilla en verde (preferentemente con historial), rotando por día. Queda guardado en `reveals[día]`. Con todo verde, un **segundo dato**. Cada tarjeta trae una línea tuya ("N de los últimos 30 días en verde") y la fuente.
+- **Hitos**: cuando el total de días en verde de una casilla llega a un hito con fuente (o al día 66, o a cada 100), aparece la tarjeta del hito. Debajo del tablero, **Próximos hitos**: los 4 más cercanos, "en N verdes más".
+- **Un día que no**: con un "no" hoy (o ayer, si esa casilla todavía no está en verde hoy), tarjeta con los días en verde que siguen ahí y un dato verificado sobre volver. **Comienzo**: los lunes y el día 1.
+- **Detalle**: progresión (objetivo de hoy, semana que viene si sigue así, mínimo en viaje, cambios anteriores), resumen (puntaje, vs. hace un mes, últimos 30 días, total), calendario, puntaje por mes, días por mes, por día de la semana (últimos 4 meses), tramos más largos (un salteado no corta), **Lo hago después de…** (opciones fijas, texto libre o ninguno; guardado en `anchors`), "Para sostenerlo" o "Un día que no" según la marca de hoy, y el próximo hito.
+- Eventos nuevos en el log: `dato_destapado`, `ancla`.
 
 ## Aviso de la noche (v1.3)
 

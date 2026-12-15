@@ -157,6 +157,19 @@ export function setMark(state: AppState, item: BoardItem, date: string, mark: Ma
   return next;
 }
 
+/** Días en verde de una casilla, sin recorrer el calendario: candidatos de los datos, filtrados por la marca. */
+export function okDays(state: AppState, item: BoardItem): Set<string> {
+  const cand = new Set<string>();
+  if (item.kind === 'habito') for (const d of state.habits.find((h) => h.id === item.refId)?.days ?? []) cand.add(d);
+  else {
+    for (const l of state.logs) if (l.sets.some((s) => s.exerciseId === item.refId && s.amount > 0)) cand.add(l.date);
+    for (const d of (LOOP_HISTORY as Record<string, string[]>)[item.refId] ?? []) cand.add(d);
+  }
+  const out = new Set<string>();
+  for (const d of cand) if (markOf(state, item, d) === 'ok') out.add(d);
+  return out;
+}
+
 export interface DayBoard {
   date: string;
   marks: Mark[];

@@ -26,6 +26,8 @@ export type EventType =
   | 'pantalla'
   | 'experimento'
   | 'nota'
+  | 'dato_destapado'
+  | 'ancla'
   | 'sistema';
 
 export interface LogEvent {
@@ -92,6 +94,16 @@ export function diffEvents(prev: AppState, next: AppState): Draft[] {
       for (const d of h.days) if (!before.has(d)) out.push({ tipo: 'habito_marcado', datos: { habito: h.id, dia: d, valor: true } });
       for (const d of p.days) if (!after.has(d)) out.push({ tipo: 'habito_marcado', datos: { habito: h.id, dia: d, valor: false } });
     }
+  }
+
+  for (const [dia, r] of Object.entries(next.reveals ?? {})) {
+    const p = prev.reveals?.[dia];
+    if (r.dato && r.dato !== p?.dato) out.push({ tipo: 'dato_destapado', datos: { dia, casilla: r.dato, cual: 'dato' } });
+    if (r.dato2 && r.dato2 !== p?.dato2) out.push({ tipo: 'dato_destapado', datos: { dia, casilla: r.dato2, cual: 'segundo' } });
+  }
+  for (const id of Object.keys({ ...(prev.anchors ?? {}), ...(next.anchors ?? {}) })) {
+    const a = prev.anchors?.[id], b = next.anchors?.[id];
+    if (a !== b) out.push({ tipo: 'ancla', datos: { casilla: id, antes: a ?? null, despues: b ?? null } });
   }
 
   const prevExp = new Map((prev.experiments ?? []).map((e) => [e.id, e]));

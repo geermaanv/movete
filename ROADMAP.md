@@ -6,9 +6,10 @@ Estado al 2026-12-15. Diseño de detalle en `DISEÑO.md`; cómo compilar en `REA
 
 - **v1.3.0**: tablero de hoy (3 columnas; tocar = hecho → no → salteado → vacío), detalle al mantener apretado, aviso único a la noche (solo si quedan casillas sin marcar), experimento semanal `noche`, export CSV del tablero.
 - **v1.3.1** (versionCode 5): interruptor para activar a mano ejercicios bloqueados (reinicia la cuenta del desbloqueo automático de 4 semanas).
+- **v1.4.0** (versionCode 6): motivación. Dato del día al llegar a la meta (día típico + 1), segundo dato con todo verde, hitos y próximos hitos, "Un día que no", "Comienzo", contador con color, Hoy sin barra ni ayudas; en el detalle, métricas completas, "Lo hago después de…" y datos para sostenerlo. Prueba: `npx tsx pruebas/v14_motivacion.ts`.
 - APKs en la rama `apk`: `https://github.com/geermaanv/movete/raw/apk/movete-<ver>.apk`.
 
-## En curso: v1.4 motivación (prototipo, sin implementar en la app)
+## v1.4 motivación: decisiones (implementado en la app en la v1.4.0)
 
 Prototipo en el canvas de diseño (artifact `771c2f43-f055-492b-ac71-9959186eb63c`, tablero "1.4 · Dato del día e hitos"). Fuentes del prototipo: `docs/prototipos/v1.4-dato-e-hitos/`.
 
@@ -23,9 +24,7 @@ Decisiones tomadas:
 
 Prototipo publicado (versión 1797368589-7ac8) y probado: `node pruebas/proto14_test.js`.
 
-Pendiente: validación del usuario.
-
-Después, implementar en la app como v1.4.
+Validado por el usuario e implementado en la app (v1.4.0). Pendiente: que lo pruebe en el teléfono.
 
 ## Ideas anotadas (sin empezar)
 
@@ -35,7 +34,7 @@ Después, implementar en la app como v1.4.
 
 - `docs/prototipos/`: todos los prototipos del canvas.
 - `docs/investigacion/`: informes y notas con fuentes.
-- `pruebas/`: scripts de verificación de la lógica (`npx tsx pruebas/check4.ts`).
+- `pruebas/`: scripts de verificación de la lógica (`npx tsx pruebas/v14_motivacion.ts`, `node pruebas/proto14_test.js`).
 - `datos/loop.db`: export original de Loop.
 - `herramientas/investigacion/`: scripts para verificar fuentes.
 - Fuera del repo, a propósito: la clave de firma (`~/movete-signing`, ver `README.md`).

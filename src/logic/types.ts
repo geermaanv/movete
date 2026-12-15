@@ -83,6 +83,10 @@ export interface AppState {
   experiments?: Experiment[];
   /** Tablero (v1.3): por casilla y día, "no", "salteado" o "vacío" forzado. */
   marks?: Record<string, Record<string, StoredMark>>;
+  /** Motivación (v1.4): por día, qué casilla destapó el dato del día y el segundo dato (todo verde). */
+  reveals?: Record<string, { dato?: string; dato2?: string }>;
+  /** "Lo hago después de…" (v1.4): por casilla, la rutina a la que se ata. */
+  anchors?: Record<string, string>;
 }
 
 // ---------- Laboratorio ----------
