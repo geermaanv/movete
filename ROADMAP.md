@@ -19,7 +19,7 @@ Decisiones tomadas:
 - **"Lo hago después de…"** (anclar el hábito a una rutina diaria): va en la **pantalla de detalle del hábito** (mantener apretado), no en la casilla. Opciones fijas + "ninguno"; en la app, también texto libre.
 
 Pendiente en el prototipo:
-1. Terminar el detalle con "Lo hago después de…" (patch aplicado a `tpl3.html`, falta probar en node los botones de estado del detalle, publicar y verificar en el emulador).
+1. Terminar el detalle con "Lo hago después de…" (patch aplicado a `docs/prototipo-1.4/plantilla.html`, falta probar en node los botones de estado del detalle, publicar y verificar en el emulador).
 2. Sumar un tercer tipo de dato: **cómo sostener hábitos**, sobre todo el día después de un "no". Solo datos verificados (verificación en curso → `docs/investigacion/notas/Hitos de hábitos para movete/sostener_habitos.md` (cuando esté)). Excluir lo no verificado.
 3. Validación del usuario.
 
