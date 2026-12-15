@@ -1,7 +1,10 @@
+import { useEffect } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { LOOP_HISTORY } from '../data/loopHistory';
 import { WEEKDAY_SHORT, dayKey, formatDay, mondayOf } from '../logic/dates';
 import { computeDiscoveries, weekDiscoveries } from '../logic/discoveries';
+import { logEvent } from '../logic/eventlog';
+import { mosaicHidden } from '../logic/experiments';
 import { allWeeks, WEEK_GOAL, weekSummary } from '../logic/plan';
 import { useStore } from '../logic/store';
 import { Tile } from '../ui/Mosaic';
@@ -16,6 +19,27 @@ export function SemanaScreen({ now }: { now: Date }) {
   const { pieces, weekly } = weekDiscoveries(all, week.monday);
   const gallery = allWeeks(state, now).filter((w) => w.monday < week.monday).reverse();
   const logsOn = (d: string) => state.logs.filter((l) => l.date === d);
+  const hidden = mosaicHidden(state, now);
+  const open = week.days.map((_, i) => week.fulfilled[i] || week.recovered[i]);
+  const openIds = pieces.filter((_, i) => open[i]).map((d) => d.id);
+
+  useEffect(() => {
+    logEvent('semana_vista', { oculto: hidden, piezas: week.pieces, completa: week.complete, abiertas: openIds, semanal: week.complete ? weekly?.id ?? null : null });
+    // Una vez por visita a la pantalla.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (hidden) {
+    return (
+      <ScrollView contentContainerStyle={s.scroll}>
+        <Text style={s.h1}>Tu semana</Text>
+        <View style={[s.card, { marginTop: 12 }]}>
+          <Text style={s.text}>Esta semana el mosaico está oculto: es parte del experimento “¿El mosaico suma?”.</Text>
+          <Text style={[s.muted, { marginTop: 6 }]}>El domingo se revela entero, con todo lo que hayas hecho. Los snacks cuentan igual.</Text>
+        </View>
+      </ScrollView>
+    );
+  }
 
   return (
     <ScrollView contentContainerStyle={s.scroll}>

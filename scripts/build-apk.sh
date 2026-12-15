@@ -18,7 +18,7 @@ npm install --no-audit --no-fund
 npx expo prebuild --platform android --no-install --clean
 echo "sdk.dir=$ANDROID_HOME" > android/local.properties
 
-(cd android && ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a \
+(cd android && ./gradlew assembleRelease --no-daemon --max-workers=2 -PreactNativeArchitectures=arm64-v8a \
   -Pandroid.injected.signing.store.file="$SIGNING_DIR/$MOVETE_KEYSTORE" \
   -Pandroid.injected.signing.store.password="$MOVETE_STORE_PASSWORD" \
   -Pandroid.injected.signing.key.alias="$MOVETE_KEY_ALIAS" \

@@ -1,6 +1,8 @@
-import { ScrollView, Share, Switch, Text, View } from 'react-native';
+import { ScrollView, Switch, Text, View } from 'react-native';
 import { EXERCISES } from '../data/exercises';
 import { addDays, dayKey, formatDay } from '../logic/dates';
+import { activeOfKind } from '../logic/experiments';
+import { shareFile } from '../logic/export';
 import { slotHours } from '../logic/plan';
 import { useStore } from '../logic/store';
 import type { Settings } from '../logic/types';
@@ -25,6 +27,8 @@ export function AjustesScreen({ now }: { now: Date }) {
   const st = state.settings;
   const set = (patch: Partial<Settings>) => update((x) => ({ ...x, settings: { ...x.settings, ...patch } }));
   const travel = !!st.travelUntil && st.travelUntil >= dayKey(now);
+  const weekly = activeOfKind(state, 'semanal');
+  const intervalLocked = weekly?.template === 'intervalo';
 
   return (
     <ScrollView contentContainerStyle={s.scroll}>
@@ -34,7 +38,11 @@ export function AjustesScreen({ now }: { now: Date }) {
       <View style={s.card}>
         <Stepper label="Desde" value={st.startHour} min={5} max={st.endHour} suffix=":00" onChange={(n) => set({ startHour: n })} />
         <Stepper label="Hasta" value={st.endHour} min={st.startHour} max={23} suffix=":00" onChange={(n) => set({ endHour: n })} />
-        <Stepper label="Cada" value={st.intervalHours} min={1} max={6} suffix=" h" onChange={(n) => set({ intervalHours: n })} />
+        {intervalLocked ? (
+          <Text style={[s.muted, { marginBottom: 10 }]}>Intervalo: {st.intervalHours} h esta semana (lo fija el experimento de intervalo en el Lab).</Text>
+        ) : (
+          <Stepper label="Cada" value={st.intervalHours} min={1} max={6} suffix=" h" onChange={(n) => set({ intervalHours: n })} />
+        )}
         <Stepper label="Posponer" value={st.snoozeMinutes} min={10} max={120} suffix=" min" onChange={(n) => set({ snoozeMinutes: n })} />
         <Stepper label="Aviso de hábitos" value={st.habitCheckHour} min={12} max={23} suffix=":00" onChange={(n) => set({ habitCheckHour: n })} />
         <Text style={s.muted}>Snacks a las {slotHours(st).map((h) => `${h}`).join(', ')}.</Text>
@@ -83,8 +91,8 @@ export function AjustesScreen({ now }: { now: Date }) {
       })}
 
       <Text style={s.h2}>Datos</Text>
-      <Button title="Exportar JSON" onPress={() => Share.share({ message: JSON.stringify(state) })} />
-      <Text style={[s.muted, { marginTop: 8 }]}>Los datos se guardan solo en este teléfono.</Text>
+      <Button title="Exportar estado (JSON)" onPress={() => shareFile('estado', 'json', JSON.stringify(state, null, 1)).catch(() => {})} />
+      <Text style={[s.muted, { marginTop: 8 }]}>Los datos se guardan solo en este teléfono. El log completo y las tablas se exportan desde el Lab.</Text>
     </ScrollView>
   );
 }

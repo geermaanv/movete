@@ -31,9 +31,15 @@ export interface ExerciseState {
 export type Effort = 'facil' | 'justo' | 'costo';
 export type Technique = 'limpia' | 'regular';
 
+/** De dónde salió un snack: clave para no atribuirle al aviso lo que ibas a hacer igual. */
+export type SnackSource = 'aviso' | 'aviso_1min' | 'aviso_3min' | 'aviso_pospuesto' | 'app' | 'otro';
+
 export interface SnackLog {
   id: string;
-  ts: number;
+  ts: number; // al guardar
+  startTs?: number; // al abrir el snack (v1.2+)
+  source?: SnackSource; // v1.2+
+  context?: string; // v1.2+: dónde estabas (opcional)
   date: string; // YYYY-MM-DD local
   slot: number; // -1 = snack mínimo fuera de horario
   block: Block | 'minimo';
@@ -70,4 +76,30 @@ export interface AppState {
   unlockLog: { date: string; exerciseId: string }[];
   habits: Habit[];
   settingsVersion?: number;
+  experiments?: Experiment[];
+}
+
+// ---------- Laboratorio ----------
+
+export type ExperimentTemplate = 'aviso' | 'intervalo' | 'mosaico';
+export type ExperimentKind = 'por_hora' | 'semanal';
+export type ExperimentDecision = 'adoptar' | 'descartar' | 'repetir';
+
+export interface Experiment {
+  id: string;
+  template: ExperimentTemplate;
+  kind: ExperimentKind;
+  hypothesis: string; // escrita antes de empezar
+  createdAt: number;
+  start: string; // YYYY-MM-DD (lunes para los semanales)
+  end?: string;
+  seed: number;
+  /** por_hora: probabilidad de NO avisar en una hora elegible. */
+  pSilent?: number;
+  /** intervalo: valor original para restaurar al cerrar. */
+  savedInterval?: number;
+  status: 'activo' | 'cerrado';
+  decision?: ExperimentDecision;
+  /** Resultado congelado al cerrar (texto), también se usa como descubrimiento. */
+  result?: string;
 }

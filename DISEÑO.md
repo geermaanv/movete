@@ -73,9 +73,33 @@ Mecanismos:
 - Los hábitos no suman piezas al mosaico, que es solo de movimiento, pero alimentan descubrimientos: "los días sin pan te movés el X%".
 - Fuerza del hábito: promedio exponencial con vida media de unas 2 semanas (0–100). Es una fórmula propia de movete, no la de Loop.
 
+## Laboratorio (v1.2): vos sos el experimento
+
+Basado en el informe `Hábitos por curiosidad para movete`: la curiosidad sirve como gancho pero se gasta en semanas, y nadie midió la dosis de avisos ni el efecto de posponer. En vez de adivinar, la app prueba con vos.
+
+**Regla de seguridad:** los experimentos solo tocan la motivación (avisos, intervalo, mosaico). Nunca la carga, las repeticiones máximas ni la progresión.
+
+### Log completo local
+- SQLite, una fila por evento, nunca se edita (una corrección es un evento nuevo). Cada evento lleva hora UTC, diferencia horaria, día local, versión de la app y experimentos activos.
+- **Puntos de decisión:** cada hora prevista se registra, haya aviso o no, con el motivo (pausa, día completo, ya respondido, raleo, sin aviso por sorteo). Sin las horas sin aviso no hay contra qué comparar.
+- La app no corre cuando llega la hora (está cerrada): al programar se guarda el plan de cada hora futura (tabla `plan`); cuando la hora pasa y se abre la app, lo último programado pasa al log. Así lo registrado es exactamente lo que se programó.
+- Snacks con origen (aviso, botón 1/3 min, pospuesto, app, "¿otro?"), hora de inicio y de fin, contexto opcional ("¿dónde estás?").
+- También: respuestas a avisos (demora desde la hora prevista y desde la entrega), elecciones y cierres de "¿Para qué estás?", snacks abandonados, hábitos marcados, cambios de configuración, progresión, aperturas de la app, pantallas, visitas al mosaico, notas del cuaderno.
+- Resultado principal (definido antes de mirar): **snack empezado dentro de los 30 min de la hora**, venga de donde venga.
+- Límites: con la app cerrada no se puede confirmar que Android entregó el aviso; "ignorado" se deduce (sin respuesta en 30 min). Los avisos se programan 3 días adelante: si la app no se abre en 3 días, no hay avisos ni puntos de decisión.
+
+### Experimentos
+- **Por hora** (micro-aleatorizado): en cada hora elegible se sortea si llega el aviso (30% sin aviso). Sorteo reproducible (hash de semilla + día + hora). Las horas sin aviso no cuentan como "ignoradas" para el raleo.
+- **Semanal**: semanas de a pares desde un lunes; dentro de cada par el orden A/B se sortea. Se compara dentro del par.
+- Máximo uno de cada tipo a la vez. Hipótesis escrita antes de empezar (obligatoria). Línea de base sugerida de 14 días antes del primero.
+- Plantillas: ¿el aviso te mueve? (por hora), ¿cada 1 h o cada 2? (semanal, fija el intervalo de la semana), ¿el mosaico suma? (semanal, oculta el mosaico hasta el domingo en las semanas B).
+- **Análisis:** por hora, diferencia de proporciones con prueba de permutación (2000 permutaciones); semanal, prueba exacta de cambio de signo por pares. Veredictos: todavía no alcanza (mínimo 20 horas por condición o 3 pares) · sin diferencia · corazonada (≥10 puntos o ≥1 día/semana) · diferencia clara (p < 0,05). Con pares de semanas hacen falta 6 pares (12 semanas) para poder llegar a "clara".
+- Al cerrar: decisión (adoptar, descartar, repetir) + resultado congelado. El resultado se convierte en descubrimiento del mosaico (el de la semana si es reciente).
+- Exportación: log JSONL, tabla de horas (CSV) y tabla de snacks (CSV) para analizar en la Mac.
+
 ## Stack
 
 - Expo SDK 58 + TypeScript, Android.
 - Desarrollo con Expo Go. Instalación como APK firmado, compilado con Gradle (`scripts/build-apk.sh`) y publicado en Releases de GitHub. Sin cuenta de Expo ni Play Store.
 - Se eligió APK en lugar de web app: la web app necesitaría un servidor para mandar los avisos (push web) y "posponer" sería limitado; el APK programa los avisos en el propio teléfono.
-- Datos locales (AsyncStorage) con exportación a JSON. Sin cuentas ni backend.
+- Datos locales: estado en AsyncStorage y log de eventos en SQLite (expo-sqlite). Exportación con el menú de compartir (expo-sharing). Sin cuentas ni backend.

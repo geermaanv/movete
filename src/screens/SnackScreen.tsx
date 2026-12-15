@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { BLOCK_LABEL, EXERCISE_BY_ID, Exercise } from '../data/exercises';
+import { logEvent } from '../logic/eventlog';
 import { chosenAmount, enabledExercises, isTravel, MINIMUM, newId } from '../logic/plan';
 import type { SnackChoice } from './ElegirScreen';
 import { useStore } from '../logic/store';
-import type { Effort, Technique } from '../logic/types';
+import type { Effort, SnackSource, Technique } from '../logic/types';
 import { Button } from '../ui/Button';
 import { C, s } from '../ui/theme';
 
@@ -67,7 +68,15 @@ function Choice<T extends string>({ label, options, value, onChange }: { label: 
   );
 }
 
-export function SnackScreen({ date, slot, choice, close, now }: { date: string; slot: number; choice: SnackChoice; close: (saved: boolean) => void; now: Date }) {
+export function SnackScreen({ date, slot, choice, source, context, close, now }: {
+  date: string;
+  slot: number;
+  choice: SnackChoice;
+  source: SnackSource;
+  context?: string;
+  close: (saved: boolean) => void;
+  now: Date;
+}) {
   const { state, update } = useStore();
   const minimal = choice === 'minimo' || isTravel(state, date);
   const block = choice !== 'minimo' && !minimal ? choice : null;
@@ -83,20 +92,42 @@ export function SnackScreen({ date, slot, choice, close, now }: { date: string; 
   const [technique, setTechnique] = useState<Technique | null>(null);
   const [effort, setEffort] = useState<Effort | null>(null);
   const complete = canTalk && technique && effort;
+  const [startTs] = useState(() => Date.now());
+  const planned = useRef(amounts);
+
+  useEffect(() => {
+    logEvent('snack_inicio', { slot, eleccion: choice, origen: source, contexto: context ?? null, planeado: planned.current });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const abandon = () => {
+    logEvent('snack_abandonado', { slot, eleccion: choice, origen: source, duracionSeg: Math.round((Date.now() - startTs) / 1000) });
+    close(false);
+  };
 
   const save = () => {
     if (!complete) return;
+    const id = newId();
+    const end = Date.now();
+    const sets = exercises.map((e) => ({ exerciseId: e.id, amount: amounts[e.id] ?? 0 }));
+    logEvent('snack_fin', {
+      id, slot, eleccion: choice, origen: source, contexto: context ?? null, planeado: planned.current, hecho: Object.fromEntries(sets.map((x) => [x.exerciseId, x.amount])),
+      pudoHablar: canTalk === 'si', tecnica: technique, esfuerzo: effort, duracionSeg: Math.round((end - startTs) / 1000),
+    });
     update((st) => ({
       ...st,
       logs: [
         ...st.logs,
         {
-          id: newId(),
-          ts: now.getTime(),
+          id,
+          ts: end,
+          startTs,
+          source,
+          context,
           date,
           slot,
           block: minimal ? 'minimo' : block!,
-          sets: exercises.map((e) => ({ exerciseId: e.id, amount: amounts[e.id] ?? 0 })),
+          sets,
           canTalk: canTalk === 'si',
           technique,
           effort,
@@ -111,7 +142,7 @@ export function SnackScreen({ date, slot, choice, close, now }: { date: string; 
     <ScrollView contentContainerStyle={s.scroll}>
       <View style={s.between}>
         <Text style={s.h1}>{minimal ? 'Snack mínimo' : block ? BLOCK_LABEL[block] : 'Snack'}</Text>
-        <Button title="Cerrar" onPress={() => close(false)} />
+        <Button title="Cerrar" onPress={abandon} />
       </View>
       <Text style={s.muted}>Si tenés que aguantar el aire o pujar, es demasiado: bajá la cantidad.</Text>
       <View style={{ height: 12 }} />

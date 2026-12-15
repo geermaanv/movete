@@ -5,6 +5,7 @@ import {
   blockNeeds, completeWeeksStreak, dayComplete, effectiveTarget, doneOn, exerciseDays, habitStrength, isReentry, isTravel,
   missedYesterday, slotHours, snacksOn, weekSummary,
 } from '../logic/plan';
+import { mosaicHidden } from '../logic/experiments';
 import type { SnackChoice } from './ElegirScreen';
 import { useStore } from '../logic/store';
 import { Button } from '../ui/Button';
@@ -31,7 +32,7 @@ export function HoyScreen({ openElegir, openChoice, now }: { openElegir: () => v
     <ScrollView contentContainerStyle={s.scroll}>
       <Text style={s.h1}>Hoy</Text>
       <Text style={s.muted}>
-        Semana: {week.pieces}/7 piezas · {completeWeeksStreak(state, now)} semanas completas seguidas
+        {mosaicHidden(state, now) ? 'Mosaico oculto esta semana (experimento)' : `Semana: ${week.pieces}/7 piezas`} · {completeWeeksStreak(state, now)} semanas completas seguidas
       </Text>
 
       {travel ? (
@@ -49,7 +50,7 @@ export function HoyScreen({ openElegir, openChoice, now }: { openElegir: () => v
 
       <Text style={s.h2}>Pendiente hoy</Text>
       {dayComplete(state, today) ? (
-        <View style={s.card}><Text style={s.text}>Día completo. La pieza de hoy ya está destapada.</Text></View>
+        <View style={s.card}><Text style={s.text}>Día completo.{mosaicHidden(state, now) ? '' : ' La pieza de hoy ya está destapada.'}</Text></View>
       ) : (
         blockNeeds(state, today)
           .filter((b) => b.pending > 0)

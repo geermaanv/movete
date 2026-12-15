@@ -2,6 +2,7 @@ import { Block, EXERCISES, EXERCISE_BY_ID, Exercise } from '../data/exercises';
 import { LOOP_HABITS } from '../data/loopHabits';
 import { LOOP_HISTORY } from '../data/loopHistory';
 import { addDays, addDaysKey, dayKey, isoWeek, mondayOf, parseDayKey, weekDays } from './dates';
+import { isSilentSlot } from './experiments';
 import type { AppState, ExerciseState, ProgressionChange, Settings, SnackLog } from './types';
 
 export const BLOCK_ROTATION: Block[] = ['postura', 'piernas', 'superior', 'malasana'];
@@ -206,11 +207,12 @@ export function chosenAmount(state: AppState, date: string, exerciseId: string, 
   return Math.min(remaining, ex.perSetCap, Math.max(chunk, spread));
 }
 
-/** Avisos seguidos sin respuesta (sin snack, salteo ni posposición), hasta ahora. */
+/** Avisos seguidos sin respuesta (sin snack, salteo ni posposición), hasta ahora. Las horas "sin aviso" del experimento no cuentan. */
 export function ignoredInARow(state: AppState, now: Date): number {
   const date = dayKey(now);
   let n = 0;
   for (let i = currentSlot(state, now); i >= 0; i--) {
+    if (isSilentSlot(state, date, i)) continue;
     const answered =
       state.logs.some((l) => l.date === date && l.slot === i) ||
       state.skipped.some((x) => x.date === date && x.slot === i) ||

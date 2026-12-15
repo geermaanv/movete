@@ -1,6 +1,7 @@
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { LOOP_HISTORY } from '../data/loopHistory';
 import { MONTH, addDays, weekdayPlural, dayKey, formatDay, isoWeek, parseDayKey } from './dates';
+import { TEMPLATE_BY_ID } from './experiments';
 import { allWeeks, exerciseDays, fulfilledDays, slotHours } from './plan';
 import type { AppState } from './types';
 
@@ -225,6 +226,19 @@ export function computeDiscoveries(state: AppState, now: Date): Discovery[] {
       title: 'El comienzo',
       text: `Tu primera malasana registrada fue el ${formatDay(LOOP_HISTORY.malasana[0])}. Desde entonces: ${malaDays.size} días.`,
       weight: 1,
+    });
+  }
+
+  // Experimentos cerrados: el resultado de cada uno es un descubrimiento (el más reciente, el de la semana).
+  for (const e of state.experiments ?? []) {
+    if (e.status !== 'cerrado' || !e.result || !e.end) continue;
+    const recent = parseDayKey(e.end).getTime() >= addDays(now, -14).getTime();
+    out.push({
+      id: `exp_${e.id}`,
+      teaser: 'Lo que salió de un experimento con vos',
+      title: `Experimento: ${TEMPLATE_BY_ID[e.template].title}`,
+      text: `${e.result} Hipótesis: “${e.hypothesis}”.${e.decision ? ` Decisión: ${e.decision}.` : ''}`,
+      weight: recent ? 4 : 1,
     });
   }
 
