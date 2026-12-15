@@ -2,17 +2,16 @@ import { ScrollView, Text, View } from 'react-native';
 import { BLOCK_LABEL, EXERCISES } from '../data/exercises';
 import { addDays, dayKey, mondayOf } from '../logic/dates';
 import {
-  blockForSlot, completeWeeksStreak, effectiveTarget, doneOn, exerciseDays, habitStrength, isReentry, isTravel,
-  missedYesterday, slotHours, slotStatus, slotsFor, weekSummary,
+  blockNeeds, completeWeeksStreak, dayComplete, effectiveTarget, doneOn, exerciseDays, habitStrength, isReentry, isTravel,
+  missedYesterday, slotHours, snacksOn, weekSummary,
 } from '../logic/plan';
+import type { SnackChoice } from './ElegirScreen';
 import { useStore } from '../logic/store';
 import { Button } from '../ui/Button';
 import { DayRow, Strength } from '../ui/Grid';
-import { C, s } from '../ui/theme';
+import { s } from '../ui/theme';
 
-const STATUS_LABEL = { hecho: '✓ hecho', salteado: 'salteado', pospuesto: 'pospuesto', pendiente: 'pendiente', proximo: '' } as const;
-
-export function HoyScreen({ openSnack, now }: { openSnack: (date: string, slot: number) => void; now: Date }) {
+export function HoyScreen({ openElegir, openChoice, now }: { openElegir: () => void; openChoice: (c: SnackChoice) => void; now: Date }) {
   const { state, update } = useStore();
   const today = dayKey(now);
   const week = weekSummary(state, mondayOf(now), now);
@@ -44,24 +43,29 @@ export function HoyScreen({ openSnack, now }: { openSnack: (date: string, slot: 
       ) : null}
 
       <View style={[s.row, { marginTop: 12 }]}>
-        <Button title="Snack mínimo" primary onPress={() => openSnack(today, -1)} style={{ flex: 1 }} />
+        <Button title="¿Para qué estás?" primary onPress={openElegir} style={{ flex: 1 }} />
+        <Button title="1 min" onPress={() => openChoice('minimo')} />
       </View>
 
-      <Text style={s.h2}>Snacks</Text>
-      {slotsFor(state, today).map((slot) => {
-        const st = slotStatus(state, today, slot, now);
-        const block = blockForSlot(state, slot);
-        const label = travel ? 'Mínimo' : block ? BLOCK_LABEL[block] : '—';
-        return (
-          <View key={slot} style={[s.card, s.between]}>
-            <View style={{ flex: 1 }}>
-              <Text style={s.text}>{hours[slot]}:00 · {label}</Text>
-              {STATUS_LABEL[st] ? <Text style={[s.muted, st === 'hecho' && { color: C.accent }]}>{STATUS_LABEL[st]}</Text> : null}
+      <Text style={s.h2}>Pendiente hoy</Text>
+      {dayComplete(state, today) ? (
+        <View style={s.card}><Text style={s.text}>Día completo. La pieza de hoy ya está destapada.</Text></View>
+      ) : (
+        blockNeeds(state, today)
+          .filter((b) => b.pending > 0)
+          .map((b) => (
+            <View key={b.block} style={[s.card, s.between]}>
+              <View style={{ flex: 1 }}>
+                <Text style={s.text}>{BLOCK_LABEL[b.block]}</Text>
+                <Text style={s.muted}>{Math.round((1 - b.pending) * 100)}% hecho</Text>
+              </View>
+              <Button title="Hacer" onPress={() => openChoice(b.block)} />
             </View>
-            {st !== 'hecho' && <Button title="Hacer" onPress={() => openSnack(today, slot)} />}
-          </View>
-        );
-      })}
+          ))
+      )}
+      <Text style={[s.muted, { marginTop: 4 }]}>
+        Avisos {hours[0]}:00 a {hours[hours.length - 1]}:00, cada {state.settings.intervalHours} h · hoy {snacksOn(state, today)} snacks
+      </Text>
 
       <Text style={s.h2}>Ejercicios</Text>
       {active.map((e) => {

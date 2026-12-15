@@ -8,13 +8,15 @@ App personal (Android) de movimiento diario en "snacks" de 2–4 minutos dispara
 - **Prácticas.** Sin equipamiento y con ropa de calle: solo pared, silla, marco de puerta o escalón.
 - **Objetivos.** Malasana, postura (hombros adelantados), glúteos y sentadillas, y mantener pecho, dorsales y bíceps.
 
-## Snacks y notificaciones
+## Snacks y notificaciones (v1.1: preguntar cada hora)
 
-- Horario por defecto de 9 a 19, cada 2 h (6 snacks). Configurable.
-- Rotación de bloques: postura → piernas → superior → malasana.
-- Cada ejercicio tiene un **objetivo diario total**, por ejemplo sentadillas 21/día, repartido entre los snacks de su bloque. Lo salteado se redistribuye en los snacks que quedan.
-- Notificación local (expo-notifications, sin servidor) con tres botones: **Hacer ahora / +30 min / Saltar**.
-- **Modo llamada/viaje:** silencia 1 h, 2 h o hasta mañana. En viaje, el objetivo baja al mínimo en lugar de pausarse.
+- Aviso cada hora, de 9 a 19 (configurable): **"¿Para qué estás?"**, con lo que falta del día ("Te falta: 12 sentadillas · 40 s malasana").
+- Botones: **1 min** (mínimo: 5 sentadillas y 30 s de malasana), **3 min** (abre las opciones) y **+30 min**. Descartar el aviso no se registra.
+- Las opciones se ordenan por lo que más falta hoy. Cantidad por snack: al menos un tercio del objetivo diario (unas 3 tandas) o lo que falta repartido en los avisos que quedan, con tope por serie.
+- Al terminar un snack: **"¿Otro?"**, que ofrece lo siguiente que más falta, o "Listo por ahora". Con el día completo, cierre del día y no hay más avisos ese día.
+- Con 3 avisos seguidos sin respuesta, el resto del día pasa a uno cada dos horas. Se recalcula al abrir la app: si nunca se abre, los avisos ya programados siguen siendo cada hora.
+- Cada ejercicio tiene un **objetivo diario total** (por ejemplo sentadillas 21/día).
+- **Modo llamada/viaje:** silencia 1 h, 2 h o hasta mañana. En viaje, un solo aviso con el mínimo.
 
 ## Progresión: técnica y repeticiones, nunca peso
 

@@ -69,4 +69,5 @@ export interface AppState {
   progression: ProgressionChange[];
   unlockLog: { date: string; exerciseId: string }[];
   habits: Habit[];
+  settingsVersion?: number;
 }

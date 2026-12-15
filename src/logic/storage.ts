@@ -15,7 +15,9 @@ export async function loadState(): Promise<AppState> {
   // Hábitos importados de Loop que todavía no estén.
   const habits = parsed.habits ?? [];
   for (const h of base.habits) if (!habits.some((x) => x.id === h.id)) habits.push(h);
-  return { ...base, ...parsed, habits, settings: { ...base.settings, ...parsed.settings } };
+  // v1.1: aviso cada hora con opciones (antes cada 2 h con rotación de bloques).
+  if (!parsed.settingsVersion) parsed.settings = { ...parsed.settings, intervalHours: 1 };
+  return { ...base, ...parsed, settingsVersion: 2, habits, settings: { ...base.settings, ...parsed.settings } };
 }
 
 export async function saveState(state: AppState): Promise<void> {

@@ -24,7 +24,7 @@ export function defaultState(): AppState {
   }
   return {
     version: 1,
-    settings: { startHour: 9, endHour: 19, intervalHours: 2, snoozeMinutes: 30, habitCheckHour: 21 },
+    settings: { startHour: 9, endHour: 19, intervalHours: 1, snoozeMinutes: 30, habitCheckHour: 21 },
     exercises,
     logs: [],
     skipped: [],
@@ -33,6 +33,7 @@ export function defaultState(): AppState {
     progression: [],
     unlockLog: [],
     habits: LOOP_HABITS.map((h) => ({ ...h, days: [...h.days] })),
+    settingsVersion: 2,
   };
 }
 
@@ -146,6 +147,81 @@ export function suggestedAmount(state: AppState, date: string, slot: number, exe
   }
   return Math.min(ex.perSetCap, Math.ceil(remaining / Math.max(1, n)));
 }
+
+// ---------- Elegir qué hacer (aviso cada hora) ----------
+
+export interface BlockNeed {
+  block: Block;
+  items: { exerciseId: string; remaining: number; target: number }[];
+  /** Fracción pendiente del bloque (0 = completo, 1 = nada hecho). */
+  pending: number;
+}
+
+/** Bloques activos con lo que falta hoy, de más atrasado a menos. */
+export function blockNeeds(state: AppState, date: string): BlockNeed[] {
+  const out: BlockNeed[] = [];
+  for (const block of activeBlocks(state)) {
+    const items = enabledExercises(state, block).map((e) => {
+      const target = effectiveTarget(state, date, e.id);
+      return { exerciseId: e.id, target, remaining: Math.max(0, target - doneOn(state, date, e.id)) };
+    });
+    const tot = items.reduce((a, x) => a + x.target, 0);
+    const rem = items.reduce((a, x) => a + x.remaining, 0);
+    out.push({ block, items, pending: tot === 0 ? 0 : rem / tot });
+  }
+  return out.sort((a, b) => b.pending - a.pending);
+}
+
+export function dayComplete(state: AppState, date: string): boolean {
+  return blockNeeds(state, date).every((b) => b.pending === 0);
+}
+
+/** Índice del aviso de la hora actual (el último que ya pasó), o -1 fuera de horario. */
+export function currentSlot(state: AppState, now: Date): number {
+  const date = dayKey(now);
+  let cur = -1;
+  slotHours(state.settings).forEach((_, i) => {
+    if (slotTime(date, i, state.settings) <= now) cur = i;
+  });
+  return cur;
+}
+
+/** Avisos de hoy que todavía no pasaron (sin contar el actual). */
+function remainingSlotsToday(state: AppState, now: Date): number {
+  const date = dayKey(now);
+  return slotHours(state.settings).filter((_, i) => slotTime(date, i, state.settings) > now).length;
+}
+
+/**
+ * Cantidad para un ejercicio en un snack elegido: al menos un tercio del objetivo del día
+ * (unas 3 tandas por día), o lo que falta repartido en los avisos que quedan, con tope por serie.
+ */
+export function chosenAmount(state: AppState, date: string, exerciseId: string, now: Date): number {
+  const ex = EXERCISE_BY_ID[exerciseId];
+  const target = effectiveTarget(state, date, exerciseId);
+  const remaining = Math.max(0, target - doneOn(state, date, exerciseId));
+  if (remaining === 0) return 0;
+  const chunk = Math.ceil(target / 3);
+  const spread = Math.ceil(remaining / Math.max(1, remainingSlotsToday(state, now) + 1));
+  return Math.min(remaining, ex.perSetCap, Math.max(chunk, spread));
+}
+
+/** Avisos seguidos sin respuesta (sin snack, salteo ni posposición), hasta ahora. */
+export function ignoredInARow(state: AppState, now: Date): number {
+  const date = dayKey(now);
+  let n = 0;
+  for (let i = currentSlot(state, now); i >= 0; i--) {
+    const answered =
+      state.logs.some((l) => l.date === date && l.slot === i) ||
+      state.skipped.some((x) => x.date === date && x.slot === i) ||
+      state.snoozes.some((x) => x.date === date && x.slot === i);
+    if (answered) break;
+    n++;
+  }
+  return n;
+}
+
+export const IGNORED_TO_THIN = 3;
 
 export type SlotStatus = 'hecho' | 'salteado' | 'pospuesto' | 'pendiente' | 'proximo';
 

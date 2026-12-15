@@ -3,10 +3,12 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, ToastAndroid, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { ACTION_SKIP, ACTION_SNOOZE, setupNotifications, targetFromResponse } from './src/logic/notifications';
-import { slotHours } from './src/logic/plan';
+import { ACTION_MIN, ACTION_SNOOZE, setupNotifications, targetFromResponse } from './src/logic/notifications';
+import { dayKey } from './src/logic/dates';
+import { currentSlot, slotHours } from './src/logic/plan';
 import { StoreProvider, useStore } from './src/logic/store';
 import { AjustesScreen } from './src/screens/AjustesScreen';
+import { ElegirScreen, SnackChoice } from './src/screens/ElegirScreen';
 import { HabitosScreen } from './src/screens/HabitosScreen';
 import { HoyScreen } from './src/screens/HoyScreen';
 import { ProgresoScreen } from './src/screens/ProgresoScreen';
@@ -36,7 +38,9 @@ function Main() {
   const { state, ready, update } = useStore();
   const now = useNow();
   const [tab, setTab] = useState<Tab>('hoy');
-  const [snack, setSnack] = useState<{ date: string; slot: number } | null>(null);
+  // Flujo: elegir → snack → ¿otro? → snack …
+  type Flow = { kind: 'elegir'; slot: number; after?: SnackChoice } | { kind: 'snack'; slot: number; choice: SnackChoice } | null;
+  const [flow, setFlow] = useState<Flow>(null);
   const response = Notifications.useLastNotificationResponse();
 
   useEffect(() => {
@@ -64,11 +68,10 @@ function Main() {
         snoozeCount: { ...st.snoozeCount, [hour]: (st.snoozeCount[hour] ?? 0) + 1 },
       }));
       ToastAndroid.show(`Pospuesto ${state.settings.snoozeMinutes} min`, ToastAndroid.SHORT);
-    } else if (response.actionIdentifier === ACTION_SKIP) {
-      update((st) => ({ ...st, skipped: [...st.skipped, { date, slot }] }));
-      ToastAndroid.show('Salteado: se reparte en los próximos snacks', ToastAndroid.SHORT);
+    } else if (response.actionIdentifier === ACTION_MIN) {
+      setFlow({ kind: 'snack', slot, choice: 'minimo' });
     } else {
-      setSnack({ date, slot });
+      setFlow({ kind: 'elegir', slot });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, response]);
@@ -81,12 +84,31 @@ function Main() {
     );
   }
 
-  if (snack) return <SnackScreen date={snack.date} slot={snack.slot} now={now} close={() => setSnack(null)} />;
+  if (flow?.kind === 'elegir') {
+    return <ElegirScreen now={now} after={flow.after} choose={(c) => setFlow({ kind: 'snack', slot: flow.slot, choice: c })} close={() => { setFlow(null); if (flow.after) setTab('semana'); }} />;
+  }
+  if (flow?.kind === 'snack') {
+    return (
+      <SnackScreen
+        date={dayKey(now)}
+        slot={flow.slot}
+        choice={flow.choice}
+        now={now}
+        close={(saved) => setFlow(saved ? { kind: 'elegir', slot: flow.slot, after: flow.choice } : null)}
+      />
+    );
+  }
 
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1 }}>
-        {tab === 'hoy' && <HoyScreen now={now} openSnack={(date, slot) => setSnack({ date, slot })} />}
+        {tab === 'hoy' && (
+          <HoyScreen
+            now={now}
+            openElegir={() => setFlow({ kind: 'elegir', slot: currentSlot(state, now) })}
+            openChoice={(c) => setFlow({ kind: 'snack', slot: currentSlot(state, now), choice: c })}
+          />
+        )}
         {tab === 'semana' && <SemanaScreen now={now} />}
         {tab === 'habitos' && <HabitosScreen now={now} />}
         {tab === 'progreso' && <ProgresoScreen now={now} />}

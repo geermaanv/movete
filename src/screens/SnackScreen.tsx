@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { BLOCK_LABEL, EXERCISE_BY_ID, Exercise } from '../data/exercises';
-import { blockForSlot, enabledExercises, isTravel, MINIMUM, newId, suggestedAmount } from '../logic/plan';
+import { chosenAmount, enabledExercises, isTravel, MINIMUM, newId } from '../logic/plan';
+import type { SnackChoice } from './ElegirScreen';
 import { useStore } from '../logic/store';
 import type { Effort, Technique } from '../logic/types';
 import { Button } from '../ui/Button';
@@ -66,17 +67,17 @@ function Choice<T extends string>({ label, options, value, onChange }: { label: 
   );
 }
 
-export function SnackScreen({ date, slot, close, now }: { date: string; slot: number; close: () => void; now: Date }) {
+export function SnackScreen({ date, slot, choice, close, now }: { date: string; slot: number; choice: SnackChoice; close: (saved: boolean) => void; now: Date }) {
   const { state, update } = useStore();
-  const minimal = slot < 0 || isTravel(state, date);
-  const block = minimal ? null : blockForSlot(state, slot);
+  const minimal = choice === 'minimo' || isTravel(state, date);
+  const block = choice !== 'minimo' && !minimal ? choice : null;
   const exercises = useMemo(
     () => (minimal ? Object.keys(MINIMUM).map((id) => EXERCISE_BY_ID[id]) : block ? enabledExercises(state, block) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [minimal, block],
   );
   const [amounts, setAmounts] = useState<Record<string, number>>(() =>
-    Object.fromEntries(exercises.map((e) => [e.id, minimal ? MINIMUM[e.id] : suggestedAmount(state, date, slot, e.id)])),
+    Object.fromEntries(exercises.map((e) => [e.id, minimal ? MINIMUM[e.id] : chosenAmount(state, date, e.id, now)])),
   );
   const [canTalk, setCanTalk] = useState<'si' | 'no' | null>(null);
   const [technique, setTechnique] = useState<Technique | null>(null);
@@ -103,14 +104,14 @@ export function SnackScreen({ date, slot, close, now }: { date: string; slot: nu
       ],
       snoozes: st.snoozes.filter((x) => !(x.date === date && x.slot === slot)),
     }));
-    close();
+    close(true);
   };
 
   return (
     <ScrollView contentContainerStyle={s.scroll}>
       <View style={s.between}>
         <Text style={s.h1}>{minimal ? 'Snack mínimo' : block ? BLOCK_LABEL[block] : 'Snack'}</Text>
-        <Button title="Cerrar" onPress={close} />
+        <Button title="Cerrar" onPress={() => close(false)} />
       </View>
       <Text style={s.muted}>Si tenés que aguantar el aire o pujar, es demasiado: bajá la cantidad.</Text>
       <View style={{ height: 12 }} />
