@@ -20,13 +20,8 @@ button{font:inherit;cursor:pointer;user-select:none}
   <div class="sc" style="flex-grow: 1; overflow-y: auto; padding: 20px 16px 20px; display: flex; flex-direction: column; gap: 10px">
     <div style="display: flex; align-items: baseline; justify-content: space-between">
       <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 28px; font-weight: 700">Hoy</h1>
-      <span style="font-size: 15px; font-weight: 700; color: {{countColor}}">{{countTxt}}</span>
+      <span aria-label="{{countAria}}" style="font-size: 15px; font-weight: 700; border-radius: 999px; padding: 4px 12px; background: {{countBg}}; color: {{countFg}}">{{countTxt}}</span>
     </div>
-    <div style="position: relative; height: 8px; border-radius: 4px; background: #e3e1da">
-      <div style="height: 8px; border-radius: 4px; width: {{barW}}; background: #2f9e6b"></div>
-      <div style="position: absolute; top: -4px; left: {{markL}}; width: 2px; height: 16px; background: #1d1d1b"></div>
-    </div>
-    <p style="margin: 0; font-size: 13px; color: #5f5e5a">{{goalTxt}}</p>
 
     <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
       <sc-for list="{{tiles}}" as="t" hint-placeholder-count="12">
@@ -41,7 +36,6 @@ button{font:inherit;cursor:pointer;user-select:none}
       </sc-for>
     </div>
 
-    <p style="margin: 0; font-size: 13px; color: #5f5e5a">Tocá para marcar. Mantené apretado para ver el detalle.</p>
 
     <sc-for list="{{cards}}" as="c" hint-placeholder-count="1">
       <div style="background: {{c.bg}}; color: {{c.fg}}; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
@@ -376,10 +370,10 @@ class Component extends DCLogic {
       back: function () { self.det = -1; keep(); },
       cancel: function () { clearTimeout(self.timer); },
       noMenu: function (e) { if (e && e.preventDefault) e.preventDefault(); },
-      countTxt: g + ' de ' + counted, countColor: g > 0 && g === counted ? '#2f9e6b' : '#5f5e5a',
-      barW: (counted ? Math.round(g / counted * 100) : 0) + '%',
-      markL: (counted ? Math.min(99, Math.round(target / counted * 100)) : 0) + '%',
-      goalTxt: unlocked ? 'Dato del día destapado. Con todo verde hay un segundo dato.' : 'Tu día típico: ' + typical + ' verdes. Con ' + target + ' se destapa el dato del día (la rayita).',
+      countTxt: (g > 0 && g === counted ? '✓ ' : '') + g + ' de ' + counted,
+      // Gris hasta la meta del día; verde al destapar el dato del día.
+      countBg: g >= target || (g > 0 && g === counted) ? '#2f9e6b' : '#e3e1da', countFg: g >= target || (g > 0 && g === counted) ? '#ffffff' : '#1d1d1b',
+      countAria: g + ' de ' + counted + ' en verde' + (unlocked ? ', dato del día destapado' : ''),
       tabs: ['Hoy','Semana','Hábitos','Progreso','Lab','Ajustes'].map(function (k2, i) { return { k: k2, c: i === 0 ? '#2f7d5b' : '#5f5e5a', w: i === 0 ? '700' : '400' }; })
     };
   }

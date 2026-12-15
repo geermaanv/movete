@@ -9,6 +9,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + 
 const c = new Component({ diaTipico: '7', malasana: 'a un día del hito' });
 let v = c.renderVals();
 ok(v.isHoy && !v.isDetail && v.cards.length === 0, 'arranca en Hoy sin tarjetas');
+ok(v.countBg === '#e3e1da' && v.countTxt === '0 de 12', 'contador gris al arrancar');
 const iSq = v.tiles.findIndex(t => t.name.startsWith('Sentadilla'));
 // marcar "no": tap 2 veces (vacío → hecho → no)
 v.tiles[iSq].tap(); c.renderVals().tiles[iSq].tap(); v = c.renderVals();
@@ -46,6 +47,8 @@ c.renderVals().back(); v = c.renderVals(); ok(v.isHoy && !v.isDetail, 'volver a 
 // todo verde → dato del día, segundo dato, sin tarjeta de "no"
 v.tiles.forEach((t, i) => { let g = 0; while (!c.renderVals().tiles[i].isOk && g++ < 4) c.renderVals().tiles[i].tap(); });
 v = c.renderVals();
+ok(v.countBg === '#2f9e6b' && v.countTxt === '✓ 12 de 12', 'contador verde con todo verde: ' + v.countTxt);
 ok(v.cards.some(x => x.kicker === 'Dato del día') && v.cards.some(x => /segundo dato/.test(x.kicker)) && !v.cards.some(x => x.kicker === 'Un día que no'), 'todo verde: ' + v.cards.map(x => x.kicker).join(' | '));
 ok(v.cards.some(x => /^Hito · Malasana/.test(x.kicker)), 'hito de malasana');
+{ const c2 = new Component({ diaTipico: '7', malasana: 'real' }); for (let i = 0; i < 7; i++) c2.renderVals().tiles[i].tap(); const a = c2.renderVals().countBg; c2.renderVals().tiles[7].tap(); const b = c2.renderVals(); ok(a === '#e3e1da' && b.countBg === '#2f9e6b' && b.cards.some(x => x.kicker === 'Dato del día'), 'contador: gris con 7, verde con 8 (meta)'); }
 console.log(fails ? fails + ' fallas' : 'todo OK'); process.exit(fails ? 1 : 0);

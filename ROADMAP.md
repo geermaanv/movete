@@ -16,11 +16,12 @@ Decisiones tomadas:
 - **Dato del día**: se desbloquea al llegar a la meta del día = día típico + 1 casillas en verde ("difícil pero no imposible"). Se elige entre los hábitos en verde con historial. Mezcla datos propios (de su historial) y curiosidades con fuente, relacionadas con sus hábitos. Todo verde = segundo dato.
 - **Hitos**: "a los N días de X, pasa Y", solo con fuente verificada; evidencia observacional redactada como "se asocia con"; lo cardiológico marcado para revisar con el cardiólogo. Hito general a los 66 días (automatismo). Hitos propios cada 100 días en verde.
 - **Próximos hitos**: los 4 más cercanos, "en N verdes más".
+- **Hoy sin explicaciones**: sin barra ni texto de meta; el contador "N de M" es gris hasta la meta del día y verde al destapar el dato (con ✓ si está todo verde). Sin texto de "tocá / mantené apretado": se aprende.
 - **"Lo hago después de…"** (anclar el hábito a una rutina diaria): va en la **pantalla de detalle del hábito** (mantener apretado), no en la casilla. Opciones fijas + "ninguno"; en la app, también texto libre.
 - **Métricas en el detalle** (como Loop y la pantalla de detalle de la app): progresión del ejercicio (objetivo de hoy, semana que viene, mínimo en viaje), resumen (puntaje, vs. hace un mes, últimos 30 días, total), calendario de 18 semanas, puntaje por mes, días por mes, por día de la semana (últimos 4 meses) y tramos más largos. El verde de hoy suma al instante.
 - **Cómo sostener hábitos** (13 datos verificados, sin "21 días" ni lo no verificado): tarjeta "Un día que no" al marcar un no (en la app, también al día siguiente); en el detalle, "Para sostenerlo" o "Un día que no" según el estado, y el dato del ancla (Keller 2021) bajo "Lo hago después de…"; "Comienzo" solo los lunes o el día 1.
 
-Prototipo publicado (versión 1797368349-82e2) y probado: `node pruebas/proto14_test.js`.
+Prototipo publicado (versión 1797368438-c5b6) y probado: `node pruebas/proto14_test.js`.
 
 Pendiente: validación del usuario.
 
