@@ -371,8 +371,8 @@ class Component extends DCLogic {
       cancel: function () { clearTimeout(self.timer); },
       noMenu: function (e) { if (e && e.preventDefault) e.preventDefault(); },
       countTxt: (g > 0 && g === counted ? '✓ ' : '') + g + ' de ' + counted,
-      // Gris hasta la meta del día; verde al destapar el dato del día.
-      countBg: g >= target || (g > 0 && g === counted) ? '#2f9e6b' : '#e3e1da', countFg: g >= target || (g > 0 && g === counted) ? '#ffffff' : '#1d1d1b',
+      // Mismo color que la tarjeta que se destapa: gris hasta la meta, verde (dato del día), negro (todo verde, segundo dato).
+      countBg: g > 0 && g === counted ? '#1d1d1b' : g >= target ? '#2f9e6b' : '#e3e1da', countFg: g >= target || (g > 0 && g === counted) ? '#ffffff' : '#1d1d1b',
       countAria: g + ' de ' + counted + ' en verde' + (unlocked ? ', dato del día destapado' : ''),
       tabs: ['Hoy','Semana','Hábitos','Progreso','Lab','Ajustes'].map(function (k2, i) { return { k: k2, c: i === 0 ? '#2f7d5b' : '#5f5e5a', w: i === 0 ? '700' : '400' }; })
     };
