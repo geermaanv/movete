@@ -74,5 +74,6 @@ Mecanismos:
 ## Stack
 
 - Expo SDK 58 + TypeScript, Android.
-- Desarrollo con Expo Go; instalación como APK vía EAS Build (`android.buildType: "apk"`).
+- Desarrollo con Expo Go. Instalación como APK firmado, compilado con Gradle (`scripts/build-apk.sh`) y publicado en Releases de GitHub. Sin cuenta de Expo ni Play Store.
+- Se eligió APK en lugar de web app: la web app necesitaría un servidor para mandar los avisos (push web) y "posponer" sería limitado; el APK programa los avisos en el propio teléfono.
 - Datos locales (AsyncStorage) con exportación a JSON. Sin cuentas ni backend.
