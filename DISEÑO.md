@@ -63,6 +63,14 @@ Mecanismos:
 | Proyección | "A este ritmo llegás a 30/día el 10 de marzo" | 4 semanas |
 | Reentrada | "Volviste en 1 día después del viaje; antes tardabas 6" | historial |
 
+## Hábitos propios (estilo Loop)
+
+- La app combina dos cosas: de Loop Habits, la grilla de días ■· y la "fuerza del hábito"; del gimnasio, el registro de series, repeticiones y técnica en cada snack.
+- Hábitos propios de dos tipos: **hacer** (leer, caminar) o **evitar** (sin pan, sin azúcar). Se marcan sí o no por día; tocando la grilla se corrigen días anteriores.
+- Aviso diario configurable (21:00 por defecto) para marcarlos.
+- Los hábitos no suman piezas al mosaico, que es solo de movimiento, pero alimentan descubrimientos: "los días sin pan te movés el X%".
+- Fuerza del hábito: promedio exponencial con vida media de unas 2 semanas (0–100). Es una fórmula propia de movete, no la de Loop.
+
 ## Stack
 
 - Expo SDK 58 + TypeScript, Android.

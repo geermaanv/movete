@@ -5,11 +5,26 @@ export interface Settings {
   endHour: number; // 19 (último snack a esa hora como máximo)
   intervalHours: number; // 2
   snoozeMinutes: number; // 30
-  pausedUntil?: number; // epoch ms
+  pausedUntil?: number; // epoch ms (modo llamada)
+  travelUntil?: string; // YYYY-MM-DD inclusive (modo viaje: solo el mínimo)
+  habitCheckHour: number; // 21: aviso diario para marcar hábitos
+}
+
+export type HabitKind = 'hacer' | 'evitar';
+
+/** Hábito simple estilo Loop: se marca sí/no por día. "evitar" = cumplido si no lo hiciste. */
+export interface Habit {
+  id: string;
+  name: string;
+  kind: HabitKind;
+  archived: boolean;
+  createdAt: string;
+  days: string[]; // días cumplidos
 }
 
 export interface ExerciseState {
-  enabled: boolean;
+  enabled: boolean; // desbloqueado y activo
+  unlocked: boolean;
   dailyTarget: number;
 }
 
@@ -20,8 +35,8 @@ export interface SnackLog {
   id: string;
   ts: number;
   date: string; // YYYY-MM-DD local
-  slot: number;
-  block: Block;
+  slot: number; // -1 = snack mínimo fuera de horario
+  block: Block | 'minimo';
   sets: { exerciseId: string; amount: number }[];
   canTalk: boolean;
   technique: Technique;
@@ -49,6 +64,9 @@ export interface AppState {
   logs: SnackLog[];
   skipped: { date: string; slot: number }[];
   snoozes: Snooze[];
+  snoozeCount: Record<string, number>; // por hora del snack, p. ej. "15"
   lastProgressionWeek?: string;
   progression: ProgressionChange[];
+  unlockLog: { date: string; exerciseId: string }[];
+  habits: Habit[];
 }
