@@ -56,9 +56,9 @@ export function boardTarget(state: AppState, date: string, exerciseId: string): 
   return isTravel(state, date) ? (MINIMUM[exerciseId] ?? full) : full;
 }
 
-/** Texto chico de la casilla: el objetivo del ejercicio o "evitar". */
+/** Cantidad de la casilla: el objetivo del ejercicio. Los hábitos sí/no no llevan (el nombre dice qué es cumplir). */
 export function itemSub(state: AppState, item: BoardItem, date: string): string {
-  if (item.kind === 'habito') return state.habits.find((h) => h.id === item.refId)?.kind === 'evitar' ? 'evitar' : '';
+  if (item.kind === 'habito') return '';
   const ex = EXERCISE_BY_ID[item.refId];
   const t = boardTarget(state, date, item.refId);
   return ex.unit === 'seg' ? `${t} s${ex.perSide ? ' por lado' : ''}` : `${t}${ex.perSide ? ' por lado' : ''}`;
@@ -168,6 +168,26 @@ export function okDays(state: AppState, item: BoardItem): Set<string> {
   const out = new Set<string>();
   for (const d of cand) if (markOf(state, item, d) === 'ok') out.add(d);
   return out;
+}
+
+/**
+ * Cómo viene en el año: veces en verde desde el 1 de enero y % sobre los días que cuentan
+ * (los salteados no cuentan; hoy cuenta solo si ya está marcado).
+ */
+export function yearStat(state: AppState, item: BoardItem, today: string): { pct: number; n: number } {
+  const jan1 = `${today.slice(0, 4)}-01-01`;
+  let n = 0;
+  for (const d of okDays(state, item)) if (d >= jan1 && d <= today) n++;
+  let days = Math.round((Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1, +today.slice(8, 10)) - Date.UTC(+today.slice(0, 4), 0, 1)) / 864e5) + 1;
+  for (const [d, m] of Object.entries(state.marks?.[item.id] ?? {})) if (m === 'skip' && d >= jan1 && d <= today) days--;
+  if (markOf(state, item, today) === '') days--;
+  return { pct: days > 0 ? Math.round((100 * n) / days) : 0, n };
+}
+
+/** Texto de abajo de la casilla: "21 / 87% - 64" (cantidad / % del año - veces del año). */
+export function tileText(state: AppState, item: BoardItem, today: string): string {
+  const y = yearStat(state, item, today);
+  return [itemSub(state, item, today), `${y.pct}% - ${y.n}`].filter(Boolean).join(' / ');
 }
 
 export interface DayBoard {

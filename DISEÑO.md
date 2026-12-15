@@ -16,6 +16,7 @@ App personal (Android) de movimiento diario en "snacks" de 2–4 minutos dispara
 - **Incentivo: ver todo verde.** Arriba solo el contador "N de M" (desde la v1.4, sin barra). Sin rachas: un día malo no rompe nada. Si no queda nada vacío pero hay algún "no": "Día cerrado".
 - Sin textos de reentrada ni "pendiente".
 - **Mantener apretado** abre el detalle: estado del día, cómo se hace (3 líneas), qué tener en cuenta, dato tuyo (día de la semana que mejor te sale), puntaje estilo Loop (m = 0,5^(1/13)), últimos 30 días, total, calendario de 18 semanas (tocar un día lo corrige) y progresión.
+- **Abajo de cada casilla** (v1.4.1): "cantidad / % del año - veces del año", p. ej. "21 / 14% - 47". Los hábitos sí/no no muestran cantidad ni "evitar" (el nombre dice qué es cumplir). Elegido por el usuario. El % es sobre los días que cuentan desde el 1 de enero (los salteados no cuentan; hoy, solo si ya está marcado); se reinicia el 1 de enero.
 - Debajo, la semana: 7 tableros chicos.
 
 ## Motivación (v1.4)

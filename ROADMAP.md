@@ -7,6 +7,7 @@ Estado al 2026-12-15. Diseño de detalle en `DISEÑO.md`; cómo compilar en `REA
 - **v1.3.0**: tablero de hoy (3 columnas; tocar = hecho → no → salteado → vacío), detalle al mantener apretado, aviso único a la noche (solo si quedan casillas sin marcar), experimento semanal `noche`, export CSV del tablero.
 - **v1.3.1** (versionCode 5): interruptor para activar a mano ejercicios bloqueados (reinicia la cuenta del desbloqueo automático de 4 semanas).
 - **v1.4.0** (versionCode 6): motivación. Dato del día al llegar a la meta (día típico + 1), segundo dato con todo verde, hitos y próximos hitos, "Un día que no", "Comienzo", contador con color, Hoy sin barra ni ayudas; en el detalle, métricas completas, "Lo hago después de…" y datos para sostenerlo. Prueba: `npx tsx pruebas/v14_motivacion.ts`.
+- **v1.4.1** (versionCode 7): la casilla muestra "cantidad / % del año - veces del año" (p. ej. "21 / 14% - 47"; "Sin pan": "75% - 260", sin "evitar"). El % es sobre los días que cuentan desde el 1 de enero (sin salteados; hoy cuenta solo si está marcado).
 - APKs en la rama `apk`: `https://github.com/geermaanv/movete/raw/apk/movete-<ver>.apk`.
 
 ## v1.4 motivación: decisiones (implementado en la app en la v1.4.0)
@@ -22,13 +23,13 @@ Decisiones tomadas:
 - **Métricas en el detalle** (como Loop y la pantalla de detalle de la app): progresión del ejercicio (objetivo de hoy, semana que viene, mínimo en viaje), resumen (puntaje, vs. hace un mes, últimos 30 días, total), calendario de 18 semanas, puntaje por mes, días por mes, por día de la semana (últimos 4 meses) y tramos más largos. El verde de hoy suma al instante.
 - **Cómo sostener hábitos** (13 datos verificados, sin "21 días" ni lo no verificado): tarjeta "Un día que no" al marcar un no (en la app, también al día siguiente); en el detalle, "Para sostenerlo" o "Un día que no" según el estado, y el dato del ancla (Keller 2021) bajo "Lo hago después de…"; "Comienzo" solo los lunes o el día 1.
 
-Prototipo publicado (versión 1797371456-8753) y probado: `node pruebas/proto14_test.js`.
+Prototipo publicado (versión 1797372011-d09d) y probado: `node pruebas/proto14_test.js`.
 
 Validado por el usuario e implementado en la app (v1.4.0). Pendiente: que lo pruebe en el teléfono.
 
 ## Ideas anotadas (sin empezar)
 
-- **Dato en la casilla** (en prototipo, falta elegir): cantidad (21, 60 s, evitar) y cómo viene el hábito. Tweak `datoCasilla` en el canvas: "últimos 30 días + flecha" (recomendado: no se corta), "días seguidos" (racha: un día en no la pone en 0) o "% del año" (engaña si el hábito empezó a mitad de año).
+- **Hábitos y ejercicios en una sola pantalla** (propuesta, sin prototipo). Tipos: **sí/no** (hacer o evitar lo dice el nombre: "Sin pan", "Con yogur"; verde = cumplí lo que dice el nombre) y **numérico** (cantidad + unidad: 21 sentadillas, 8.000 pasos, 20 min; tocar marca el objetivo, en el detalle se carga lo real). **Ejercicio** = numérico con aumento semanal (con tope), mínimo en viaje, cómo se hace, respiración, técnica y marca "pendiente de revisión del cardiólogo". Ficha común: nombre, activo/archivado, orden, "Lo hago después de…". Frecuencia: diaria por ahora (decisión pendiente del usuario).
 
 ## Dónde está cada cosa
 

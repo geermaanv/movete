@@ -1,7 +1,7 @@
 // Prueba de la lógica v1.4 en la app (dato del día, hitos, tarjetas, métricas, anclas).
 // Uso: npx tsx pruebas/v14_motivacion.ts
 import { defaultState } from '../src/logic/plan';
-import { boardItems, dayBoard, setMark, okDays } from '../src/logic/board';
+import { boardItems, dayBoard, setMark, okDays, tileText, yearStat } from '../src/logic/board';
 import { counterLook, dayTarget, detailMetrics, hoyCards, nextHitos, reveal, typicalDay, tipFor, nextHitoOf, factsOf } from '../src/logic/motivacion';
 import { diffEvents } from '../src/logic/events';
 import { addDaysKey } from '../src/logic/dates';
@@ -85,6 +85,20 @@ ok(/lo hacés/.test(m.weekdayText), m.weekdayText);
 // Ancla: evento al cambiar.
 const a1: AppState = { ...defaultState(), anchors: { [sq.id]: 'después del café' } };
 ok(diffEvents(defaultState(), a1).some((e) => e.tipo === 'ancla'), 'evento ancla');
+
+// Casilla: "21 / % del año - veces del año".
+{
+  const s0 = defaultState();
+  const sq0 = boardItems(s0)[0];
+  const y0 = yearStat(s0, sq0, today);
+  ok(tileText(s0, sq0, today) === `21 / ${y0.pct}% - ${y0.n}`, 'casilla: ' + tileText(s0, sq0, today));
+  const s1 = setMark(s0, sq0, today, 'ok', now);
+  ok(yearStat(s1, sq0, today).n === y0.n + 1, 'marcar hoy suma una vez');
+  const s2 = setMark(s0, sq0, addDaysKey(today, -1), 'skip', now);
+  ok(yearStat(s2, sq0, today).pct >= y0.pct, 'un salteado no baja el %');
+  ok(/^\d+% - \d+$/.test(tileText(s0, boardItems(s0).find((i) => i.label.startsWith('Pasos'))!, today)), 'hábito sin cantidad: solo % - veces');
+  ok(/^\d+% - \d+$/.test(tileText(s0, boardItems(s0).find((i) => i.label === 'Sin pan')!, today)), 'sin "evitar" en la casilla: ' + tileText(s0, boardItems(s0).find((i) => i.label === 'Sin pan')!, today));
+}
 
 console.log(fails ? fails + ' fallas' : 'todo OK');
 process.exit(fails ? 1 : 0);

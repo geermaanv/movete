@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { dayKey, mondayOf, weekDays } from '../logic/dates';
-import { BoardItem, boardItems, boardRows, dayBoard, itemSub, NEXT_MARK, setMark } from '../logic/board';
+import { BoardItem, boardItems, boardRows, dayBoard, NEXT_MARK, setMark, tileText } from '../logic/board';
 import { logEvent } from '../logic/eventlog';
 import { counterLook, dayTarget, hoyCards, leftText, type MotivCard, nextHitos, reveal } from '../logic/motivacion';
 import { useStore } from '../logic/store';
@@ -43,7 +43,11 @@ function Tile({ item, mark, sub, height, onPress, onLong }: { item: BoardItem; m
         </Text>
         <Text style={{ fontSize: 16, fontWeight: '700', color: look.fg, marginLeft: 4 }}>{ICON[mark]}</Text>
       </View>
-      {!!sub && <Text numberOfLines={1} style={{ fontSize: 12, color: look.fg, opacity: mark === 'ok' ? 1 : 0.75 }}>{sub}</Text>}
+      {!!sub && (
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ fontSize: 12, fontVariant: ['tabular-nums'], color: look.fg, opacity: mark === 'ok' ? 1 : 0.8 }}>
+          {sub}
+        </Text>
+      )}
     </Pressable>
   );
 }
@@ -143,7 +147,7 @@ export function HoyScreen({ now, openDetail }: { now: Date; openDetail: (itemId:
                 key={it.id}
                 item={it}
                 mark={board.marks[i]}
-                sub={itemSub(state, it, today)}
+                sub={tileText(state, it, today)}
                 height={tileH}
                 onPress={() => cycle(it, board.marks[i])}
                 onLong={() => openDetail(it.id)}

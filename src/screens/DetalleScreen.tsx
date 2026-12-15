@@ -43,7 +43,6 @@ export function DetalleScreen({ itemId, now, close }: { itemId: string; now: Dat
     );
   }
   const ex = item.kind === 'ejercicio' ? EXERCISE_BY_ID[item.refId] : null;
-  const habit = item.kind === 'habito' ? state.habits.find((h) => h.id === item.refId) : null;
   const mark = markOf(state, item, day);
   const stats = itemStats(state, item, today);
   const met = detailMetrics(state, item, today);
@@ -91,7 +90,7 @@ export function DetalleScreen({ itemId, now, close }: { itemId: string; now: Dat
       </Pressable>
       <Text style={s.h1}>{ex ? ex.name : item.label}</Text>
       <Text style={s.muted}>
-        {ex ? `Objetivo: ${itemSub(state, item, today)}${ex.unit === 'reps' ? ' repeticiones' : ''}` : habit?.kind === 'evitar' ? 'Hábito de evitar: verde = lo evitaste' : 'Hábito'}
+        {ex ? `Objetivo: ${itemSub(state, item, today)}${ex.unit === 'reps' ? ' repeticiones' : ''}` : 'Hábito: verde = cumplí lo que dice el nombre'}
         {anchor ? ` · lo hacés ${anchor}` : ''}
       </Text>
 
