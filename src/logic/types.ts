@@ -77,7 +77,7 @@ export interface AppState {
   snoozeCount: Record<string, number>; // por hora del snack, p. ej. "15"
   lastProgressionWeek?: string;
   progression: ProgressionChange[];
-  unlockLog: { date: string; exerciseId: string }[];
+  unlockLog: { date: string; exerciseId: string; manual?: boolean }[];
   habits: Habit[];
   settingsVersion?: number;
   experiments?: Experiment[];

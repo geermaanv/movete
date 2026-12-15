@@ -1,5 +1,6 @@
 import { ScrollView, Switch, Text, View } from 'react-native';
-import { EXERCISES } from '../data/exercises';
+import { EXERCISES, EXERCISE_BY_ID } from '../data/exercises';
+import { setExerciseEnabled, UNLOCK_ORDER, UNLOCK_WEEKS } from '../logic/plan';
 import { addDays, dayKey, formatDay } from '../logic/dates';
 import { activeOfKind } from '../logic/experiments';
 import { shareFile } from '../logic/export';
@@ -27,6 +28,7 @@ export function AjustesScreen({ now }: { now: Date }) {
   const set = (patch: Partial<Settings>) => update((x) => ({ ...x, settings: { ...x.settings, ...patch } }));
   const travel = !!st.travelUntil && st.travelUntil >= dayKey(now);
   const weekly = activeOfKind(state, 'semanal');
+  const nextAuto = UNLOCK_ORDER.find((id) => !state.exercises[id]?.unlocked);
   const silenced = (st.pausedUntil ?? 0) > now.getTime();
   const untilMidnight = (days: number) => {
     const t = addDays(now, days);
@@ -84,21 +86,26 @@ export function AjustesScreen({ now }: { now: Date }) {
       {EXERCISES.map((e) => {
         const x = state.exercises[e.id];
         return (
-          <View key={e.id} style={[s.card, s.between, !x.unlocked && { opacity: 0.5 }]}>
+          <View key={e.id} style={[s.card, s.between]}>
             <View style={{ flex: 1 }}>
-              <Text style={s.text}>{e.name}</Text>
-              <Text style={s.muted}>{x.unlocked ? `${x.dailyTarget} ${e.unit === 'seg' ? 's' : 'reps'}/día` : '🔒 bloqueado'}</Text>
+              <Text style={[s.text, !x.unlocked && { color: C.muted }]}>{e.name}</Text>
+              <Text style={s.muted}>
+                {x.unlocked ? `${x.dailyTarget} ${e.unit === 'seg' ? 's' : 'reps'}/día` : `Bloqueado · activalo cuando quieras (${x.dailyTarget} ${e.unit === 'seg' ? 's' : 'reps'}/día)`}
+              </Text>
             </View>
-            {x.unlocked && (
-              <Switch
-                value={x.enabled}
-                trackColor={{ true: C.accent }}
-                onValueChange={(v) => update((a) => ({ ...a, exercises: { ...a.exercises, [e.id]: { ...a.exercises[e.id], enabled: v } } }))}
-              />
-            )}
+            <Switch
+              value={x.enabled}
+              trackColor={{ true: C.accent }}
+              onValueChange={(v) => update((a) => setExerciseEnabled(a, e.id, v, new Date()))}
+            />
           </View>
         );
       })}
+      {nextAuto && (
+        <Text style={[s.muted, { marginBottom: 8 }]}>
+          Si no activás nada a mano, el próximo ({EXERCISE_BY_ID[nextAuto].short}) se suma solo después de {UNLOCK_WEEKS} semanas seguidas con 5 días o más.
+        </Text>
+      )}
 
       <Text style={s.h2}>Datos</Text>
       <Button title="Exportar estado (JSON)" onPress={() => shareFile('estado', 'json', JSON.stringify(state, null, 1)).catch(() => {})} />

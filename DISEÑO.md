@@ -51,7 +51,7 @@ Hallazgos:
 
 Mecanismos:
 1. **Mínimo innegociable.** 1 snack corto (por ejemplo 5 sentadillas y 30 s de malasana) cuenta como día cumplido. Regla: nunca dos días seguidos sin hacer nada.
-2. **Un solo paquete con desbloqueo gradual.** Se arranca con sentadillas, malasana y un ejercicio de postura. Un ejercicio nuevo se desbloquea después de 4 semanas seguidas con al menos 5 de 7 días cumplidos.
+2. **Un solo paquete con desbloqueo gradual.** Se arranca con sentadillas, malasana y un ejercicio de postura. Un ejercicio nuevo se desbloquea después de 4 semanas seguidas con al menos 5 de 7 días cumplidos. Desde la v1.3.1 también se puede activar cualquiera a mano en Ajustes (queda registrado como desbloqueo manual y el conteo de 4 semanas vuelve a empezar).
 3. **Semanas, no rachas.** La métrica principal es "semanas con ≥5 de 7 días". Se compara contra el propio récord (noviembre 2026). Al volver de un viaje hay un día de reentrada con el objetivo a la mitad.
 
 ## Recompensa: rompecabezas de descubrimientos

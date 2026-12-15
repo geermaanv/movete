@@ -373,6 +373,18 @@ export function applyWeekly(state: AppState, now: Date): AppState {
   return next;
 }
 
+/** Activa o desactiva un ejercicio a mano. Si estaba bloqueado, queda desbloqueado (y el conteo de 4 semanas vuelve a empezar). Puro. */
+export function setExerciseEnabled(state: AppState, exerciseId: string, enabled: boolean, now: Date): AppState {
+  const cur = state.exercises[exerciseId];
+  if (!cur) return state;
+  const unlockNow = enabled && !cur.unlocked;
+  return {
+    ...state,
+    exercises: { ...state.exercises, [exerciseId]: { ...cur, enabled, unlocked: cur.unlocked || enabled } },
+    unlockLog: unlockNow ? [{ date: dayKey(now), exerciseId, manual: true }, ...state.unlockLog] : state.unlockLog,
+  };
+}
+
 /** Elimina snoozes vencidos y salteos viejos. */
 export function prune(state: AppState, now: Date): AppState {
   const limit = dayKey(addDays(now, -14));
