@@ -1,4 +1,5 @@
 import { Block, EXERCISES, EXERCISE_BY_ID, Exercise } from '../data/exercises';
+import { LOOP_HABITS } from '../data/loopHabits';
 import { LOOP_HISTORY } from '../data/loopHistory';
 import { addDays, addDaysKey, dayKey, isoWeek, mondayOf, parseDayKey, weekDays } from './dates';
 import type { AppState, ExerciseState, ProgressionChange, Settings, SnackLog } from './types';
@@ -31,7 +32,7 @@ export function defaultState(): AppState {
     snoozeCount: {},
     progression: [],
     unlockLog: [],
-    habits: [],
+    habits: LOOP_HABITS.map((h) => ({ ...h, days: [...h.days] })),
   };
 }
 
