@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Movete: mosaico con el tablero</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer;user-select:none}
+.sc::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f6f5f1; color: #1d1d1b; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+<sc-if value="{{isHoy}}" hint-placeholder-val="{{true}}">
+  <div class="sc" style="flex-grow: 1; overflow-y: auto; padding: 20px 16px 16px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: baseline; justify-content: space-between">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 28px; font-weight: 700">{{dayTitle}}</h1>
+      <span style="font-size: 15px; font-weight: 700; color: {{countColor}}">{{countTxt}}</span>
+    </div>
+    <div style="height: 6px; border-radius: 3px; background: #e3e1da; overflow: hidden"><div style="height: 6px; width: {{barW}}; background: #2f9e6b"></div></div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{tiles}}" as="t" hint-placeholder-count="12">
+        <button onClick="{{t.tap}}" aria-label="{{t.aria}}" style="height: 76px; border: {{t.border}}; border-radius: 14px; background: {{t.bg}}; color: {{t.fg}}; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left">
+          <span style="height: 20px; display: flex; align-items: center">
+            <sc-if value="{{t.isOk}}" hint-placeholder-val="{{false}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg></sc-if>
+            <sc-if value="{{t.isNo}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if>
+            <sc-if value="{{t.isSkip}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"></path></svg></sc-if>
+          </span>
+          <span style="font-size: 13px; font-weight: 600; line-height: 1.2">{{t.name}}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{showFlash}}" hint-placeholder-val="{{false}}">
+      <button onClick="{{goSemana}}" style="border: 0; text-align: left; background: {{flash.bg}}; color: #fff; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.95">{{flash.kicker}}</span>
+        <span style="font-size: 16px; font-weight: 700; line-height: 1.3">{{flash.title}}</span>
+        <span style="font-size: 14px; line-height: 1.4">{{flash.text}}</span>
+      </button>
+    </sc-if>
+    <sc-if value="{{showHint}}" hint-placeholder-val="{{true}}">
+      <p style="margin: 0; font-size: 13px; color: #5f5e5a; line-height: 1.4">{{hint}}</p>
+    </sc-if>
+
+    <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 4px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 700">Tu mosaico</h2>
+      <button onClick="{{goSemana}}" style="border: 0; background: none; color: #2f7d5b; font-size: 14px; font-weight: 600; min-height: 36px; padding: 0">Ver semana</button>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px">
+      <sc-for list="{{pieces}}" as="p" hint-placeholder-count="7">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 3px">
+          <div style="width: 100%; aspect-ratio: 3 / 4; box-sizing: border-box; border-radius: 6px; padding: 3px; background: {{p.cover}}; outline: {{p.ring}}; outline-offset: 1px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px">
+            <sc-for list="{{p.cells}}" as="c" hint-placeholder-count="12"><div style="border-radius: 2px; background: {{c}}"></div></sc-for>
+          </div>
+          <span style="font-size: 11px; color: #5f5e5a; font-weight: {{p.fw}}">{{p.k}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{isSemana}}" hint-placeholder-val="{{false}}">
+  <div class="sc" style="flex-grow: 1; overflow-y: auto; padding: 20px 16px 16px; display: flex; flex-direction: column; gap: 12px">
+    <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 28px; font-weight: 700">Tu semana</h1>
+    <p style="margin: 0; font-size: 14px; color: #5f5e5a; line-height: 1.4">{{weekSub}}</p>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{pieces}}" as="p" hint-placeholder-count="7">
+        <button onClick="{{p.pick}}" aria-label="{{p.aria}}" style="border: 0; padding: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 4px">
+          <div style="width: 100%; aspect-ratio: 3 / 4; box-sizing: border-box; border-radius: 10px; padding: 5px; background: {{p.cover}}; outline: {{p.bigRing}}; outline-offset: 2px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px">
+            <sc-for list="{{p.cells}}" as="c" hint-placeholder-count="12"><div style="border-radius: 3px; background: {{c}}"></div></sc-for>
+          </div>
+          <span style="font-size: 12px; color: #1d1d1b; font-weight: {{p.fw}}">{{p.long}}</span>
+          <span style="font-size: 11px; color: {{p.tagColor}}; font-weight: 600; min-height: 14px">{{p.tag}}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="background: #fff; border: 1px solid #e3e1da; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 12px; font-weight: 600; color: {{sel.kColor}}; text-transform: uppercase; letter-spacing: 0.04em">{{sel.kicker}}</span>
+      <span style="font-size: 17px; font-weight: 700; line-height: 1.3">{{sel.title}}</span>
+      <span style="font-size: 15px; line-height: 1.45">{{sel.text}}</span>
+    </div>
+
+    <div style="background: {{weekly.bg}}; color: {{weekly.fg}}; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em">Descubrimiento de la semana</span>
+      <span style="font-size: 17px; font-weight: 700; line-height: 1.3">{{weekly.title}}</span>
+      <span style="font-size: 14px; line-height: 1.45">{{weekly.text}}</span>
+    </div>
+  </div>
+</sc-if>
+
+<nav style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1px solid #e3e1da; background: #fff; flex-shrink: 0">
+  <sc-for list="{{tabs}}" as="t" hint-placeholder-count="6"><button onClick="{{t.go}}" style="border: 0; background: none; text-align: center; padding: 14px 0; min-height: 46px; font-size: 12px; color: {{t.c}}; font-weight: {{t.w}}">{{t.k}}</button></sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"escena":{"editor":"enum","options":["martes","vuelta","domingo"],"default":"martes"},"$preview":{"width":390,"height":844}}'>
+var DAYS = __DAYS__;
+var S = {}; for (var k in DAYS) S[k] = new Set(DAYS[k].split(',').map(Number));
+var TODAY_REAL = 713;
+var MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function dateOf(i) { var d = new Date(Date.UTC(2025, 0, 1) + i * 864e5); return d.getUTCDate() + ' de ' + MONTHS[d.getUTCMonth()]; }
+function wdOf(i) { return (new Date(Date.UTC(2025, 0, 1) + i * 864e5).getUTCDay() + 6) % 7; }
+var ITEMS = ['Sentadillas','Mentón','Malasana','Sin pan','Pasos','Lectura','Ruido blanco','Bici fija','Comer despacio','Yoga flow','Meditación','Tai chi'];
+var WD = ['L','M','X','J','V','S','D'];
+var WDLONG = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+var WDPL = ['lunes','martes','miércoles','jueves','viernes','sábados','domingos'];
+var NEXT = { '': 'ok', ok: 'no', no: 'skip', skip: '' };
+var LOOK = {
+  '': { bg: '#ffffff', fg: '#1d1d1b', border: '1px solid #d9d6cc', mini: '#ffffff', word: 'sin marcar' },
+  ok: { bg: '#2f9e6b', fg: '#ffffff', border: '1px solid #2f9e6b', mini: '#2f9e6b', word: 'hecho' },
+  no: { bg: '#ece9e1', fg: '#8a3b2c', border: '1px solid #ece9e1', mini: '#cfcabe', word: 'no' },
+  skip: { bg: '#f6f5f1', fg: '#6b6a66', border: '1px dashed #b9b5aa', mini: '#efede7', word: 'salteado' }
+};
+
+// Descubrimientos con tu historial real de Loop (hasta el 15 de diciembre).
+function rateBy(set, from, to) { var c = [0,0,0,0,0,0,0], t = [0,0,0,0,0,0,0]; for (var q = from; q <= to; q++) { t[wdOf(q)]++; if (set.has(q)) c[wdOf(q)]++; } return c.map(function (x, i) { return t[i] ? x / t[i] : 0; }); }
+function inLast(set, n) { var c = 0; for (var q = TODAY_REAL - n + 1; q <= TODAY_REAL; q++) if (set.has(q)) c++; return c; }
+var D = (function () {
+  var out = [];
+  var r = rateBy(S.lectura, TODAY_REAL - 119, TODAY_REAL - 1), b = r.indexOf(Math.max.apply(null, r)), w = r.indexOf(Math.min.apply(null, r));
+  out.push({ teaser: 'Algo sobre tus ' + WDPL[b], title: 'Tus ' + WDPL[b] + ' de lectura', text: 'En los últimos 4 meses leíste el ' + Math.round(r[b] * 100) + '% de los ' + WDPL[b] + ', y el ' + Math.round(r[w] * 100) + '% de los ' + WDPL[w] + '.' });
+  var both = 0, mala = 0; S.malasana.forEach(function (d) { if (d >= 620) { mala++; if (S.sentadilla.has(d)) both++; } });
+  out.push({ teaser: 'Dos que van juntos', title: 'Malasana y sentadillas', text: 'Desde septiembre, de los ' + mala + ' días con malasana, ' + both + ' también tuvieron sentadillas. Suelen ir juntas.' });
+  out.push({ teaser: 'Lo que evitás', title: 'Sin pan', text: 'Sin pan ' + inLast(S.sinpan, 30) + ' de los últimos 30 días.' });
+  var months = {}; S.pasos.forEach(function (d) { var dt = new Date(Date.UTC(2025, 0, 1) + d * 864e5), key = dt.getUTCFullYear() * 12 + dt.getUTCMonth(); months[key] = (months[key] || 0) + 1; });
+  var best = Object.keys(months).sort(function (a, c) { return months[c] - months[a]; })[0];
+  out.push({ teaser: 'Tu mejor mes de…', title: 'Pasos', text: 'Tu mejor mes de pasos fue ' + MONTHS[best % 12] + ' de ' + Math.floor(best / 12) + ', con ' + months[best] + ' días.' });
+  out.push({ teaser: 'Cuánto llevás', title: 'Sentadillas acumuladas', text: 'Hiciste sentadillas ' + S.sentadilla.size + ' días desde el ' + dateOf(Math.min.apply(null, Array.from(S.sentadilla))) + '.' });
+  out.push({ teaser: 'Un número grande', title: 'Lectura', text: 'Leíste ' + S.lectura.size + ' días desde el 1 de enero de 2025: el ' + Math.round(S.lectura.size / (TODAY_REAL + 1) * 100) + '% de los días.' });
+  out.push({ teaser: 'Antes y ahora', title: 'Malasana', text: 'Malasana ' + inLast(S.malasana, 30) + ' de los últimos 30 días, contra ' + (function () { var c = 0; for (var q = 600; q < 630; q++) if (S.malasana.has(q)) c++; return c; })() + ' entre el ' + dateOf(600) + ' y el ' + dateOf(629) + '.' });
+  return out;
+})();
+// Último corte de sentadillas (2 días o más) antes de hoy: para "la pieza de la vuelta".
+var LASTGAP = (function () { var arr = Array.from(S.sentadilla).sort(function (a, b) { return a - b; }); for (var i = arr.length - 1; i > 0; i--) { var g = arr[i] - arr[i - 1] - 1; if (g >= 2) return { len: g, back: arr[i] }; } return null; })();
+
+// Semana simulada: cuántas casillas en verde tuvo cada día (12 casillas).
+var SCEN = {
+  martes: { today: 1, greens: [8, 0], gaps: [] },
+  vuelta: { today: 4, greens: [9, 7, 0, 0, 0], gaps: [2, 3] },
+  domingo: { today: 6, greens: [9, 12, 0, 7, 10, 12, 0], gaps: [2] }
+};
+function dayMarks(day, g, gap) {
+  var m = []; for (var i = 0; i < 12; i++) { var h = (i * 7 + day * 5) % 12; m.push(gap ? (i % 4 === 0 ? 'no' : '') : h < g ? 'ok' : (h === 11 ? 'skip' : 'no')); } return m;
+}
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { esc: null, st: null, tab: 'hoy', sel: null }; }
+  renderVals() {
+    var self = this, escName = this.props.escena ?? 'martes', sc = SCEN[escName];
+    var st = this.state.esc === escName && this.state.st ? this.state.st : (escName === 'domingo' ? dayMarks(6, 12, false) : ITEMS.map(function () { return ''; }));
+    var setSt = function (arr) { self.setState({ esc: escName, st: arr }); };
+    var tab = this.state.esc === escName ? this.state.tab : 'hoy';
+    var marks = []; for (var d = 0; d < 7; d++) marks.push(d < sc.today ? dayMarks(d, sc.greens[d], sc.gaps.indexOf(d) >= 0) : d === sc.today ? st : null);
+    var greenOf = function (m) { return m ? m.filter(function (x) { return x === 'ok'; }).length : 0; };
+    var countedOf = function (m) { return m ? m.filter(function (x) { return x !== 'skip'; }).length : 0; };
+    var isSunday = sc.today === 6;
+    // Qué pieza es la de la vuelta: el primer día con verde después de un día sin verde.
+    // Pieza de la vuelta: el día que sigue a un día sin verde (se destapa con su primer verde).
+    var vuelta = -1; for (var d2 = 1; d2 <= sc.today; d2++) if (greenOf(marks[d2 - 1]) === 0 && (d2 === sc.today || greenOf(marks[d2]) > 0)) { vuelta = d2; }
+    var gapLen = vuelta > 0 ? (function () { var n = 0; for (var q = vuelta - 1; q >= 0 && greenOf(marks[q]) === 0; q--) n++; return n; })() : 0;
+    var di = 0;
+    var pieces = WD.map(function (k, d) {
+      var m = marks[d], g = greenOf(m), open = !!m && (g > 0 || isSunday), all = !!m && g > 0 && g === countedOf(m);
+      var disc = d === vuelta ? null : D[(di++) % D.length];
+      var isV = d === vuelta;
+      var cells = m && open ? m.map(function (x) { return LOOK[x].mini; }) : ITEMS.map(function () { return 'transparent'; });
+      return {
+        k: k, long: WDLONG[d].slice(0, 3), fw: d === sc.today ? '700' : '400',
+        cover: !m ? '#ffffff' : open ? '#f1efe9' : '#dcd8ce', cells: cells,
+        ring: d === sc.today ? '2px solid #1d1d1b' : isV ? '2px solid #c26a12' : all ? '2px solid #2f9e6b' : 'none',
+        bigRing: isV ? '3px solid #c26a12' : all ? '3px solid #2f9e6b' : d === sc.today ? '2px solid #1d1d1b' : 'none',
+        tag: !m ? '' : isV ? 'la vuelta' : all ? 'todo verde' : open ? (g > 0 ? g + ' en verde' : 'sin verde') : 'tapada',
+        tagColor: isV ? '#a2560c' : all ? '#2f7d5b' : '#5f5e5a',
+        open: open, g: g, isV: isV, disc: disc, d: d,
+        aria: WDLONG[d] + ': ' + (!m ? 'todavía no' : open ? 'destapada' : 'tapada'),
+        pick: function () { self.setState({ esc: escName, st: st, tab: 'semana', sel: d }); }
+      };
+    });
+    var vueltaDisc = LASTGAP ? { title: 'Volviste en ' + gapLen + ' día' + (gapLen > 1 ? 's' : ''), text: 'La última vez que cortaste las sentadillas, volver te llevó ' + LASTGAP.len + ' días (hasta el ' + dateOf(LASTGAP.back) + '). Esta vez, ' + gapLen + '.' } : { title: 'Volviste', text: '' };
+    var discOf = function (p) {
+      if (!p.open) return { kicker: WDLONG[p.d] + ' · tapada', kColor: '#5f5e5a', title: p.disc ? p.disc.teaser : 'Pieza de la vuelta', text: 'Se destapa con la primera casilla en verde de ese día.' };
+      if (p.isV) return { kicker: WDLONG[p.d] + ' · pieza de la vuelta', kColor: '#a2560c', title: vueltaDisc.title, text: vueltaDisc.text };
+      return { kicker: WDLONG[p.d] + ' · ' + p.tag, kColor: '#2f7d5b', title: p.disc.title, text: p.disc.text };
+    };
+    var today = pieces[sc.today], g = greenOf(st), counted = countedOf(st), empty = st.filter(function (x) { return x === ''; }).length;
+    var tiles = ITEMS.map(function (name, i) {
+      var s = st[i], L = LOOK[s];
+      return { name: name, bg: L.bg, fg: L.fg, border: L.border, isOk: s === 'ok', isNo: s === 'no', isSkip: s === 'skip', aria: name + ': ' + L.word,
+        tap: function () { var a = st.slice(); a[i] = NEXT[a[i]]; setSt(a); } };
+    });
+    var flash = today.isV
+      ? { bg: '#c26a12', kicker: 'Pieza de la vuelta', title: vueltaDisc.title, text: vueltaDisc.text }
+      : g > 0 && g === counted
+        ? { bg: '#2f9e6b', kicker: 'Todo verde · pieza completa', title: today.disc.title, text: today.disc.text }
+        : { bg: '#2f7d5b', kicker: 'Se destapó la pieza del ' + WDLONG[sc.today].toLowerCase(), title: today.disc ? today.disc.title : '', text: today.disc ? today.disc.text : '' };
+    var nextTeaser = today.isV ? 'la pieza de la vuelta' : '“' + (today.disc ? today.disc.teaser : '') + '”';
+    var opened = pieces.filter(function (p) { return p.open; }).length;
+    var sumG = 0, sumC = 0; marks.forEach(function (m) { if (m) { sumG += greenOf(m); sumC += countedOf(m); } });
+    var bestD = 0; marks.forEach(function (m, d) { if (m && greenOf(m) > greenOf(marks[bestD])) bestD = d; });
+    var selIdx = this.state.esc === escName && this.state.sel !== null ? this.state.sel : sc.today;
+    return {
+      isHoy: tab === 'hoy', isSemana: tab === 'semana',
+      dayTitle: WDLONG[sc.today], tiles: tiles, pieces: pieces,
+      countTxt: g + ' de ' + counted, countColor: g > 0 && g === counted ? '#2f9e6b' : '#5f5e5a',
+      barW: (counted ? Math.round(g / counted * 100) : 0) + '%',
+      showFlash: g > 0, flash: flash, showHint: g === 0,
+      hint: 'Tu primera casilla en verde destapa ' + nextTeaser + '.' ,
+      weekSub: isSunday ? 'Domingo: el mosaico se revela entero, con todo lo que pasó.' : opened + ' de 7 piezas destapadas. Cada día se destapa con su primer verde; el domingo se revela todo igual.',
+      sel: discOf(pieces[selIdx]),
+      weekly: isSunday
+        ? { bg: '#1d1d1b', fg: '#ffffff', title: Math.round(sumG / sumC * 100) + '% en verde esta semana', text: WDLONG[bestD] + ' fue tu mejor día. ' + pieces.filter(function (p) { return p.tag === 'todo verde'; }).length + ' días todo verde y ' + (vuelta > 0 ? 'una vuelta después de un hueco.' : 'ningún hueco.') }
+        : { bg: '#ebe8e0', fg: '#1d1d1b', title: 'Se revela el domingo', text: 'Llega siempre, haya sido una semana buena o no. Lo que cambia es cuánto verde tiene el mosaico.' },
+      goSemana: function () { self.setState({ esc: escName, st: st, tab: 'semana', sel: sc.today }); },
+      tabs: ['Hoy','Semana','Hábitos','Progreso','Lab','Ajustes'].map(function (k, i) {
+        var on = (i === 0 && tab === 'hoy') || (i === 1 && tab === 'semana');
+        return { k: k, c: on ? '#2f7d5b' : '#5f5e5a', w: on ? '700' : '400', go: function () { if (i < 2) self.setState({ esc: escName, st: st, tab: i === 0 ? 'hoy' : 'semana', sel: sc.today }); } };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

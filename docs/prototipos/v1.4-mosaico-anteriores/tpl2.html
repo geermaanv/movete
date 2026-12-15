@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Movete: dato al marcar verde</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer;user-select:none}
+.sc::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f6f5f1; color: #1d1d1b; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div class="sc" style="flex-grow: 1; overflow-y: auto; padding: 20px 16px 16px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: baseline; justify-content: space-between">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 28px; font-weight: 700">Hoy</h1>
+      <span style="font-size: 15px; font-weight: 700; color: {{countColor}}">{{countTxt}}</span>
+    </div>
+    <div style="height: 6px; border-radius: 3px; background: #e3e1da; overflow: hidden"><div style="height: 6px; width: {{barW}}; background: #2f9e6b"></div></div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{tiles}}" as="t" hint-placeholder-count="12">
+        <button onClick="{{t.tap}}" aria-label="{{t.aria}}" style="height: 84px; border: {{t.border}}; border-radius: 14px; background: {{t.bg}}; color: {{t.fg}}; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left">
+          <span style="height: 22px; display: flex; align-items: center">
+            <sc-if value="{{t.isOk}}" hint-placeholder-val="{{false}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg></sc-if>
+            <sc-if value="{{t.isNo}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if>
+            <sc-if value="{{t.isSkip}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"></path></svg></sc-if>
+          </span>
+          <span style="font-size: 13px; font-weight: 600; line-height: 1.2">{{t.name}}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{hasFact}}" hint-placeholder-val="{{true}}">
+      <div style="background: {{fact.bg}}; color: #fff; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 13px; font-weight: 600; opacity: 0.95">{{fact.kicker}}</span>
+        <span style="font-size: 17px; font-weight: 700; line-height: 1.35">{{fact.text}}</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{noFact}}" hint-placeholder-val="{{false}}">
+      <p style="margin: 0; font-size: 14px; color: #5f5e5a; line-height: 1.4">Cada vez que ponés algo en verde, acá aparece un dato tuyo sobre eso.</p>
+    </sc-if>
+  </div>
+  <nav style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1px solid #e3e1da; background: #fff; flex-shrink: 0">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="6"><span style="text-align: center; padding: 14px 0; font-size: 12px; color: {{t.c}}; font-weight: {{t.w}}">{{t.k}}</span></sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var DAYS = __DAYS__;
+var S = {}; for (var k in DAYS) S[k] = new Set(DAYS[k].split(',').map(Number));
+var TODAY = 713; // martes 15 de diciembre de 2026
+var MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+var WDPL = ['lunes','martes','miércoles','jueves','viernes','sábados','domingos'];
+function wdOf(i) { return (new Date(Date.UTC(2025, 0, 1) + i * 864e5).getUTCDay() + 6) % 7; }
+function dateOf(i) { var d = new Date(Date.UTC(2025, 0, 1) + i * 864e5); return d.getUTCDate() + ' de ' + MONTHS[d.getUTCMonth()]; }
+var ITEMS = [
+  { name: 'Sentadillas', data: 'sentadilla' }, { name: 'Mentón' }, { name: 'Malasana', data: 'malasana' },
+  { name: 'Sin pan', data: 'sinpan' }, { name: 'Pasos', data: 'pasos' }, { name: 'Lectura', data: 'lectura' },
+  { name: 'Ruido blanco' }, { name: 'Bici fija' }, { name: 'Comer despacio' },
+  { name: 'Yoga flow' }, { name: 'Meditación' }, { name: 'Tai chi' }
+];
+var NEXT = { '': 'ok', ok: 'no', no: 'skip', skip: '' };
+var LOOK = {
+  '': { bg: '#ffffff', fg: '#1d1d1b', border: '1px solid #d9d6cc', word: 'sin marcar' },
+  ok: { bg: '#2f9e6b', fg: '#ffffff', border: '1px solid #2f9e6b', word: 'hecho' },
+  no: { bg: '#ece9e1', fg: '#8a3b2c', border: '1px solid #ece9e1', word: 'no' },
+  skip: { bg: '#f6f5f1', fg: '#6b6a66', border: '1px dashed #b9b5aa', word: 'salteado' }
+};
+// Datos de cada hábito, con tu historial real de Loop y contando hoy como verde.
+function facts(it) {
+  if (!it.data) return ['Primer verde de ' + it.name + ' en movete. Desde la semana que viene ya hay datos para mostrarte.'];
+  var set = new Set(S[it.data]); set.add(TODAY);
+  var out = [];
+  var c30 = 0, p30 = 0; for (var q = 0; q < 30; q++) { if (set.has(TODAY - q)) c30++; if (set.has(TODAY - 30 - q)) p30++; }
+  out.push(c30 + ' de los últimos 30 días' + (c30 > p30 ? ', contra ' + p30 + ' en los 30 anteriores.' : c30 < p30 ? '. En los 30 anteriores fueron ' + p30 + '.' : ', igual que en los 30 anteriores.'));
+  var run = 0; for (var r = TODAY; set.has(r); r--) run++;
+  if (run >= 3) out.push(run + ' días seguidos en verde, contando hoy.');
+  var cnt = [0,0,0,0,0,0,0], tot = [0,0,0,0,0,0,0]; for (var d = TODAY - 119; d <= TODAY; d++) { tot[wdOf(d)]++; if (set.has(d)) cnt[wdOf(d)]++; }
+  var rate = cnt.map(function (x, i) { return x / tot[i]; }), w = wdOf(TODAY);
+  out.push('Los ' + WDPL[w] + ' lo marcás el ' + Math.round(rate[w] * 100) + '% de las veces (últimos 4 meses).');
+  var first = Math.min.apply(null, Array.from(set));
+  out.push(set.size + ' días en verde desde el ' + dateOf(first) + (first < 365 ? ' de 2025.' : '.'));
+  return out;
+}
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { st: ITEMS.map(function () { return ''; }), last: -1, n: 0 }; }
+  renderVals() {
+    var self = this, st = this.state.st;
+    var tiles = ITEMS.map(function (it, i) {
+      var s = st[i], L = LOOK[s];
+      return { name: it.name, bg: L.bg, fg: L.fg, border: L.border, isOk: s === 'ok', isNo: s === 'no', isSkip: s === 'skip', aria: it.name + ': ' + L.word,
+        tap: function () { var a = st.slice(); a[i] = NEXT[a[i]]; var green = a[i] === 'ok'; self.setState({ st: a, last: green ? i : self.state.last === i ? -1 : self.state.last, n: self.state.n + (green ? 1 : 0) }); } };
+    });
+    var g = st.filter(function (x) { return x === 'ok'; }).length, counted = st.filter(function (x) { return x !== 'skip'; }).length;
+    var all = g > 0 && g === counted;
+    var fact = null;
+    if (all) fact = { bg: '#1d1d1b', kicker: 'Todo verde', text: 'Todo el tablero en verde hoy.' };
+    else if (this.state.last >= 0) {
+      var it = ITEMS[this.state.last], fs = facts(it);
+      fact = { bg: '#2f9e6b', kicker: it.name, text: fs[this.state.n % fs.length] };
+    }
+    return {
+      tiles: tiles, hasFact: !!fact, noFact: !fact, fact: fact || {},
+      countTxt: g + ' de ' + counted, countColor: all ? '#2f9e6b' : '#5f5e5a',
+      barW: (counted ? Math.round(g / counted * 100) : 0) + '%',
+      tabs: ['Hoy','Semana','Hábitos','Progreso','Lab','Ajustes'].map(function (k, i) { return { k: k, c: i === 0 ? '#2f7d5b' : '#5f5e5a', w: i === 0 ? '700' : '400' }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

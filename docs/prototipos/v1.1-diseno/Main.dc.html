@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Movete: tu semana</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+a{color:#2f7d5b}a:hover{color:#1f5a40}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f6f5f1; color: #1d1d1b; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <div style="flex-grow: 1; padding: 24px 20px 16px; display: flex; flex-direction: column; gap: 18px; overflow: hidden">
+
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.01em">Tu semana</h1>
+      <p style="margin: 0; font-size: 14px; color: #5f5e5a">14 al 20 de diciembre</p>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px" aria-hidden="true">
+        <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+          <div style="height: 6px; border-radius: 3px; background: {{d.barColor}}"></div>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 13px; color: #5f5e5a">{{progressText}}</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+      <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+        <button onClick="{{d.pick}}" aria-label="{{d.aria}}" style="border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px">
+          <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" style="display: block; border-radius: 9px; outline: {{d.outline}}; outline-offset: 2px">
+            <rect x="0.5" y="0.5" width="43" height="43" rx="8" fill="{{d.fill}}" stroke="#e3e1da"></rect>
+            <sc-if value="{{d.locked}}" hint-placeholder-val="{{false}}">
+              <circle cx="22" cy="22" r="3" fill="#8f8d86"></circle>
+            </sc-if>
+            <sc-for list="{{d.arcsSmall}}" as="a" hint-placeholder-count="0">
+              <path d="{{a.d}}" stroke="{{a.color}}" stroke-width="{{a.w}}" stroke-linecap="round" fill="none"></path>
+            </sc-for>
+          </svg>
+          <span style="font-size: 12px; font-weight: {{d.labelWeight}}; color: {{d.labelColor}}">{{d.k}}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="background: #ffffff; border: 1px solid #e3e1da; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; gap: 16px; align-items: center">
+        <svg width="132" height="132" viewBox="0 0 132 132" role="img" aria-label="{{sel.aria}}" style="flex-shrink: 0; display: block">
+          <rect x="0.5" y="0.5" width="131" height="131" rx="18" fill="{{sel.fill}}" stroke="#e3e1da"></rect>
+          <sc-if value="{{sel.locked}}" hint-placeholder-val="{{false}}">
+            <text x="66" y="78" text-anchor="middle" font-family="Space Grotesk, system-ui, sans-serif" font-size="40" font-weight="700" fill="#8f8d86">?</text>
+          </sc-if>
+          <sc-for list="{{sel.arcsBig}}" as="a" hint-placeholder-count="0">
+            <path d="{{a.d}}" stroke="{{a.color}}" stroke-width="{{a.w}}" stroke-linecap="round" fill="none"></path>
+          </sc-for>
+        </svg>
+        <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+          <p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5f5e5a">{{sel.dayName}}</p>
+          <p style="margin: 0; font-size: 13px; color: #5f5e5a">{{sel.summary}}</p>
+          <sc-if value="{{sel.open}}" hint-placeholder-val="{{true}}">
+            <div style="display: flex; flex-wrap: wrap; gap: 6px 10px">
+              <sc-for list="{{legend}}" as="l" hint-placeholder-count="3">
+                <span style="display: flex; align-items: center; gap: 4px; font-size: 11px; color: #5f5e5a"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{l.color}}"></span>{{l.label}}</span>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+      <div style="border-top: 1px solid #ecebe5; padding-top: 12px; display: flex; flex-direction: column; gap: 4px">
+        <p style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 17px; font-weight: 700">{{sel.title}}</p>
+        <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #33322f; text-wrap: pretty">{{sel.text}}</p>
+      </div>
+    </div>
+
+    <div style="border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 6px; background: {{weekly.bg}}; color: {{weekly.fg}}; border: 2px solid {{weekly.border}}">
+      <p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.85">Descubrimiento de la semana · {{weekly.count}}</p>
+      <p style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 18px; font-weight: 700">{{weekly.title}}</p>
+      <p style="margin: 0; font-size: 14px; line-height: 1.45; text-wrap: pretty">{{weekly.text}}</p>
+    </div>
+  </div>
+
+  <nav style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid #e3e1da; background: #ffffff">
+    <a href="#" style="min-height: 52px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #5f5e5a; text-decoration: none">Hoy</a>
+    <a href="#" aria-current="page" style="min-height: 52px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: #2f7d5b; text-decoration: none">Semana</a>
+    <a href="#" style="min-height: 52px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #5f5e5a; text-decoration: none">Hábitos</a>
+    <a href="#" style="min-height: 52px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #5f5e5a; text-decoration: none">Progreso</a>
+    <a href="#" style="min-height: 52px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #5f5e5a; text-decoration: none">Ajustes</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"piezas":{"editor":"range","default":4,"min":0,"max":7,"step":1},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { picked: null };
+  }
+  renderVals() {
+    var COLORS = { postura: '#3d6fb4', piernas: '#2f7d5b', malasana: '#8a4fb0', minimo: '#6b6a66' };
+    var DAYS = [
+      { k: 'L', name: 'Lunes 14', logs: [[9, 'postura', 10], [11, 'piernas', 11], [13, 'malasana', 30], [17, 'piernas', 10]],
+        teaser: 'Algo que fuiste juntando', title: 'Acumulado', text: 'Hiciste sentadillas 47 días desde el 21/9/2026.' },
+      { k: 'M', name: 'Martes 15', logs: [[11, 'piernas', 11], [15, 'postura', 12], [19, 'malasana', 30]],
+        teaser: 'Algo sobre tus domingos', title: 'Tu semana por dentro', text: 'Los jueves te movés el 53% de las veces; los domingos, el 35%.' },
+      { k: 'M', name: 'Miércoles 16', logs: [[9, 'postura', 10], [13, 'malasana', 40], [17, 'piernas', 21]],
+        teaser: 'Dos ejercicios que se llevan bien', title: 'Combinación', text: '27 de tus 47 días de sentadillas también hiciste malasana (57%).' },
+      { k: 'J', name: 'Jueves 17', logs: [[10, 'minimo', 5]],
+        teaser: 'Qué pasa cuando cortás', title: 'Reentrada', text: 'Cuando cortás, volvés en 13 días en promedio. La última vez tardaste 5.' },
+      { k: 'V', name: 'Viernes 18', logs: [[9, 'postura', 10], [11, 'piernas', 11], [13, 'malasana', 30], [15, 'postura', 8], [17, 'piernas', 10]],
+        teaser: 'Cuándo empezó todo', title: 'El comienzo', text: 'Tu primera malasana registrada fue el 2/1/2026. Desde entonces: 64 días.' },
+      { k: 'S', name: 'Sábado 19', logs: [[11, 'piernas', 21], [16, 'malasana', 45]],
+        teaser: 'Hacia dónde vas', title: 'Proyección', text: 'Si progresás todas las semanas, llegás a 25 sentadillas por día alrededor del 12 de enero.' },
+      { k: 'D', name: 'Domingo 20', logs: [[12, 'postura', 10], [18, 'piernas', 22]],
+        teaser: 'Tus semanas', title: 'Semanas completas', text: '7 de tus 51 semanas tuvieron 5 días o más con movimiento.' }
+    ];
+    var n = this.props.piezas ?? 4;
+    var picked = this.state.picked;
+    if (picked === null || picked === undefined) picked = Math.max(0, Math.min(6, n - 1));
+
+    function arcs(logs, size) {
+      var c = size / 2;
+      return logs.map(function (l, i) {
+        var a = (l[0] / 24) * 2 * Math.PI - Math.PI / 2;
+        var r = size * (0.17 + 0.075 * (i % 3));
+        var w = Math.min(size * 0.11, size * (0.035 + l[2] / 600));
+        var a0 = a - 0.5, a1 = a + 0.5;
+        var x0 = c + r * Math.cos(a0), y0 = c + r * Math.sin(a0);
+        var x1 = c + r * Math.cos(a1), y1 = c + r * Math.sin(a1);
+        return { d: 'M ' + x0.toFixed(2) + ' ' + y0.toFixed(2) + ' A ' + r.toFixed(2) + ' ' + r.toFixed(2) + ' 0 0 1 ' + x1.toFixed(2) + ' ' + y1.toFixed(2), color: COLORS[l[1]], w: w.toFixed(2) };
+      });
+    }
+    var self = this;
+    var days = DAYS.map(function (d, i) {
+      var open = i < n;
+      var isSel = i === picked;
+      return {
+        k: d.k,
+        locked: !open,
+        fill: open ? '#fbfaf6' : '#e3e1da',
+        barColor: open ? '#2f7d5b' : '#e3e1da',
+        arcsSmall: open ? arcs(d.logs, 44) : [],
+        outline: isSel ? '2px solid #1d1d1b' : '0 solid transparent',
+        labelWeight: isSel ? '700' : '400',
+        labelColor: isSel ? '#1d1d1b' : '#5f5e5a',
+        aria: d.name + (open ? ', pieza destapada' : ', pieza tapada'),
+        pick: function () { self.setState({ picked: i }); }
+      };
+    });
+    var s = DAYS[picked];
+    var sOpen = picked < n;
+    var snacks = s.logs.length;
+    var sel = {
+      open: sOpen,
+      locked: !sOpen,
+      fill: sOpen ? '#fbfaf6' : '#e3e1da',
+      arcsBig: sOpen ? arcs(s.logs, 132) : [],
+      dayName: s.name,
+      aria: sOpen ? 'Pieza del ' + s.name + ': ' + snacks + ' snacks' : 'Pieza tapada',
+      summary: sOpen ? (snacks === 1 ? '1 snack. Cada arco es un snack, ubicado según la hora.' : snacks + ' snacks. Cada arco es un snack, ubicado según la hora.') : 'Se destapa con al menos un snack ese día.',
+      title: sOpen ? s.title : 'Pieza tapada',
+      text: sOpen ? s.text : 'Pista: ' + s.teaser.charAt(0).toLowerCase() + s.teaser.slice(1) + '.'
+    };
+    var faltan = Math.max(0, 5 - n);
+    var complete = n >= 5;
+    return {
+      days: days,
+      sel: sel,
+      legend: [
+        { label: 'Postura', color: COLORS.postura },
+        { label: 'Piernas', color: COLORS.piernas },
+        { label: 'Malasana', color: COLORS.malasana },
+        { label: 'Mínimo', color: COLORS.minimo }
+      ],
+      progressText: n + ' de 7 piezas · ' + (complete ? 'semana completa' : (faltan === 1 ? 'falta 1 para el descubrimiento de la semana' : 'faltan ' + faltan + ' para el descubrimiento de la semana')),
+      weekly: complete
+        ? { bg: '#2f7d5b', fg: '#ffffff', border: '#2f7d5b', count: n + '/7', title: 'Récord', text: 'Tu mejor mes fue noviembre 2026: 25 días de sentadillas. Este mes llevás 6.' }
+        : { bg: '#ffffff', fg: '#1d1d1b', border: '#e3e1da', count: n + '/5', title: 'Pieza tapada', text: 'Pista: tu propio récord. Se revela con 5 de 7 días.' }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -10,7 +10,7 @@ Estado al 2026-12-15. Diseño de detalle en `DISEÑO.md`; cómo compilar en `REA
 
 ## En curso: v1.4 motivación (prototipo, sin implementar en la app)
 
-Prototipo en el canvas de diseño (artifact `771c2f43-f055-492b-ac71-9959186eb63c`, tablero "1.4 · Dato del día e hitos"). Fuentes del prototipo: `docs/prototipo-1.4/`.
+Prototipo en el canvas de diseño (artifact `771c2f43-f055-492b-ac71-9959186eb63c`, tablero "1.4 · Dato del día e hitos"). Fuentes del prototipo: `docs/prototipos/v1.4-dato-e-hitos/`.
 
 Decisiones tomadas:
 - **Dato del día**: se desbloquea al llegar a la meta del día = día típico + 1 casillas en verde ("difícil pero no imposible"). Se elige entre los hábitos en verde con historial. Mezcla datos propios (de su historial) y curiosidades con fuente, relacionadas con sus hábitos. Todo verde = segundo dato.
@@ -19,7 +19,7 @@ Decisiones tomadas:
 - **"Lo hago después de…"** (anclar el hábito a una rutina diaria): va en la **pantalla de detalle del hábito** (mantener apretado), no en la casilla. Opciones fijas + "ninguno"; en la app, también texto libre.
 
 Pendiente en el prototipo:
-1. Terminar el detalle con "Lo hago después de…" (patch aplicado a `docs/prototipo-1.4/plantilla.html`, falta probar en node los botones de estado del detalle, publicar y verificar en el emulador).
+1. Terminar el detalle con "Lo hago después de…" (patch aplicado a `docs/prototipos/v1.4-dato-e-hitos/plantilla.html`, falta probar en node los botones de estado del detalle, publicar y verificar en el emulador).
 2. Sumar un tercer tipo de dato: **cómo sostener hábitos**, sobre todo el día después de un "no". Solo datos verificados (verificación en curso → `docs/investigacion/notas/Hitos de hábitos para movete/sostener_habitos.md` (cuando esté)). Excluir lo no verificado.
 3. Validación del usuario.
 
@@ -28,6 +28,15 @@ Después, implementar en la app como v1.4.
 ## Ideas anotadas (sin empezar)
 
 - Cada casilla muestra cómo viene el hábito: recomendado "últimos 30 días + flecha".
+
+## Dónde está cada cosa
+
+- `docs/prototipos/`: todos los prototipos del canvas.
+- `docs/investigacion/`: informes y notas con fuentes.
+- `pruebas/`: scripts de verificación de la lógica (`npx tsx pruebas/check4.ts`).
+- `datos/loop.db`: export original de Loop.
+- `herramientas/investigacion/`: scripts para verificar fuentes.
+- Fuera del repo, a propósito: la clave de firma (`~/movete-signing`, ver `README.md`).
 
 ## Referencias
 

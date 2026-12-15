@@ -1,0 +1,15 @@
+import { defaultState, blockNeeds, chosenAmount, ignoredInARow, currentSlot, dayComplete, newId, slotHours } from '../src/logic/plan';
+import { dayKey, addDays } from '../src/logic/dates';
+const now = new Date(2026, 11, 16, 13, 10);
+const today = dayKey(now);
+const st = defaultState();
+st.logs.push({ id: newId(), ts: 0, date: dayKey(addDays(now, -1)), slot: 2, block: 'piernas', sets: [{ exerciseId: 'sentadilla', amount: 21 }], canTalk: true, technique: 'limpia', effort: 'justo' });
+console.log('horas', slotHours(st.settings), 'actual', currentSlot(st, now), 'ignorados', ignoredInARow(st, now));
+console.log('needs', blockNeeds(st, today).map(b => `${b.block}:${b.pending}`));
+console.log('sentadilla', chosenAmount(st, today, 'sentadilla', now), 'malasana', chosenAmount(st, today, 'malasana', now), 'menton', chosenAmount(st, today, 'menton', now));
+st.logs.push({ id: newId(), ts: 0, date: today, slot: 4, block: 'piernas', sets: [{ exerciseId: 'sentadilla', amount: 7 }], canTalk: true, technique: 'limpia', effort: 'justo' });
+console.log('tras 7 sentadillas: needs', blockNeeds(st, today).map(b => `${b.block}:${b.pending.toFixed(2)}`), 'ignorados', ignoredInARow(st, now), 'siguiente', chosenAmount(st, today, 'sentadilla', now));
+const late = new Date(2026, 11, 16, 18, 30);
+console.log('18:30 sentadilla', chosenAmount(st, today, 'sentadilla', late), 'ignorados', ignoredInARow(st, late));
+for (const id of ['sentadilla','malasana','menton']) st.logs.push({ id: newId(), ts: 0, date: today, slot: 5, block: 'piernas', sets: [{ exerciseId: id, amount: 100 }], canTalk: true, technique: 'limpia', effort: 'justo' });
+console.log('completo', dayComplete(st, today));
