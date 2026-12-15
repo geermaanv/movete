@@ -3,7 +3,6 @@ import { EXERCISES } from '../data/exercises';
 import { addDays, dayKey, formatDay } from '../logic/dates';
 import { activeOfKind } from '../logic/experiments';
 import { shareFile } from '../logic/export';
-import { slotHours } from '../logic/plan';
 import { useStore } from '../logic/store';
 import type { Settings } from '../logic/types';
 import { Button } from '../ui/Button';
@@ -28,24 +27,35 @@ export function AjustesScreen({ now }: { now: Date }) {
   const set = (patch: Partial<Settings>) => update((x) => ({ ...x, settings: { ...x.settings, ...patch } }));
   const travel = !!st.travelUntil && st.travelUntil >= dayKey(now);
   const weekly = activeOfKind(state, 'semanal');
-  const intervalLocked = weekly?.template === 'intervalo';
+  const silenced = (st.pausedUntil ?? 0) > now.getTime();
+  const untilMidnight = (days: number) => {
+    const t = addDays(now, days);
+    t.setHours(0, 0, 0, 0);
+    return t.getTime();
+  };
 
   return (
     <ScrollView contentContainerStyle={s.scroll}>
       <Text style={s.h1}>Ajustes</Text>
 
-      <Text style={s.h2}>Horario</Text>
+      <Text style={s.h2}>Aviso de la noche</Text>
       <View style={s.card}>
-        <Stepper label="Desde" value={st.startHour} min={5} max={st.endHour} suffix=":00" onChange={(n) => set({ startHour: n })} />
-        <Stepper label="Hasta" value={st.endHour} min={st.startHour} max={23} suffix=":00" onChange={(n) => set({ endHour: n })} />
-        {intervalLocked ? (
-          <Text style={[s.muted, { marginBottom: 10 }]}>Intervalo: {st.intervalHours} h esta semana (lo fija el experimento de intervalo en el Lab).</Text>
+        <Stepper label="Hora" value={st.habitCheckHour} min={17} max={23} suffix=":00" onChange={(n) => set({ habitCheckHour: n })} />
+        <Text style={s.muted}>Un solo aviso por día, y solo si quedan casillas sin marcar en el tablero.</Text>
+        {silenced ? (
+          <View style={[s.between, { marginTop: 10 }]}>
+            <Text style={s.text}>Silenciado hasta el {formatDay(dayKey(new Date(st.pausedUntil!)))}</Text>
+            <Button title="Reanudar" onPress={() => set({ pausedUntil: undefined })} />
+          </View>
         ) : (
-          <Stepper label="Cada" value={st.intervalHours} min={1} max={6} suffix=" h" onChange={(n) => set({ intervalHours: n })} />
+          <View style={[s.row, { flexWrap: 'wrap', marginTop: 10 }]}>
+            <Text style={s.text}>Silenciar</Text>
+            {[1, 3, 7].map((d) => (
+              <Button key={d} title={d === 1 ? 'hoy' : `${d} días`} onPress={() => set({ pausedUntil: untilMidnight(d) })} />
+            ))}
+          </View>
         )}
-        <Stepper label="Posponer" value={st.snoozeMinutes} min={10} max={120} suffix=" min" onChange={(n) => set({ snoozeMinutes: n })} />
-        <Stepper label="Aviso de hábitos" value={st.habitCheckHour} min={12} max={23} suffix=":00" onChange={(n) => set({ habitCheckHour: n })} />
-        <Text style={s.muted}>Snacks a las {slotHours(st).map((h) => `${h}`).join(', ')}.</Text>
+        {weekly?.template === 'noche' && <Text style={[s.muted, { marginTop: 8 }]}>El experimento del Lab decide qué semanas no hay aviso.</Text>}
       </View>
 
       <Text style={s.h2}>Modo viaje</Text>
@@ -57,7 +67,7 @@ export function AjustesScreen({ now }: { now: Date }) {
           </View>
         ) : (
           <>
-            <Text style={[s.muted, { marginBottom: 8 }]}>Un solo snack mínimo por día (5 sentadillas + 30 s de malasana).</Text>
+            <Text style={[s.muted, { marginBottom: 8 }]}>Objetivos al mínimo en el tablero: 5 sentadillas y 30 s de malasana.</Text>
             <View style={[s.row, { flexWrap: 'wrap' }]}>
               {[2, 4, 7, 14].map((d) => (
                 <Button key={d} title={`${d} días`} onPress={() => set({ travelUntil: dayKey(addDays(now, d - 1)) })} />

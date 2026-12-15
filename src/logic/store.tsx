@@ -1,7 +1,7 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { logEvent, savePlan, setLogContext } from './eventlog';
 import { diffEvents } from './events';
-import { activeIds, applyExperimentWeek } from './experiments';
+import { activeIds, applyExperimentWeek, retireLegacyExperiments } from './experiments';
 import { rescheduleAll } from './notifications';
 import { applyWeekly, defaultState, prune } from './plan';
 import { loadState, saveState } from './storage';
@@ -26,7 +26,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       .then((s) => {
         const now = new Date();
         prev.current = s;
-        setState(applyExperimentWeek(applyWeekly(prune(s, now), now), now));
+        setState(retireLegacyExperiments(applyExperimentWeek(applyWeekly(prune(s, now), now), now), now));
       })
       .catch(() => setState(defaultState()))
       .finally(() => setReady(true));

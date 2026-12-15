@@ -14,6 +14,8 @@ export type EventType =
   | 'snack_fin'
   | 'snack_abandonado'
   | 'habito_marcado'
+  | 'casilla_marcada'
+  | 'detalle_visto'
   | 'progresion'
   | 'desbloqueo'
   | 'ejercicio_activado'

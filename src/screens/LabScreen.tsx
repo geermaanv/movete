@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
-import { analyze, decisionPointsCsv, eventsJsonl, snacksCsv, VERDICT_LABEL } from '../logic/analysis';
+import { analyze, boardCsv, decisionPointsCsv, eventsJsonl, snacksCsv, VERDICT_LABEL } from '../logic/analysis';
 import type { ExperimentResult } from '../logic/analysis';
 import { addDaysKey, dayKey, formatDay, parseDayKey } from '../logic/dates';
 import { allEvents, logEvent, logStats } from '../logic/eventlog';
 import {
-  activeOfKind, BASELINE_DAYS, closeExperiment, newExperiment, startExperiment, TEMPLATE_BY_ID, TEMPLATES, weekCondition,
+  activeOfKind, BASELINE_DAYS, closeExperiment, newExperiment, startExperiment, OPEN_TEMPLATES, TEMPLATE_BY_ID, weekCondition,
 } from '../logic/experiments';
 import { shareFile } from '../logic/export';
 import { newId } from '../logic/plan';
@@ -21,8 +21,8 @@ function pct(x: number) {
 }
 
 function ResultView({ r, kind }: { r: ExperimentResult; kind: Experiment['kind'] }) {
-  const fmt = (x: number) => (kind === 'por_hora' ? pct(x) : `${x.toFixed(1).replace('.', ',')} días`);
-  const max = Math.max(r.arms[0].value, r.arms[1].value, kind === 'por_hora' ? 0.01 : 1);
+  const fmt = (x: number) => (kind === 'por_hora' ? pct(x) : `${pct(x)} en verde`);
+  const max = Math.max(r.arms[0].value, r.arms[1].value, 0.01);
   return (
     <View style={{ marginTop: 10 }}>
       {r.arms.map((a) => (
@@ -144,11 +144,12 @@ export function LabScreen({ now }: { now: Date }) {
   const active = experiments.filter((e) => e.status === 'activo');
   const closed = experiments.filter((e) => e.status === 'cerrado');
 
-  const doExport = async (what: 'log' | 'avisos' | 'snacks') => {
+  const doExport = async (what: 'log' | 'avisos' | 'snacks' | 'tablero') => {
     try {
       if (what === 'log') await shareFile('log', 'jsonl', eventsJsonl(allEvents()));
       if (what === 'avisos') await shareFile('avisos', 'csv', decisionPointsCsv(allEvents(['punto_decision', 'aviso_respuesta']), state.logs));
       if (what === 'snacks') await shareFile('snacks', 'csv', snacksCsv(state.logs));
+      if (what === 'tablero') await shareFile('tablero', 'csv', boardCsv(state, now));
       setExportMsg('');
     } catch (e) {
       setExportMsg(`No se pudo exportar: ${String(e)}`);
@@ -165,8 +166,8 @@ export function LabScreen({ now }: { now: Date }) {
     <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
       <Text style={s.h1}>Laboratorio</Text>
       <Text style={s.muted}>
-        Vos sos el experimento. Se prueba solo lo que toca la motivación (avisos, horarios, mosaico), nunca la carga ni la progresión.
-        Como máximo un experimento por hora y uno semanal a la vez.
+        Vos sos el experimento. Se prueba solo lo que toca la motivación (aviso, mosaico), nunca la carga ni la progresión.
+        Un experimento a la vez, por semanas.
       </Text>
 
       <View style={[s.card, { marginTop: 12 }]}>
@@ -186,7 +187,7 @@ export function LabScreen({ now }: { now: Date }) {
       {picking ? (
         <NewExperiment template={picking} now={now} baselineLeft={active.length === 0 && closed.length === 0 ? baselineLeft : 0} done={() => setPicking(null)} />
       ) : (
-        TEMPLATES.map((t) => {
+        OPEN_TEMPLATES().map((t) => {
           const busy = !!activeOfKind(state, t.kind);
           return (
             <View key={t.template} style={[s.card, s.between, busy && { opacity: 0.5 }]}>
@@ -223,6 +224,7 @@ export function LabScreen({ now }: { now: Date }) {
 
       <Text style={s.h2}>Exportar</Text>
       <View style={[s.row, { flexWrap: 'wrap' }]}>
+        <Button title="Tablero (CSV)" onPress={() => doExport('tablero')} />
         <Button title="Log completo (JSONL)" onPress={() => doExport('log')} />
         <Button title="Avisos (CSV)" onPress={() => doExport('avisos')} />
         <Button title="Snacks (CSV)" onPress={() => doExport('snacks')} />

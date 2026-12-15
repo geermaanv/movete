@@ -15,6 +15,8 @@ export interface TemplateInfo {
   defaultHypothesis: string;
   /** Datos mínimos por condición antes de mostrar una conclusión. */
   minPerArm: number;
+  /** Plantillas de la v1.2 (avisos por hora): ya no se ofrecen, se conservan para leer lo cerrado. */
+  retired?: boolean;
 }
 
 export const TEMPLATES: TemplateInfo[] = [
@@ -27,6 +29,7 @@ export const TEMPLATES: TemplateInfo[] = [
     metric: 'Snack empezado dentro de los 30 min de la hora (venga de donde venga)',
     defaultHypothesis: 'Con aviso hago bastante más snacks que sin aviso.',
     minPerArm: 20,
+    retired: true,
   },
   {
     template: 'intervalo',
@@ -37,6 +40,17 @@ export const TEMPLATES: TemplateInfo[] = [
     metric: 'Días cumplidos por semana (y snacks por día)',
     defaultHypothesis: 'Cada 2 horas cumplo los mismos días, con menos molestia.',
     minPerArm: 3,
+    retired: true,
+  },
+  {
+    template: 'noche',
+    kind: 'semanal',
+    title: '¿El aviso de la noche ayuda?',
+    question: '¿Las semanas con aviso a la noche tenés más casillas en verde que las semanas sin aviso?',
+    conditions: ['con aviso de la noche', 'sin aviso'],
+    metric: 'Porcentaje de casillas en verde por día (las salteadas no cuentan)',
+    defaultHypothesis: 'Con el aviso de la noche tengo más casillas en verde.',
+    minPerArm: 3,
   },
   {
     template: 'mosaico',
@@ -44,11 +58,14 @@ export const TEMPLATES: TemplateInfo[] = [
     title: '¿El mosaico suma?',
     question: '¿Cumplís más días las semanas en que ves el mosaico?',
     conditions: ['mosaico visible', 'mosaico oculto hasta el domingo'],
-    metric: 'Días cumplidos por semana (y snacks por día)',
+    metric: 'Porcentaje de casillas en verde por día (las salteadas no cuentan)',
     defaultHypothesis: 'Con el mosaico visible cumplo más días.',
     minPerArm: 3,
   },
 ];
+
+/** Las que se pueden empezar hoy. */
+export const OPEN_TEMPLATES = (): TemplateInfo[] => TEMPLATES.filter((t) => !t.retired);
 
 export const TEMPLATE_BY_ID = Object.fromEntries(TEMPLATES.map((t) => [t.template, t])) as Record<ExperimentTemplate, TemplateInfo>;
 
@@ -185,4 +202,14 @@ export function closeExperiment(state: AppState, id: string, now: Date, decision
 
 export function weekLabel(date: string): string {
   return isoWeek(parseDayKey(date));
+}
+
+/** v1.3: los experimentos sobre avisos por hora o intervalo ya no aplican; se cierran solos. Puro. */
+export function retireLegacyExperiments(state: AppState, now: Date): AppState {
+  const legacy = (state.experiments ?? []).filter((e) => e.status === 'activo' && TEMPLATE_BY_ID[e.template]?.retired);
+  let next = state;
+  for (const e of legacy) {
+    next = closeExperiment(next, e.id, now, 'repetir', 'Cerrado solo en la v1.3: los avisos por hora se reemplazaron por el aviso de la noche.');
+  }
+  return next;
 }

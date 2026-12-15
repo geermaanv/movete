@@ -2,7 +2,8 @@
  * Análisis de experimentos y tablas de exportación. Puro (recibe eventos y estado).
  * Prueba de permutación: ¿qué tan seguido el azar solo da una diferencia igual o mayor?
  */
-import { addDaysKey, weekDays, parseDayKey } from './dates';
+import { boardItems, greenShare, markOf } from './board';
+import { addDaysKey, dayKey, weekDays, parseDayKey } from './dates';
 import type { DecisionPoint, LogEvent } from './events';
 import { toCsv } from './events';
 import { RESPONSE_WINDOW_MIN, TEMPLATE_BY_ID, rng, weekCondition, weekIndex } from './experiments';
@@ -130,17 +131,19 @@ export function analyzeHourly(exp: Experiment, events: LogEvent[], logs: SnackLo
   return { arms, diff, p, verdict, unit: 'horas', note, summary };
 }
 
-/** Días con al menos un snack de movete (el historial de Loop no cuenta para experimentos). */
-function daysWithSnack(logs: SnackLog[], days: string[]): number {
-  const set = new Set(logs.map((l) => l.date));
-  return days.filter((d) => set.has(d)).length;
+/** Promedio diario de casillas en verde (0–1) de una semana; los días sin nada que cuente no entran. */
+function weekGreen(state: AppState, days: string[]): number {
+  const items = boardItems(state);
+  const xs = days.map((d) => greenShare(state, d, items)).filter((x): x is number => x !== null);
+  return mean(xs);
 }
 
 export interface WeekRow {
   index: number;
   monday: string;
   cond: 0 | 1;
-  days: number;
+  /** Promedio diario de casillas en verde (0–1). */
+  green: number;
   snacks: number;
 }
 
@@ -156,7 +159,7 @@ export function experimentWeeks(exp: Experiment, state: AppState, now: Date): We
       index: weekIndex(exp, monday),
       monday,
       cond: weekCondition(exp, monday),
-      days: daysWithSnack(state.logs, days),
+      green: weekGreen(state, days),
       snacks: state.logs.filter((l) => days.includes(l.date)).length,
     });
   }
@@ -175,8 +178,8 @@ export function analyzeWeekly(exp: Experiment, state: AppState, now: Date): Expe
     pairs.set(k, e);
   }
   const complete = [...pairs.values()].filter((x) => x.a && x.b) as { a: WeekRow; b: WeekRow }[];
-  const a = complete.map((x) => x.a.days);
-  const b = complete.map((x) => x.b.days);
+  const a = complete.map((x) => x.a.green);
+  const b = complete.map((x) => x.b.green);
   const arms: [ArmResult, ArmResult] = [
     { label: info.conditions[0], n: a.length, value: mean(a) },
     { label: info.conditions[1], n: b.length, value: mean(b) },
@@ -184,15 +187,14 @@ export function analyzeWeekly(exp: Experiment, state: AppState, now: Date): Expe
   const diff = arms[0].value - arms[1].value;
   const n = complete.length;
   const enough = n >= info.minPerArm;
-  const p = enough ? pairedSignFlipTest(complete.map((x) => x.a.days - x.b.days)) : null;
-  const verdict: Verdict = !enough ? 'faltan_datos' : p! < 0.05 ? 'clara' : Math.abs(diff) >= 1 ? 'corazonada' : 'sin_diferencia';
+  const p = enough ? pairedSignFlipTest(complete.map((x) => x.a.green - x.b.green)) : null;
+  const verdict: Verdict = !enough ? 'faltan_datos' : p! < 0.05 ? 'clara' : Math.abs(diff) >= 0.1 ? 'corazonada' : 'sin_diferencia';
   const note = !enough
     ? `Hacen falta al menos ${info.minPerArm} pares de semanas (van ${n}). Para llegar a "diferencia clara" hacen falta 6 pares o más.`
     : n < 6
       ? `Con ${n} pares el azar no se puede descartar del todo: "diferencia clara" necesita 6 pares o más.`
       : `Probabilidad de ver una diferencia así por puro azar: ${Math.round(p! * 100)}%.`;
-  const fmt = (x: number) => x.toFixed(1).replace('.', ',');
-  const summary = `${info.conditions[0]}: ${fmt(arms[0].value)} días/semana; ${info.conditions[1]}: ${fmt(arms[1].value)} (${n} pares). ${VERDICT_LABEL[verdict]}.`;
+  const summary = `${info.conditions[0]}: ${pctTxt(arms[0].value)} en verde por día; ${info.conditions[1]}: ${pctTxt(arms[1].value)} (${n} pares). ${VERDICT_LABEL[verdict]}.`;
   return { arms, diff, p, verdict, unit: 'pares de semanas', note, summary };
 }
 
@@ -233,4 +235,20 @@ export function snacksCsv(logs: SnackLog[]): string {
 
 export function eventsJsonl(events: LogEvent[]): string {
   return events.map((e) => JSON.stringify(e)).join('\n') + '\n';
+}
+
+/** Una fila por día y casilla marcada (último año; de hoy van también las vacías). */
+export function boardCsv(state: AppState, now: Date, maxDays = 365): string {
+  const items = boardItems(state);
+  const today = dayKey(now);
+  const rows: unknown[][] = [];
+  for (let i = maxDays; i >= 0; i--) {
+    const d = addDaysKey(today, -i);
+    for (const it of items) {
+      const m = markOf(state, it, d);
+      if (m === '' && i > 0) continue;
+      rows.push([d, it.id, it.label, it.kind, m || 'vacio']);
+    }
+  }
+  return toCsv(['dia', 'casilla', 'nombre', 'tipo', 'estado'], rows);
 }

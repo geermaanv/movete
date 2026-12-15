@@ -1,56 +1,61 @@
 /**
- * Puntos de decisión: qué pasa en cada hora prevista (aviso, sin aviso y por qué).
+ * Puntos de decisión (v1.3): un aviso por día, a la noche, solo si quedan casillas sin marcar.
  * Puro. Lo usan la programación de avisos y el log, así lo registrado es lo que se programó.
  */
-import { addDays, dayKey } from './dates';
+import { boardItems, dayBoard } from './board';
+import { addDays, dayKey, parseDayKey } from './dates';
 import type { DecisionPoint } from './events';
-import { activeOfKind, DEFAULT_P_SILENT, hourCondition } from './experiments';
-import { currentSlot, dayComplete, IGNORED_TO_THIN, ignoredInARow, slotHours, slotStatus, slotTime, slotsFor } from './plan';
+import { activeOfKind, weekCondition } from './experiments';
 import type { AppState } from './types';
 
 export const DAYS_AHEAD = 3;
+/** El aviso de la noche usa slot fijo (había uno por hora hasta la v1.2). */
+export const EVENING_SLOT = 0;
+
+export function eveningTime(state: AppState, date: string): Date {
+  const d = parseDayKey(date);
+  d.setHours(state.settings.habitCheckHour, 0, 0, 0);
+  return d;
+}
+
+/** ¿Esa semana del experimento "noche" va sin aviso? */
+export function eveningSilent(state: AppState, date: string): { expId: string; silent: boolean } | null {
+  const exp = activeOfKind(state, 'semanal');
+  if (!exp || exp.template !== 'noche' || date < exp.start) return null;
+  return { expId: exp.id, silent: weekCondition(exp, date) === 1 };
+}
 
 export function planDecisions(state: AppState, now: Date): DecisionPoint[] {
   const paused = state.settings.pausedUntil ?? 0;
-  const exp = activeOfKind(state, 'por_hora');
-  const hours = slotHours(state.settings);
-  const ignored = ignoredInARow(state, now);
-  const base = currentSlot(state, now);
+  const items = boardItems(state);
   const out: DecisionPoint[] = [];
-
   for (let d = 0; d < DAYS_AHEAD; d++) {
     const date = dayKey(addDays(now, d));
-    const complete = d === 0 && dayComplete(state, date);
-    const thin = d === 0 && ignored >= IGNORED_TO_THIN;
-    for (const slot of slotsFor(state, date)) {
-      const when = slotTime(date, slot, state.settings);
-      if (when <= now) continue;
-      const p: DecisionPoint = {
-        date,
-        slot,
-        hour: hours[slot],
-        at: when.getTime(),
-        elegible: false,
-        motivo: 'ok',
-        avisado: false,
-        ignoradosSeguidos: d === 0 ? ignored : 0,
-      };
-      if (when.getTime() < paused) p.motivo = 'pausa';
-      else if (complete) p.motivo = 'dia_completo';
-      else if (slotStatus(state, date, slot, now) !== 'proximo') p.motivo = 'ya_respondido';
-      else if (thin && (slot - base) % 2 !== 0) p.motivo = 'raleo';
-      else {
-        p.elegible = true;
-        if (exp && date >= exp.start) {
-          p.expId = exp.id;
-          p.prob = exp.pSilent ?? DEFAULT_P_SILENT;
-          p.condicion = hourCondition(exp, date, slot);
-        }
-        if (p.condicion === 'sin_aviso') p.motivo = 'sin_aviso_experimento';
-        else p.avisado = true;
+    const when = eveningTime(state, date);
+    if (when <= now) continue;
+    const p: DecisionPoint = {
+      date,
+      slot: EVENING_SLOT,
+      hour: state.settings.habitCheckHour,
+      at: when.getTime(),
+      elegible: false,
+      motivo: 'ok',
+      avisado: false,
+      ignoradosSeguidos: 0,
+    };
+    if (items.length === 0 || when.getTime() < paused) p.motivo = 'pausa';
+    else if (d === 0 && dayBoard(state, date, items).closed) p.motivo = 'dia_completo';
+    else {
+      p.elegible = true;
+      const e = eveningSilent(state, date);
+      if (e) {
+        p.expId = e.expId;
+        p.condicion = e.silent ? 'sin_aviso' : 'aviso';
       }
-      out.push(p);
+      if (p.condicion === 'sin_aviso') p.motivo = 'sin_aviso_experimento';
+      else p.avisado = true;
     }
+    out.push(p);
   }
   return out;
 }

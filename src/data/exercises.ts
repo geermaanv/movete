@@ -7,6 +7,8 @@ export type Unit = 'reps' | 'seg';
 export interface Exercise {
   id: string;
   name: string;
+  /** Nombre corto para la casilla del tablero. */
+  short: string;
   block: Block;
   unit: Unit;
   /** Objetivo diario inicial (total en el día, repartido entre snacks). */
@@ -31,6 +33,7 @@ export const BLOCK_LABEL: Record<Block, string> = {
 export const EXERCISES: Exercise[] = [
   {
     id: 'sentadilla',
+    short: 'Sentadillas',
     name: 'Sentadilla a la silla',
     block: 'piernas',
     unit: 'reps',
@@ -43,6 +46,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'extension_cadera',
+    short: 'Glúteo de pie',
     name: 'Extensión de cadera de pie',
     block: 'piernas',
     unit: 'reps',
@@ -56,6 +60,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'menton',
+    short: 'Mentón',
     name: 'Retracción de mentón',
     block: 'postura',
     unit: 'reps',
@@ -68,6 +73,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'escapulas',
+    short: 'Escápulas',
     name: 'Retracción de escápulas',
     block: 'postura',
     unit: 'reps',
@@ -80,6 +86,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'angeles',
+    short: 'Ángeles',
     name: 'Ángeles en la pared',
     block: 'postura',
     unit: 'reps',
@@ -92,6 +99,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'pectoral_puerta',
+    short: 'Pectoral',
     name: 'Estiramiento de pectoral en la puerta',
     block: 'postura',
     unit: 'seg',
@@ -105,6 +113,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'flexion_pared',
+    short: 'Flexión en pared',
     name: 'Flexión contra la pared',
     block: 'superior',
     unit: 'reps',
@@ -117,6 +126,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'remo_puerta',
+    short: 'Remo en la puerta',
     name: 'Remo en el marco de la puerta',
     block: 'superior',
     unit: 'reps',
@@ -129,6 +139,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'malasana',
+    short: 'Malasana',
     name: 'Malasana con apoyo',
     block: 'malasana',
     unit: 'seg',

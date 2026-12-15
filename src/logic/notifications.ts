@@ -1,26 +1,19 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { addDays } from './dates';
-import { EXERCISE_BY_ID } from '../data/exercises';
-import { DAYS_AHEAD, planDecisions } from './decisions';
+import { boardItems, dayBoard } from './board';
+import { dayKey } from './dates';
+import { planDecisions } from './decisions';
 import type { DecisionPoint } from './events';
-import { blockNeeds, isTravel, missedYesterday, slotStatus } from './plan';
+import { unitHash } from './experiments';
 import type { AppState } from './types';
 
 export const CHANNEL_ID = 'snacks';
-export const CATEGORY_ID = 'snack';
-export const ACTION_MIN = 'un_minuto';
-export const ACTION_FULL = 'tres_minutos';
-export const ACTION_SNOOZE = 'posponer';
+/** Aviso de la noche (v1.3). */
+export const EVENING = 'noche';
+/** Aviso de hábitos de la v1.2: se trata igual que el de la noche. */
 export const HABIT_CHECK = 'habitos';
 
-
-export interface SnackRef {
-  date: string;
-  slot: number;
-}
-
-export async function setupNotifications(snoozeMinutes: number): Promise<boolean> {
+export async function setupNotifications(): Promise<boolean> {
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
       shouldShowBanner: true,
@@ -32,19 +25,12 @@ export async function setupNotifications(snoozeMinutes: number): Promise<boolean
 
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-      name: 'Snacks de movimiento',
+      name: 'Aviso de la noche',
       // Exportado vía `export *` desde un archivo de tipos; el plugin de import no lo ve, tsc sí.
       // eslint-disable-next-line import/namespace
       importance: Notifications.AndroidImportance.HIGH,
     });
   }
-
-  // Los botones abren la app: así la acción se procesa aunque la app estuviera cerrada.
-  await Notifications.setNotificationCategoryAsync(CATEGORY_ID, [
-    { identifier: ACTION_MIN, buttonTitle: '1 min', options: { opensAppToForeground: true } },
-    { identifier: ACTION_FULL, buttonTitle: '3 min', options: { opensAppToForeground: true } },
-    { identifier: ACTION_SNOOZE, buttonTitle: `+${snoozeMinutes} min`, options: { opensAppToForeground: true } },
-  ]);
 
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;
@@ -52,78 +38,48 @@ export async function setupNotifications(snoozeMinutes: number): Promise<boolean
   return req.granted;
 }
 
-/** "Te falta: 12 sentadillas · 40 s malasana" (los ejercicios más atrasados). */
-export function pendingSummary(state: AppState, date: string, max = 3): string {
-  const parts: string[] = [];
-  for (const b of blockNeeds(state, date)) {
-    for (const it of b.items) {
-      if (it.remaining <= 0) continue;
-      const ex = EXERCISE_BY_ID[it.exerciseId];
-      parts.push(ex.unit === 'seg' ? `${it.remaining} s ${ex.name.toLowerCase()}` : `${it.remaining} ${ex.name.toLowerCase()}`);
-    }
-  }
-  return parts.slice(0, max).join(' · ');
+const TITLES = ['¿Cómo te fue hoy?', 'El tablero de hoy', 'Antes de cerrar el día', 'Un vistazo al tablero'];
+
+function names(list: string[]): string {
+  if (list.length <= 3) return list.join(', ');
+  return `${list.slice(0, 3).join(', ')} y ${list.length - 3} más`;
 }
 
-function snackContent(state: AppState, ref: SnackRef, snoozed: boolean, firstOfDay: boolean): Notifications.NotificationContentInput {
-  const travel = isTravel(state, ref.date);
-  let title = travel ? 'Movete: snack mínimo de viaje' : '¿Para qué estás?';
-  if (snoozed) title = `Pospuesto · ${title}`;
-  const pending = pendingSummary(state, ref.date);
-  let body = travel ? '5 sentadillas y 30 s de malasana.' : pending ? `Te falta: ${pending}` : 'Elegí un snack.';
-  if (firstOfDay && !travel && missedYesterday(state, ref.date)) body = `Ayer no hubo: hoy alcanza con 1 min. ${body}`;
-  return { title, body, data: { date: ref.date, slot: ref.slot, snoozed }, categoryIdentifier: CATEGORY_ID };
+export function eveningContent(state: AppState, date: string, isToday: boolean): Notifications.NotificationContentInput {
+  const items = boardItems(state);
+  const b = dayBoard(state, date, items);
+  const title = TITLES[Math.floor(unitHash(date) * TITLES.length)];
+  const empty = items.filter((_, i) => b.marks[i] === '').map((x) => x.label);
+  const body = isToday && b.ok > 0
+    ? `${b.ok} en verde. Sin marcar: ${names(empty)}.`
+    : isToday
+      ? `Sin marcar: ${names(empty)}.`
+      : 'Marcá cómo te fue en el tablero.';
+  return { title, body, data: { type: EVENING, date } };
 }
 
-/** Cancela todo y vuelve a programar según el estado. Idempotente. Devuelve los puntos de decisión programados. */
+/** Cancela todo y vuelve a programar según el estado. Idempotente. Devuelve los puntos de decisión. */
 export async function rescheduleAll(state: AppState, now = new Date()): Promise<DecisionPoint[]> {
   await Notifications.cancelAllScheduledNotificationsAsync();
-  const paused = state.settings.pausedUntil ?? 0;
   const points = planDecisions(state, now);
-  const firstOfDay = new Set<string>();
-
+  const todayKey = dayKey(now);
   for (const p of points) {
     if (!p.avisado) continue;
-    const first = !firstOfDay.has(p.date);
-    firstOfDay.add(p.date);
     await Notifications.scheduleNotificationAsync({
-      content: snackContent(state, { date: p.date, slot: p.slot }, false, first),
+      content: eveningContent(state, p.date, p.date === todayKey),
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(p.at), channelId: CHANNEL_ID },
-    });
-  }
-
-  // Aviso diario para marcar hábitos propios.
-  for (let d = 0; d < DAYS_AHEAD; d++) {
-    if (state.habits.some((h) => !h.archived)) {
-      const when = new Date(addDays(now, d));
-      when.setHours(state.settings.habitCheckHour, 0, 0, 0);
-      if (when > now && when.getTime() >= paused) {
-        await Notifications.scheduleNotificationAsync({
-          content: { title: 'Movete: hábitos del día', body: 'Marcá cómo te fue hoy.', data: { type: HABIT_CHECK } },
-          trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: when, channelId: CHANNEL_ID },
-        });
-      }
-    }
-  }
-
-  for (const s of state.snoozes) {
-    if (s.at <= now.getTime()) continue;
-    const st = slotStatus(state, s.date, s.slot, now);
-    if (st === 'hecho' || st === 'salteado') continue;
-    await Notifications.scheduleNotificationAsync({
-      content: snackContent(state, s, true, false),
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(Math.max(s.at, paused)), channelId: CHANNEL_ID },
     });
   }
   return points;
 }
 
-export type NotificationTarget = { kind: 'snack'; ref: SnackRef; snoozed: boolean } | { kind: 'habits' } | null;
+export type NotificationTarget = { kind: 'noche'; date?: string } | null;
 
 export function targetFromResponse(r: Notifications.NotificationResponse): NotificationTarget {
   const data = r.notification.request.content.data as Record<string, unknown> | undefined;
   if (!data) return null;
-  if (data.type === HABIT_CHECK) return { kind: 'habits' };
-  if (typeof data.date === 'string' && typeof data.slot === 'number') return { kind: 'snack', ref: { date: data.date, slot: data.slot }, snoozed: data.snoozed === true };
+  if (data.type === EVENING || data.type === HABIT_CHECK) return { kind: 'noche', date: typeof data.date === 'string' ? data.date : undefined };
+  // Avisos por hora pendientes de la v1.2: abren el tablero.
+  if (typeof data.date === 'string') return { kind: 'noche', date: data.date };
   return null;
 }

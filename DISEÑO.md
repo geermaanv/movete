@@ -8,7 +8,22 @@ App personal (Android) de movimiento diario en "snacks" de 2–4 minutos dispara
 - **Prácticas.** Sin equipamiento y con ropa de calle: solo pared, silla, marco de puerta o escalón.
 - **Objetivos.** Malasana, postura (hombros adelantados), glúteos y sentadillas, y mantener pecho, dorsales y bíceps.
 
-## Snacks y notificaciones (v1.1: preguntar cada hora)
+## Tablero de hoy (v1.3)
+
+- Hoy es un **tablero de 3 columnas** con una casilla por ejercicio activo y por hábito (3×3, 3×4 o 3×5 según la lista). Ejercicios primero.
+- Cada casilla es binaria, como en Loop. Tocar cicla: **vacío → hecho (verde) → no → salteado → vacío**. Salteado no cuenta en contra (no entra en "N de M" ni en el puntaje).
+- Sin contar repeticiones: un ejercicio "hecho" guarda un snack con el objetivo del día (21 sentadillas), así la progresión semanal sigue funcionando. En el detalle se puede indicar, opcional, si costó, si no pudiste hablar o si la técnica fue regular: con eso el objetivo no sube.
+- **Incentivo: ver todo verde.** Arriba "N de M" y una barra verde; con todo en verde, tarjeta "Todo verde" con cuántos días todo verde hubo en los últimos 30 (sin rachas: un día malo no rompe nada). Si no queda nada vacío pero hay algún "no": "Día cerrado".
+- Sin textos de reentrada ni "pendiente".
+- **Mantener apretado** abre el detalle: estado del día, cómo se hace (3 líneas), qué tener en cuenta, dato tuyo (día de la semana que mejor te sale), puntaje estilo Loop (m = 0,5^(1/13)), últimos 30 días, total, calendario de 18 semanas (tocar un día lo corrige) y progresión.
+- Debajo, la semana: 7 tableros chicos.
+
+## Aviso de la noche (v1.3)
+
+- Un solo aviso por día, a la hora configurada (21 por defecto), **solo si quedan casillas sin marcar**. Dice cuántas hay en verde y cuáles faltan marcar. Tocarlo abre el tablero.
+- Se puede silenciar hoy, 3 o 7 días. Reemplaza los avisos por hora de la v1.1–1.2 (y sus botones 1 min / 3 min / posponer).
+
+## Snacks y notificaciones (v1.1–1.2, reemplazado por el tablero en la v1.3)
 
 - Aviso cada hora, de 9 a 19 (configurable): **"¿Para qué estás?"**, con lo que falta del día ("Te falta: 12 sentadillas · 40 s malasana").
 - Botones: **1 min** (mínimo: 5 sentadillas y 30 s de malasana), **3 min** (abre las opciones) y **+30 min**. Descartar el aviso no se registra.
@@ -89,6 +104,7 @@ Basado en el informe `Hábitos por curiosidad para movete`: la curiosidad sirve 
 - Límites: con la app cerrada no se puede confirmar que Android entregó el aviso; "ignorado" se deduce (sin respuesta en 30 min). Los avisos se programan 3 días adelante: si la app no se abre en 3 días, no hay avisos ni puntos de decisión.
 
 ### Experimentos
+- **v1.3:** sin avisos por hora, las plantillas "¿el aviso te mueve?" e "intervalo" ya no se ofrecen (un experimento activo de esas se cierra solo). Nueva plantilla semanal **¿el aviso de la noche ayuda?** (semanas con y sin aviso). La métrica semanal pasa a ser el **porcentaje de casillas en verde por día** (corazonada: ≥10 puntos).
 - **Por hora** (micro-aleatorizado): en cada hora elegible se sortea si llega el aviso (30% sin aviso). Sorteo reproducible (hash de semilla + día + hora). Las horas sin aviso no cuentan como "ignoradas" para el raleo.
 - **Semanal**: semanas de a pares desde un lunes; dentro de cada par el orden A/B se sortea. Se compara dentro del par.
 - Máximo uno de cada tipo a la vez. Hipótesis escrita antes de empezar (obligatoria). Línea de base sugerida de 14 días antes del primero.
@@ -100,6 +116,6 @@ Basado en el informe `Hábitos por curiosidad para movete`: la curiosidad sirve 
 ## Stack
 
 - Expo SDK 58 + TypeScript, Android.
-- Desarrollo con Expo Go. Instalación como APK firmado, compilado con Gradle (`scripts/build-apk.sh`) y publicado en Releases de GitHub. Sin cuenta de Expo ni Play Store.
+- Desarrollo con Expo Go. Instalación como APK firmado, compilado con Gradle (`scripts/build-apk.sh`) y publicado en la rama `apk` del repo. Sin cuenta de Expo ni Play Store.
 - Se eligió APK en lugar de web app: la web app necesitaría un servidor para mandar los avisos (push web) y "posponer" sería limitado; el APK programa los avisos en el propio teléfono.
 - Datos locales: estado en AsyncStorage y log de eventos en SQLite (expo-sqlite). Exportación con el menú de compartir (expo-sharing). Sin cuentas ni backend.

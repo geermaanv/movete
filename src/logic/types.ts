@@ -32,7 +32,11 @@ export type Effort = 'facil' | 'justo' | 'costo';
 export type Technique = 'limpia' | 'regular';
 
 /** De dónde salió un snack: clave para no atribuirle al aviso lo que ibas a hacer igual. */
-export type SnackSource = 'aviso' | 'aviso_1min' | 'aviso_3min' | 'aviso_pospuesto' | 'app' | 'otro';
+export type SnackSource = 'aviso' | 'aviso_1min' | 'aviso_3min' | 'aviso_pospuesto' | 'app' | 'otro' | 'tablero';
+
+/** Estado de una casilla del tablero (v1.3). "ok" no se guarda acá: sale de los snacks o de los días del hábito. */
+export type StoredMark = 'no' | 'skip' | 'vacio';
+export type Mark = 'ok' | 'no' | 'skip' | '';
 
 export interface SnackLog {
   id: string;
@@ -77,11 +81,13 @@ export interface AppState {
   habits: Habit[];
   settingsVersion?: number;
   experiments?: Experiment[];
+  /** Tablero (v1.3): por casilla y día, "no", "salteado" o "vacío" forzado. */
+  marks?: Record<string, Record<string, StoredMark>>;
 }
 
 // ---------- Laboratorio ----------
 
-export type ExperimentTemplate = 'aviso' | 'intervalo' | 'mosaico';
+export type ExperimentTemplate = 'aviso' | 'intervalo' | 'mosaico' | 'noche';
 export type ExperimentKind = 'por_hora' | 'semanal';
 export type ExperimentDecision = 'adoptar' | 'descartar' | 'repetir';
 

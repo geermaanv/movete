@@ -1,6 +1,6 @@
 # movete
 
-App personal (Android) de snacks de movimiento con notificaciones, progresión por técnica y repeticiones, y hábitos estilo Loop. El diseño completo está en [DISEÑO.md](DISEÑO.md).
+App personal (Android): tablero diario de ejercicios y hábitos estilo Loop (hecho / no / salteado), un aviso a la noche y progresión por técnica y repeticiones. El diseño completo está en [DISEÑO.md](DISEÑO.md).
 
 ## Correr en desarrollo (Mac + celular Android)
 
@@ -38,25 +38,28 @@ npx expo lint
 
 - `src/data/exercises.ts`: catálogo de ejercicios (pendiente de revisión médica).
 - `src/data/loopHistory.ts`: días de sentadillas y malasana importados de Loop Habits.
-- `src/logic/plan.ts`: reparto diario, días cumplidos, semanas, mosaico, progresión y desbloqueos.
+- `src/logic/board.ts`: tablero de hoy (casillas, estados, todo verde, puntaje estilo Loop, estadísticas del detalle).
+- `src/logic/plan.ts`: días cumplidos, semanas, mosaico, progresión y desbloqueos.
 - `src/logic/discoveries.ts`: descubrimientos calculados con tus datos.
-- `src/logic/notifications.ts`: programación de notificaciones locales con botones.
-- `src/logic/decisions.ts`: qué pasa en cada hora (aviso, sin aviso y por qué). Lo usan los avisos y el log.
+- `src/logic/notifications.ts`: aviso de la noche (solo si quedan casillas sin marcar).
+- `src/logic/decisions.ts`: qué pasa con el aviso de cada noche (aviso, sin aviso y por qué). Lo usan los avisos y el log.
 - `src/logic/eventlog.ts`: log local en SQLite (eventos y plan de horas).
 - `src/logic/events.ts`: tipos de eventos y eventos deducidos de cambios de estado.
 - `src/logic/experiments.ts`: experimentos N-de-1 (plantillas, sorteo, semanas de a pares).
 - `src/logic/analysis.ts`: análisis (permutación) y tablas CSV para exportar.
-- `src/screens/`: Hoy, Snack, Semana, Hábitos, Progreso, Lab y Ajustes.
+- `src/screens/`: Hoy (tablero), Detalle, Semana, Hábitos, Progreso, Lab y Ajustes.
 
 ## Analizar los datos exportados
 
 Desde Lab → Exportar:
+- `movete-tablero-*.csv`: una fila por día y casilla marcada (`ok`, `no`, `skip`; de hoy también `vacio`).
 - `movete-log-*.jsonl`: un evento por línea (`ts` UTC en ms, `tz` en minutos, `dia` local, `tipo`, `datos`, `v` versión, `exp` experimentos activos).
-- `movete-avisos-*.csv`: una fila por hora prevista, con o sin aviso: elegible, motivo, condición del sorteo, respuesta y si hubo snack en 30 min.
-- `movete-snacks-*.csv`: una fila por snack: inicio, fin, origen (aviso, botón, app, "¿otro?"), contexto, series y feedback.
+- `movete-avisos-*.csv`: una fila por aviso previsto (por hora hasta la v1.2, a la noche desde la v1.3), con o sin aviso: elegible, motivo, condición, respuesta.
+- `movete-snacks-*.csv`: una fila por snack (desde la v1.3, origen `tablero`: un ejercicio marcado como hecho), con series y feedback.
 
 ```python
 import pandas as pd
-a = pd.read_csv('movete-avisos-2027-01-10.csv')
-a[a.elegible == 1].groupby('condicion').snack_30min.agg(['mean', 'count'])
+t = pd.read_csv('movete-tablero-2027-03-01.csv')
+t = t[t.estado != 'skip']
+(t.estado == 'ok').groupby(t.dia).mean().rolling(7).mean().plot()  # % en verde por día
 ```
