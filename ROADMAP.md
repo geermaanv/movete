@@ -10,7 +10,7 @@ Estado al 2026-12-15. Diseño de detalle en `DISEÑO.md`; cómo compilar en `REA
 
 ## En curso: v1.4 motivación (prototipo, sin implementar en la app)
 
-Prototipo en el canvas de diseño (artifact `771c2f43-f055-492b-ac71-9959186eb63c`, tablero "1.4 · Dato del día e hitos"). Fuentes locales del prototipo: `scratchpad/proto2/tpl3.html` + `days.js` (datos reales; se regenera `project/Mosaico.dc.html`).
+Prototipo en el canvas de diseño (artifact `771c2f43-f055-492b-ac71-9959186eb63c`, tablero "1.4 · Dato del día e hitos"). Fuentes del prototipo: `docs/prototipo-1.4/`.
 
 Decisiones tomadas:
 - **Dato del día**: se desbloquea al llegar a la meta del día = día típico + 1 casillas en verde ("difícil pero no imposible"). Se elige entre los hábitos en verde con historial. Mezcla datos propios (de su historial) y curiosidades con fuente, relacionadas con sus hábitos. Todo verde = segundo dato.
@@ -20,7 +20,7 @@ Decisiones tomadas:
 
 Pendiente en el prototipo:
 1. Terminar el detalle con "Lo hago después de…" (patch aplicado a `tpl3.html`, falta probar en node los botones de estado del detalle, publicar y verificar en el emulador).
-2. Sumar un tercer tipo de dato: **cómo sostener hábitos**, sobre todo el día después de un "no". Solo datos verificados (verificación en curso → `/home/user/research_notes/Hitos de hábitos para movete/sostener_habitos.md`). Excluir lo no verificado.
+2. Sumar un tercer tipo de dato: **cómo sostener hábitos**, sobre todo el día después de un "no". Solo datos verificados (verificación en curso → `docs/investigacion/notas/Hitos de hábitos para movete/sostener_habitos.md` (cuando esté)). Excluir lo no verificado.
 3. Validación del usuario.
 
 Después, implementar en la app como v1.4.
@@ -31,5 +31,5 @@ Después, implementar en la app como v1.4.
 
 ## Referencias
 
-- Investigación: `/home/user/reports/Hitos de hábitos para movete.md` y `/home/user/reports/Hábitos por curiosidad para movete.md` (fuera del repo).
+- Investigación: `docs/investigacion/` (informes y notas con fuentes).
 - Restricción médica: ver `DISEÑO.md` § Restricciones. El catálogo de ejercicios sigue pendiente de revisión médica.
