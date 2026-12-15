@@ -8,4 +8,4 @@ Pantalla del canvas de diseño (artifact `771c2f43-f055-492b-ac71-9959186eb63c`)
   `python3 -c "t=open('plantilla.html').read(); open('Mosaico.dc.html','w').write(t.replace('__DAYS__', open('days.txt').read()))"`
 - `canvas.json`: ubicación de la pantalla en el canvas.
 
-Estado: `plantilla.html` ya tiene "Lo hago después de…" en la pantalla de detalle (se abre manteniendo apretada la casilla), pero esta versión no está probada ni publicada. En el canvas sigue publicada la variante anterior, con el texto en la casilla.
+Estado: publicado en el canvas (versión 1797367600-d3fd). Prueba de la lógica: `node pruebas/proto14_test.js`.

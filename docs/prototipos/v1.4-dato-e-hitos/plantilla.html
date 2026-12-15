@@ -46,7 +46,7 @@ button{font:inherit;cursor:pointer;user-select:none}
     <sc-for list="{{cards}}" as="c" hint-placeholder-count="1">
       <div style="background: {{c.bg}}; color: {{c.fg}}; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
         <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase">{{c.kicker}}</span>
-        <span style="font-size: 15px; line-height: 1.4; font-weight: 600">{{c.mine}}</span>
+        <sc-if value="{{c.hasMine}}" hint-placeholder-val="{{true}}"><span style="font-size: 15px; line-height: 1.4; font-weight: 600">{{c.mine}}</span></sc-if>
         <span style="font-size: 15px; line-height: 1.45">{{c.fact}}</span>
         <span style="font-size: 12px; opacity: 0.85">{{c.src}}</span>
       </div>
@@ -87,11 +87,18 @@ button{font:inherit;cursor:pointer;user-select:none}
             <button onClick="{{o.pick}}" style="border: 1px solid {{o.border}}; background: {{o.bg}}; color: {{o.fg}}; border-radius: 999px; padding: 8px 12px; min-height: 40px; font-size: 13px">{{o.label}}</button>
           </sc-for>
         </div>
-        <span style="font-size: 12px; color: #5f5e5a; line-height: 1.4">Atarlo a algo que ya hacés todos los días: la rutina hace de aviso. En la app también vas a poder escribir el tuyo.</span>
+        <span style="font-size: 13px; line-height: 1.4">{{d.ancla}}</span>
+        <span style="font-size: 11px; color: #5f5e5a">{{d.anclaSrc}}</span>
+        <span style="font-size: 12px; color: #5f5e5a; line-height: 1.4">En la app también vas a poder escribir el tuyo.</span>
       </div>
       <div style="background: #eef6f1; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 4px">
         <h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #2f7d5b">Dato tuyo</h2>
         <p style="margin: 0; font-size: 15px; line-height: 1.45">{{d.mine}}</p>
+      </div>
+      <div style="background: #fff; border: 1px solid #e3e1da; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 4px">
+        <h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #5f5e5a">{{d.tipKicker}}</h2>
+        <p style="margin: 0; font-size: 15px; line-height: 1.45">{{d.tip}}</p>
+        <span style="font-size: 11px; color: #5f5e5a">{{d.tipSrc}}</span>
       </div>
       <div style="background: #fff; border: 1px solid #e3e1da; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 4px">
         <h2 style="margin: 0; font-size: 15px; font-weight: 700">Próximo hito</h2>
@@ -178,6 +185,24 @@ function mineOf(it, today) {
   var c = today ? 1 : 0; for (var q = 1; q < 30; q++) if (S[it.data].has(TODAY - q)) c++;
   return it.name + ': ' + c + ' de los últimos 30 días en verde.';
 }
+// Cómo sostener hábitos: solo datos verificados (docs/investigacion/notas/Hitos de hábitos para movete/sostener_habitos.md).
+var SOST_NO = [
+  { fact: 'Un día sin hacerlo no borra lo que venís construyendo: en un estudio, saltear una vez no cambió la formación del hábito.', src: 'Lally y otros 2010, Eur J Soc Psychol · moderada' },
+  { fact: 'En un estudio con más de 61.000 socios de gimnasios, lo que mejor funcionó fue premiar la vuelta después de faltar. Lo que cuenta es volver.', src: 'Milkman y otros 2021, Nature · alta' },
+  { fact: 'Un "no" es un tropiezo, no un fracaso. Quien lo ve como algo puntual ("hoy se complicó") retoma más fácil que quien piensa "no tengo voluntad".', src: 'Larimer, Palmer y Marlatt 1999 · indicios (viene de estudios sobre alcohol)' },
+  { fact: 'Después de un "no", tratarse con la amabilidad que tendrías con un amigo se asocia con retomar más fácil.', src: 'Adams y Leary 2007; Sirois 2015 · moderada / indicios' },
+  { fact: 'Corredores que cortaron rachas de más de 100 días: todos los que podían físicamente siguieron corriendo, y la mayoría empezó otra racha.', src: 'Ingalls y otros 2026, PLoS One · indicios (cualitativo, 17 personas)' },
+  { fact: 'Un hábito de salud tarda en promedio unos 2 meses en volverse automático, y en algunas personas mucho más. Que hoy cueste es parte del proceso.', src: 'Singh y otros 2024, metaanálisis · moderada' }
+];
+var SOST_ARMAR = [
+  { fact: 'Decidir de antemano "cuando pase X, hago Y" ayuda a pasar de la intención a la acción. En actividad física el efecto es más chico, pero está.', src: 'Gollwitzer y Sheeran 2006; Bélanger-Gravel 2013 · alta / moderada' },
+  { fact: 'Hacerlo en el mismo momento del día se asocia con hábitos más fuertes.', src: 'Zhu y otros 2026, metaanálisis · moderada' },
+  { fact: 'Marcar cada día cómo te fue ya ayuda: registrar el progreso mejora el cumplimiento de metas, más cuando queda anotado.', src: 'Harkin y otros 2016, metaanálisis · alta' },
+  { fact: 'Lo simple y lo que se disfruta pega más: una versión corta también cuenta.', src: 'Kaushal y Rhodes 2015 · indicios-moderada' },
+  { fact: 'Los hábitos de la mañana y los que uno mismo eligió se formaron con más fuerza.', src: 'Singh y otros 2024, metaanálisis · moderada' }
+];
+var SOST_ANCLA = { fact: 'Atarlo a algo que ya hacés todos los días funcionó tan bien como ponerle una hora fija.', src: 'Keller y otros 2021, ensayo con 192 adultos de 18 a 77 años · moderada' };
+var SOST_INICIO = { fact: 'Arranca una semana nueva: las fechas de comienzo (lunes, principio de mes, cumpleaños) se asocian con más ganas de retomar.', src: 'Dai, Milkman y Riis 2014 · moderada (observacional)' };
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { st: ITEMS.map(function () { return ''; }), dato: -1, dato2: -1, hito: null, key: '' }; this.anc = Object.assign({}, ANCHOR0); this.det = -1; this.timer = null; this.long = false; }
   renderVals() {
@@ -210,6 +235,11 @@ class Component extends DCLogic {
     if (s.hito) cards.push({ bg: '#c26a12', fg: '#ffffff', kicker: 'Hito · ' + ITEMS[s.hito.i].name + ' · día ' + s.hito.h.day, mine: 'Llegaste a ' + s.hito.h.day + ' días en verde.', fact: s.hito.h.text, src: 'Fuente: ' + s.hito.h.src });
     if (s.dato >= 0) { var it = ITEMS[s.dato]; cards.push({ bg: '#2f9e6b', fg: '#ffffff', kicker: 'Dato del día', mine: mineOf(it, true), fact: it.fact, src: 'Fuente: ' + it.src }); }
     if (s.dato2 >= 0 && g > 0 && g === counted) { var it2 = ITEMS[s.dato2]; cards.push({ bg: '#1d1d1b', fg: '#ffffff', kicker: 'Todo verde · segundo dato', mine: mineOf(it2, true), fact: it2.fact, src: 'Fuente: ' + it2.src }); }
+    var firstNo = st.indexOf('no');
+    if (firstNo >= 0) { var itn = ITEMS[firstNo], fn = SOST_NO[(TODAY + firstNo) % SOST_NO.length];
+      cards.push({ bg: '#ece9e1', fg: '#1d1d1b', kicker: 'Un día que no', mine: itn.data ? itn.name + ': ' + baseTotal(itn, mode) + ' días en verde siguen ahí.' : '', fact: fn.fact, src: 'Fuente: ' + fn.src }); }
+    var dT = new Date(Date.UTC(2025, 0, 1) + TODAY * 864e5); if (dT.getUTCDay() === 1 || dT.getUTCDate() === 1) cards.push({ bg: '#ffffff', fg: '#1d1d1b', kicker: 'Comienzo', mine: '', fact: SOST_INICIO.fact, src: 'Fuente: ' + SOST_INICIO.src });
+    cards.forEach(function (c) { c.hasMine = !!c.mine; });
     var next = [];
     ITEMS.forEach(function (it2, i) {
       var tot = baseTotal(it2, mode) + (st[i] === 'ok' ? 1 : 0);
@@ -228,6 +258,10 @@ class Component extends DCLogic {
       d = { name: dit.name, bg: dv === '' ? '#ffffff' : DL.bg, fg: DL.fg,
         sub: 'Hoy: ' + DL.word + (an ? ' · lo hacés ' + an : ''),
         mine: dit.data ? mineOf(dit, dv === 'ok') + ' ' + tot + ' días en verde en total.' : 'Todavía no hay historial en este prototipo.',
+        ancla: SOST_ANCLA.fact, anclaSrc: 'Fuente: ' + SOST_ANCLA.src,
+        tipKicker: dv === 'no' ? 'Un día que no' : 'Para sostenerlo',
+        tip: (dv === 'no' ? SOST_NO[(TODAY + di) % SOST_NO.length] : SOST_ARMAR[(TODAY + di) % SOST_ARMAR.length]).fact,
+        tipSrc: 'Fuente: ' + (dv === 'no' ? SOST_NO[(TODAY + di) % SOST_NO.length] : SOST_ARMAR[(TODAY + di) % SOST_ARMAR.length]).src,
         next: nh ? 'Día ' + nh.day + ' (' + (nh.teaser || 'hábito automático') + '): en ' + (nh.day - tot) + ' verde' + (nh.day - tot === 1 ? '' : 's') + ' más.' : 'Sin hitos cerca.',
         opts: [['ok','Hecho'],['no','No'],['skip','Salteado']].map(function (o) { var on = dv === o[0]; return { label: o[1], bg: on ? '#1d1d1b' : '#fff', fg: on ? '#fff' : '#1d1d1b', border: on ? '#1d1d1b' : '#d9d6cc',
           pick: function () { var cur = st[di], want = on ? '' : o[0]; var guard = 0; while (self.state.st && (self.state.key === key ? self.state.st : st)[di] !== want && guard++ < 4) { self.renderVals().tiles[di].tap(); } } }; }),

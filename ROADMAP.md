@@ -18,10 +18,11 @@ Decisiones tomadas:
 - **Próximos hitos**: los 4 más cercanos, "en N verdes más".
 - **"Lo hago después de…"** (anclar el hábito a una rutina diaria): va en la **pantalla de detalle del hábito** (mantener apretado), no en la casilla. Opciones fijas + "ninguno"; en la app, también texto libre.
 
-Pendiente en el prototipo:
-1. Terminar el detalle con "Lo hago después de…" (patch aplicado a `docs/prototipos/v1.4-dato-e-hitos/plantilla.html`, falta probar en node los botones de estado del detalle, publicar y verificar en el emulador).
-2. Sumar un tercer tipo de dato: **cómo sostener hábitos**, sobre todo el día después de un "no". Solo datos verificados (verificados en `docs/investigacion/notas/Hitos de hábitos para movete/sostener_habitos.md`). Excluir lo no verificado.
-3. Validación del usuario.
+- **Cómo sostener hábitos** (13 datos verificados, sin "21 días" ni lo no verificado): tarjeta "Un día que no" al marcar un no (en la app, también al día siguiente); en el detalle, "Para sostenerlo" o "Un día que no" según el estado, y el dato del ancla (Keller 2021) bajo "Lo hago después de…"; "Comienzo" solo los lunes o el día 1.
+
+Prototipo publicado (versión 1797367600-d3fd) y probado: `node pruebas/proto14_test.js`.
+
+Pendiente: validación del usuario.
 
 Después, implementar en la app como v1.4.
 
