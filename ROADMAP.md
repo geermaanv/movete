@@ -20,7 +20,7 @@ Decisiones tomadas:
 
 Pendiente en el prototipo:
 1. Terminar el detalle con "Lo hago después de…" (patch aplicado a `docs/prototipos/v1.4-dato-e-hitos/plantilla.html`, falta probar en node los botones de estado del detalle, publicar y verificar en el emulador).
-2. Sumar un tercer tipo de dato: **cómo sostener hábitos**, sobre todo el día después de un "no". Solo datos verificados (verificación en curso → `docs/investigacion/notas/Hitos de hábitos para movete/sostener_habitos.md` (cuando esté)). Excluir lo no verificado.
+2. Sumar un tercer tipo de dato: **cómo sostener hábitos**, sobre todo el día después de un "no". Solo datos verificados (verificados en `docs/investigacion/notas/Hitos de hábitos para movete/sostener_habitos.md`). Excluir lo no verificado.
 3. Validación del usuario.
 
 Después, implementar en la app como v1.4.
