@@ -45,7 +45,7 @@ Semana 1: que otra persona la use sin ayuda.
 - Medición opt-in sin datos personales: días activos por semana, casillas marcadas, versión. Requiere un destino para recibirla y una política de privacidad.
 
 Semana 2: distribución y aprendizaje.
-- Instalación sin pasos raros (hoy es un APK por link). Evaluar prueba cerrada en Google Play [verificar requisitos de las cuentas nuevas].
+- Instalación sin pasos raros (hoy es un APK por link). Prueba cerrada en Google Play: las cuentas personales creadas después del 13/11/2023 necesitan 12 testers inscriptos 14 días seguidos antes de pedir producción (leído en la ayuda de Play Console; ver `docs/investigacion/notas/verificacion_estrategia.md`).
 - De 5 a 10 personas reales, con una llamada corta de 15 minutos al inicio y otra a la semana 2.
 - Registrar qué dicen, qué dejan de usar y dónde se traban.
 
@@ -60,7 +60,7 @@ La estimación de "dos semanas" es optimista: lo que limita es conseguir y entre
 
 ## 7. Riesgos de entrada
 
-- **Responsabilidad médica:** una app que sugiere ejercicios a personas con una condición cardíaca puede tener implicancias legales y regulatorias [verificar con un profesional]. Mitigación: no prometer beneficios médicos, catálogo con revisión profesional, límites de seguridad fijos, aviso visible.
+- **Responsabilidad médica:** una app que sugiere ejercicios a personas con una condición cardíaca puede tener implicancias legales y regulatorias [sin resolver: ver `desafios.md` sección 8 punto 5]. Mitigación: no prometer beneficios médicos, catálogo con revisión profesional, límites de seguridad fijos, aviso visible.
 - **Privacidad:** hoy todo es local y eso es una ventaja. Medir implica enviar algo: solo con consentimiento y sin datos personales.
 - **Evidencia:** datos e hitos con fuente y nivel de evidencia; lo observacional dice "se asocia con". Mantenerlo.
 

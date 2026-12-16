@@ -56,3 +56,14 @@ Completar con números antes de la primera prueba con usuarios:
 1. **Una semana de uso del usuario 0 con el log activo y revisar los números.** Cero desarrollo.
 2. **Mostrar la app a 3 personas del segmento B** con una tarea concreta ("armá tu día") y mirar dónde se traban. Cero desarrollo.
 3. **Comparar la 1.5 con una versión mínima** (solo el tablero y el contador) en el propio usuario durante dos semanas. Si la mínima rinde igual, todo lo demás es peso.
+
+## 8. Ronda 1: qué cambia con la evidencia leída
+
+Detalle y límites en `docs/investigacion/notas/verificacion_estrategia.md`.
+
+1. **"Sin rachas" renuncia a lo que sí ayuda.** Silverman y Barasch (2023) encontraron que mostrar una racha intacta aumenta el compromiso y que destacar una rota lo reduce. No dicen que las rachas sean malas. Propuesta a decidir: mostrar tramos en verde solo cuando están vivos (por ejemplo, "días en verde esta semana"), contar por semana, y no mencionar nunca lo roto. Conserva la regla de no culpa y recupera el efecto positivo. Es una decisión del dueño porque cambia una regla de diseño.
+2. **La evidencia de micro-ejercicio es de bloques cortos repetidos en el día, y la app los dejó de empujar.** Hoy hay un tablero diario y un aviso a la noche. Si el valor real está en varios bloques por día, el producto debería ayudar a que ocurran, no solo a registrarlos. Hay que decidir si movete es un registro de hábitos (mercado saturado) o un coach de micro-movimiento (la evidencia lo respalda). La estrategia actual mezcla las dos cosas.
+3. **La meta de retención era poco realista y mal comparada.** El mercado retiene 3 a 8% a los 30 días (medida de instalaciones masivas). Para un grupo reclutado, la señal útil es otra: cuántos siguen usándola a la semana 4 sin que se les insista. Fijar el umbral después de las primeras entrevistas, no antes, y no compararlo con el mercado.
+4. **Publicar en Google Play exige 12 personas durante 14 días seguidos** (cuentas personales nuevas). Es un obstáculo, pero también es el primer grupo de usuarios: conviene reclutar 15 a 20 para no quedar debajo de 12.
+5. **La parte regulatoria sigue abierta.** Con lo leído no se puede afirmar ni descartar que una app para personas con una condición cardíaca caiga bajo normas de software médico. Hasta tener una opinión profesional: no apuntar al segmento A, no afirmar beneficios sobre ninguna enfermedad, y usar el segmento B con lenguaje de bienestar general.
+6. **Ninguna evidencia cubre una aorta dilatada.** Los estudios incluyen subir escaleras y otras tareas que no son aptas para el usuario 0. Lo que la app dice de seguridad viene de las guías médicas citadas en `DISEÑO.md`, no de estos estudios.
