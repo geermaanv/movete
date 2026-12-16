@@ -37,10 +37,10 @@ Revisión crítica de `movete-como-startup.md` y de las decisiones de la app, es
 
 Completar con números antes de la primera prueba con usuarios:
 
-- Retención: si menos de ___ de ___ personas marcan 3 días por semana en la semana 4, se descarta el segmento.
-- Incentivo: si el grupo con dato del día no marca más días que el grupo sin él (diferencia menor a ___), se saca la motivación.
-- Activación: si más de ___ % no marcan un verde en la primera sesión, se rehace el onboarding.
-- Resultado: si menos de ___ % dicen terminar el día más contentos, se replantea la promesa.
+- Retención: si menos de 6 de 15 personas marcan (borrador) 3 días por semana en la semana 4, se descarta el segmento.
+- Incentivo: si el grupo con dato del día no marca más días que el grupo sin él (diferencia menor a 0,5 días por semana, borrador), se saca la motivación.
+- Activación: si más de 30 % no marcan (borrador) un verde en la primera sesión, se rehace el onboarding.
+- Resultado: si menos de 50 % dicen (borrador) terminar el día más contentos, se replantea la promesa.
 
 ## 6. Preguntas para investigar (con fuentes verificadas)
 
