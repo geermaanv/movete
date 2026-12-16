@@ -28,6 +28,26 @@ Prototipo publicado (versión 1797372011-d09d) y probado: `node pruebas/proto14_
 
 Validado por el usuario e implementado en la app (v1.4.0). Pendiente: que lo pruebe en el teléfono.
 
+## Para retomar (2026-12-16)
+
+Estado: v1.5.0 publicada (editor de texto de hábitos y ejercicios), v1.4.1 con casilla "cantidad / % del año - veces". El usuario instaló la 1.4; la 1.5.0 todavía no la probó.
+
+Pendiente del usuario:
+- Probar la 1.5.0 (sobre todo el editor de Hábitos) y decir qué falla.
+- Responder las 4 preguntas del objetivo: horizonte, qué sería "mejor", si registrar cómo termina el día, qué lo haría abandonar.
+- Decidir las preguntas de `docs/estrategia/movete-como-startup.md` sección 10.
+- Frecuencia de hábitos distinta de diaria (decisión aparte).
+- Revisión del catálogo por el cardiólogo.
+
+Pendiente mío, en este orden:
+1. Revisar y desafiar `docs/estrategia/` con evidencia verificada (`desafios.md` sección 6) y registrar qué se confirma y qué se descarta.
+2. Mirar el log de uso del usuario (Lab, exportar) antes de construir más.
+3. Armar un script `npm run check` (tsc, lint, pruebas) y un script de publicación del APK.
+4. Ver si se puede renderizar la app en web para sacar capturas (falta instalar `react-native-web` y `react-dom`; no se sabe si todas las pantallas funcionan en web).
+5. Con las respuestas del usuario, reescribir esta hoja de ruta como resultados con criterio de "hecho".
+
+Brecha conocida: no se pudo ver la app en pantalla; la lógica está probada, las pantallas no.
+
 ## Ideas anotadas (sin empezar)
 
 - Frecuencia de los hábitos: todos diarios. Si hace falta "3 por semana", es un cambio aparte (afecta puntaje, meta del día y contador).
@@ -36,6 +56,7 @@ Validado por el usuario e implementado en la app (v1.4.0). Pendiente: que lo pru
 
 - `docs/prototipos/`: todos los prototipos del canvas.
 - `docs/investigacion/`: informes y notas con fuentes.
+- `docs/estrategia/`: movete como startup (borrador) y `desafios.md` (crítica y preguntas a verificar).
 - `pruebas/`: scripts de verificación de la lógica (`npx tsx pruebas/v14_motivacion.ts`, `node pruebas/proto14_test.js`).
 - `datos/loop.db`: export original de Loop.
 - `herramientas/investigacion/`: scripts para verificar fuentes.
