@@ -16,7 +16,7 @@ import { exItemId, habitItemId } from './board';
 import { minimumOf, newId, setExerciseEnabled } from './plan';
 import type { AppState, Habit } from './types';
 
-/** Lo máximo que puede subir un ejercicio de una vez, en múltiplos de su incremento de catálogo. */
+/** Lo máximo que puede ser el incremento semanal escrito, en múltiplos del incremento de catálogo. */
 const MAX_INC_FACTOR = 2;
 
 export interface ParsedLine {
@@ -200,7 +200,9 @@ export function applyText(state: AppState, text: string, today: string, now: Dat
       const maxInc = e.weeklyIncrement * MAX_INC_FACTOR;
       if (p.inc !== undefined && p.inc > maxInc) errors.push({ line: p.line, msg: `Por seguridad, ${e.short} sube como mucho +${maxInc} por semana.` });
       const cur = state.exercises[e.id]?.dailyTarget ?? e.initialDailyTarget;
-      if (p.target !== undefined && p.target > cur + maxInc) errors.push({ line: p.line, msg: `Por seguridad, ${e.short} sube de a poco: como mucho ${cur + maxInc} ahora (está en ${cur}).` });
+      // El objetivo de un ejercicio del catálogo solo se baja o se mantiene a mano; sube por la progresión semanal
+      // (si no, guardando varias veces se podría subir sin límite).
+      if (p.target !== undefined && p.target > cur) errors.push({ line: p.line, msg: `${e.short} sube solo, de a poco, si pudiste hablar y la técnica fue limpia. A mano se puede bajar (ahora está en ${cur}).` });
     } else if (p.id.startsWith('h:')) {
       if (!state.habits.some((h) => habitItemId(h.id) === p.id)) errors.push({ line: p.line, msg: `No existe [${p.id}]. Para uno nuevo, escribilo sin corchetes.` });
     } else errors.push({ line: p.line, msg: `No reconozco [${p.id}].` });

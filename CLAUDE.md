@@ -32,5 +32,5 @@ App Android personal de movimiento y hábitos (Expo / React Native). Estado y ho
 
 ## Límites de seguridad en el código
 
-- Los ejercicios son solo los del catálogo (`src/data/exercises.ts`). El editor de texto (`src/logic/catalogo.ts`) no permite cambiar unidad, respiración ni técnica, limita el incremento a 2 veces el del catálogo y no deja subir el objetivo a mano de golpe.
+- Los ejercicios son solo los del catálogo (`src/data/exercises.ts`). El editor de texto (`src/logic/catalogo.ts`) no permite cambiar unidad, respiración ni técnica, limita el incremento a 2 veces el del catálogo y no deja subir el objetivo a mano (solo bajar).
 - La progresión semanal solo sube si se pudo hablar y la técnica fue limpia.

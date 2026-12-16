@@ -35,7 +35,7 @@ Sin pan: sí/no, alimentación                       [h:…]
 - Hacer o evitar lo dice el nombre ("Sin pan", "Con yogur"): verde = cumplí lo que dice el nombre.
 - `[id]` lo pone la app: renombrar no pierde historia. Línea sin `[ ]` = hábito nuevo. `#` adelante o línea borrada = archivado (hábito) o desactivado (ejercicio); nunca se borra historia. Sacar el `#` de un ejercicio lo activa (como el interruptor que había en Ajustes).
 - Al guardar se valida todo; con un error no se guarda nada y se indica la línea.
-- Seguridad (aorta): los ejercicios son solo los del catálogo, con respiración y técnica fijas (el "cómo se hace" se puede reescribir). Unidad fija del catálogo. Incremento como mucho 2× el del catálogo y el objetivo no puede subir a mano más que eso por vez. La progresión sigue exigiendo poder hablar y técnica limpia. Sin incremento escrito, no sube.
+- Seguridad (aorta): los ejercicios son solo los del catálogo, con respiración y técnica fijas (el "cómo se hace" se puede reescribir). Unidad fija del catálogo. Incremento como mucho 2× el del catálogo; el objetivo de un ejercicio no se puede subir a mano (solo bajar): sube por la progresión. Un hábito nuevo con cantidad no pasa por el catálogo y no tiene revisión de seguridad. La progresión sigue exigiendo poder hablar y técnica limpia. Sin incremento escrito, no sube.
 - Hábitos numéricos con incremento: suben si la semana anterior se cumplió al menos 4 días (`MIN_DAYS_MET`).
 - La casilla muestra la cantidad del hábito numérico ("8000 pasos").
 

@@ -33,7 +33,8 @@ ok(!yo.unit && yo.how === 'con frutas', 'Con yogur (sí/no) con cómo se hace');
 
 // Errores.
 const bad = (t: string, re: RegExp, m: string) => { const e = applyText(s0, t, today, now).errors; ok(e.some((x) => re.test(x.msg)), m + ': ' + e.map((x) => x.msg).join(' | ')); };
-bad('Sentadillas: rep, 40, +1, semana, físico [ex:sentadilla]', /sube de a poco/, 'no deja saltar el objetivo de golpe');
+bad('Sentadillas: rep, 22, +1, semana, físico [ex:sentadilla]', /sube solo/, 'el objetivo de un ejercicio no se sube a mano');
+{ const r = applyText(s0, 'Sentadillas: rep, 18, +1, semana, mín 5, físico [ex:sentadilla]', today, now); ok(r.errors.length === 0 && r.state.exercises.sentadilla.dailyTarget === 18, 'bajar el objetivo a mano sí se puede'); }
 bad('Sentadillas: rep, 22, +5, semana [ex:sentadilla]', /como mucho \+2/, 'tope de incremento');
 bad('Sentadillas: seg, 21 [ex:sentadilla]', /se cuenta en rep/, 'unidad del ejercicio');
 bad('Pasos: pasos, 8000, +500, día', /por semana/, 'solo semana');
