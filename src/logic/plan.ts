@@ -17,6 +17,18 @@ export const WEEK_GOAL = 5;
 /** Snack mínimo: cuenta como día cumplido. */
 export const MINIMUM: Record<string, number> = { sentadilla: 5, malasana: 30 };
 
+/** Mínimo en viaje de un ejercicio: el del editor o el del catálogo. */
+export function minimumOf(state: AppState, exerciseId: string): number | undefined {
+  const m = state.exercises[exerciseId]?.min;
+  if (m === 0) return undefined; // 0 = sin mínimo (sacado en el editor)
+  return m ?? MINIMUM[exerciseId];
+}
+
+/** Incremento semanal de un ejercicio: el del editor o el del catálogo. */
+export function incrementOf(state: AppState, exerciseId: string): number {
+  return state.exercises[exerciseId]?.inc ?? EXERCISE_BY_ID[exerciseId].weeklyIncrement;
+}
+
 export function defaultState(): AppState {
   const exercises: Record<string, ExerciseState> = {};
   for (const e of EXERCISES) {
@@ -113,7 +125,7 @@ export function missedYesterday(state: AppState, date: string): boolean {
 // ---------- Objetivos y reparto ----------
 
 export function effectiveTarget(state: AppState, date: string, exerciseId: string): number {
-  if (isTravel(state, date)) return MINIMUM[exerciseId] ?? 0;
+  if (isTravel(state, date)) return minimumOf(state, exerciseId) ?? 0;
   const t = state.exercises[exerciseId].dailyTarget;
   return isReentry(state, date) ? Math.ceil(t / 2) : t;
 }
@@ -311,8 +323,7 @@ export const MIN_DAYS_MET = 4;
  * +incremento: ≥4 días con el objetivo cumplido, siempre "pude hablar", técnica limpia y nada "costó".
  * −2 incrementos: 2 o más series sin poder hablar o que costaron. Si no, se mantiene.
  */
-export function evaluateExercise(logs: SnackLog[], exerciseId: string, target: number, weekStart: Date): { to: number; reason: string } {
-  const ex = EXERCISE_BY_ID[exerciseId];
+export function evaluateExercise(logs: SnackLog[], exerciseId: string, target: number, weekStart: Date, inc = EXERCISE_BY_ID[exerciseId].weeklyIncrement): { to: number; reason: string } {
   const keys = weekDays(weekStart);
   const weekLogs = logs.filter((l) => keys.includes(l.date) && l.sets.some((s) => s.exerciseId === exerciseId));
   const bad = weekLogs.filter((l) => !l.canTalk || l.effort === 'costo').length;
@@ -324,10 +335,10 @@ export function evaluateExercise(logs: SnackLog[], exerciseId: string, target: n
   }).length;
 
   if (bad >= 2) {
-    return { to: Math.max(ex.weeklyIncrement, target - 2 * ex.weeklyIncrement), reason: `${bad} series costaron o sin poder hablar: retrocede` };
+    return { to: Math.max(Math.max(1, inc), target - 2 * inc), reason: `${bad} series costaron o sin poder hablar: retrocede` };
   }
   if (bad === 0 && regular === 0 && daysMet >= MIN_DAYS_MET) {
-    return { to: target + ex.weeklyIncrement, reason: `${daysMet} días cumplidos con técnica limpia` };
+    return { to: target + inc, reason: `${daysMet} días cumplidos con técnica limpia` };
   }
   const why: string[] = [];
   if (daysMet < MIN_DAYS_MET) why.push(`${daysMet}/${MIN_DAYS_MET} días cumplidos`);
@@ -348,14 +359,24 @@ export function applyWeekly(state: AppState, now: Date): AppState {
   for (const e of EXERCISES) {
     const st = exercises[e.id];
     if (!st?.enabled) continue;
-    const r = evaluateExercise(state.logs, e.id, st.dailyTarget, prevStart);
+    const r = evaluateExercise(state.logs, e.id, st.dailyTarget, prevStart, incrementOf(state, e.id));
     if (r.to !== st.dailyTarget) {
       changes.push({ week, exerciseId: e.id, from: st.dailyTarget, to: r.to, reason: r.reason });
       exercises[e.id] = { ...st, dailyTarget: r.to };
     }
   }
 
-  let next: AppState = { ...state, exercises, lastProgressionWeek: week, progression: [...changes, ...state.progression] };
+  // Hábitos numéricos con incremento: suben si la semana pasada se cumplió al menos MIN_DAYS_MET días.
+  const prevDays = weekDays(prevStart);
+  const habits = state.habits.map((h) => {
+    if (h.archived || !h.unit || !h.target || !h.inc) return h;
+    const met = prevDays.filter((d) => h.days.includes(d)).length;
+    if (met < MIN_DAYS_MET) return h;
+    changes.push({ week, exerciseId: `h:${h.id}`, from: h.target, to: h.target + h.inc, reason: `${met} días cumplidos` });
+    return { ...h, target: h.target + h.inc };
+  });
+
+  let next: AppState = { ...state, exercises, habits, lastProgressionWeek: week, progression: [...changes, ...state.progression] };
 
   // Desbloqueo: UNLOCK_WEEKS semanas completas seguidas desde el último desbloqueo.
   const lastUnlock = next.unlockLog[0]?.date ?? '0000-00-00';

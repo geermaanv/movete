@@ -5,7 +5,7 @@ import { ANCHORS, SOST_ANCLA } from '../data/motivacion';
 import { addDaysKey, dayKey, formatDay, mondayOf, MONTH, parseDayKey } from '../logic/dates';
 import { boardTarget, itemById, itemStats, itemSub, MARK_LABEL, markOf, setMark } from '../logic/board';
 import { detailMetrics, leftText, nextHitoOf, shortDate, tipFor } from '../logic/motivacion';
-import { evaluateExercise, isTravel, MINIMUM } from '../logic/plan';
+import { evaluateExercise, incrementOf, isTravel, minimumOf } from '../logic/plan';
 import { logEvent } from '../logic/eventlog';
 import { useStore } from '../logic/store';
 import type { Effort, Mark, SnackLog, Technique } from '../logic/types';
@@ -43,6 +43,9 @@ export function DetalleScreen({ itemId, now, close }: { itemId: string; now: Dat
     );
   }
   const ex = item.kind === 'ejercicio' ? EXERCISE_BY_ID[item.refId] : null;
+  const habit = item.kind === 'habito' ? state.habits.find((h) => h.id === item.refId) : undefined;
+  const group = ex ? (state.exercises[ex.id]?.group ?? 'físico') : habit?.group;
+  const how = ex ? (state.exercises[ex.id]?.how || ex.howTo) : habit?.how;
   const mark = markOf(state, item, day);
   const stats = itemStats(state, item, today);
   const met = detailMetrics(state, item, today);
@@ -78,10 +81,10 @@ export function DetalleScreen({ itemId, now, close }: { itemId: string; now: Dat
   // Calendario: columnas = semanas (la última es la actual), filas = lunes a domingo.
   const lastMonday = dayKey(mondayOf(now));
   const cols = Array.from({ length: WEEKS }, (_, w) => addDaysKey(lastMonday, -7 * (WEEKS - 1 - w)));
-  const progression = ex ? state.progression.filter((p) => p.exerciseId === ex.id).slice(0, 8) : [];
+  const progression = state.progression.filter((p) => p.exerciseId === (ex ? ex.id : item.id)).slice(0, 8);
   const unitTxt = ex ? (ex.unit === 'seg' ? ' s' : '') + (ex.perSide ? ' por lado' : '') + ' en el día' : '';
   const curTarget = ex ? (state.exercises[ex.id]?.dailyTarget ?? ex.initialDailyTarget) : 0;
-  const forecast = ex ? evaluateExercise(state.logs, ex.id, curTarget, mondayOf(now)) : null;
+  const forecast = ex ? evaluateExercise(state.logs, ex.id, curTarget, mondayOf(now), incrementOf(state, ex.id)) : null;
 
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.scroll}>
@@ -90,7 +93,8 @@ export function DetalleScreen({ itemId, now, close }: { itemId: string; now: Dat
       </Pressable>
       <Text style={s.h1}>{ex ? ex.name : item.label}</Text>
       <Text style={s.muted}>
-        {ex ? `Objetivo: ${itemSub(state, item, today)}${ex.unit === 'reps' ? ' repeticiones' : ''}` : 'Hábito: verde = cumplí lo que dice el nombre'}
+        {ex ? `Objetivo: ${itemSub(state, item, today)}${ex.unit === 'reps' ? ' repeticiones' : ''}` : itemSub(state, item, today) ? `Objetivo: ${itemSub(state, item, today)}` : 'Sí/no: verde = cumplí lo que dice el nombre'}
+        {group ? ` · ${group}` : ''}
         {anchor ? ` · lo hacés ${anchor}` : ''}
       </Text>
 
@@ -148,7 +152,7 @@ export function DetalleScreen({ itemId, now, close }: { itemId: string; now: Dat
       {ex && (
         <>
           <Text style={s.h2}>Cómo se hace</Text>
-          <Text style={s.text} numberOfLines={3}>{ex.howTo}</Text>
+          <Text style={s.text}>{how}</Text>
           <Text style={s.h2}>Qué tener en cuenta</Text>
           <View style={s.card}>
             <Text style={s.text}>{ex.breathing}</Text>
@@ -157,6 +161,13 @@ export function DetalleScreen({ itemId, now, close }: { itemId: string; now: Dat
             ))}
             <Text style={[s.muted, { marginTop: 8 }]}>Tenés que poder hablar todo el tiempo. Si no, pará.</Text>
           </View>
+        </>
+      )}
+
+      {!ex && !!how && (
+        <>
+          <Text style={s.h2}>Cómo se hace</Text>
+          <Text style={s.text}>{how}</Text>
         </>
       )}
 
@@ -172,10 +183,10 @@ export function DetalleScreen({ itemId, now, close }: { itemId: string; now: Dat
               <Text style={s.text}>Semana que viene, si sigue así</Text>
               <Text style={[s.text, { fontWeight: '600' }]}>{forecast.to}{unitTxt}</Text>
             </View>
-            {MINIMUM[ex.id] !== undefined && (
+            {minimumOf(state, ex.id) !== undefined && (
               <View style={[s.between, { marginTop: 6 }]}>
                 <Text style={s.text}>Mínimo en viaje{isTravel(state, today) ? ' (hoy)' : ''}</Text>
-                <Text style={[s.text, { fontWeight: '600' }]}>{MINIMUM[ex.id]}{unitTxt}</Text>
+                <Text style={[s.text, { fontWeight: '600' }]}>{minimumOf(state, ex.id)}{unitTxt}</Text>
               </View>
             )}
             <Text style={[s.muted, { marginTop: 8 }]}>Esta semana: {forecast.reason}. Sube solo si pudiste hablar todo el tiempo y la técnica fue limpia.</Text>
@@ -183,6 +194,21 @@ export function DetalleScreen({ itemId, now, close }: { itemId: string; now: Dat
               <View key={p.week + p.exerciseId} style={[s.between, { marginTop: 6 }]}>
                 <Text style={s.text}>{p.week}: {p.from} → {p.to}</Text>
                 <Text style={[s.muted, { flex: 1, textAlign: 'right' }]}>{p.reason}</Text>
+              </View>
+            ))}
+          </View>
+        </>
+      )}
+
+      {habit?.unit && !!habit.inc && (
+        <>
+          <H2>Progresión</H2>
+          <View style={s.card}>
+            <Text style={s.text}>Sube +{habit.inc} {habit.unit} por semana si la cumpliste al menos 4 días.</Text>
+            {progression.map((p) => (
+              <View key={p.week} style={[s.between, { marginTop: 6 }]}>
+                <Text style={s.text}>{p.week}: {p.from} → {p.to}</Text>
+                <Text style={s.muted}>{p.reason}</Text>
               </View>
             ))}
           </View>

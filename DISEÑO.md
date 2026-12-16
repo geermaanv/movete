@@ -19,6 +19,26 @@ App personal (Android) de movimiento diario en "snacks" de 2–4 minutos dispara
 - **Abajo de cada casilla** (v1.4.1): "cantidad / % del año - veces del año", p. ej. "21 / 14% - 47". Los hábitos sí/no no muestran cantidad ni "evitar" (el nombre dice qué es cumplir). Elegido por el usuario. El % es sobre los días que cuentan desde el 1 de enero (los salteados no cuentan; hoy, solo si ya está marcado); se reinicia el 1 de enero.
 - Debajo, la semana: 7 tableros chicos.
 
+## Hábitos y ejercicios como texto (v1.5)
+
+La pestaña Hábitos es un editor de texto (`src/logic/catalogo.ts`). Una línea por casilla, en el orden del tablero:
+
+```
+Sentadillas: rep, 21, +1, semana, mín 5, físico   [ex:sentadilla]
+> cómo se hace (opcional, en la línea de abajo)
+Pasos: pasos, 8000, +500, semana, físico           [h:…]
+Sin pan: sí/no, alimentación                       [h:…]
+# Tai chi: sí/no                                   [h:…]
+```
+
+- Formato: `Título: unidad, cantidad, +incremento, semana, mín N, grupo`. Cada dato se reconoce por cómo está escrito: unidad = primera palabra (`sí/no` o sin nada = sí/no), cantidad = número, incremento = `+N`, frecuencia = solo `semana`, mínimo en viaje = `mín N` (opcional), grupo = última palabra (etiqueta).
+- Hacer o evitar lo dice el nombre ("Sin pan", "Con yogur"): verde = cumplí lo que dice el nombre.
+- `[id]` lo pone la app: renombrar no pierde historia. Línea sin `[ ]` = hábito nuevo. `#` adelante o línea borrada = archivado (hábito) o desactivado (ejercicio); nunca se borra historia. Sacar el `#` de un ejercicio lo activa (como el interruptor que había en Ajustes).
+- Al guardar se valida todo; con un error no se guarda nada y se indica la línea.
+- Seguridad (aorta): los ejercicios son solo los del catálogo, con respiración y técnica fijas (el "cómo se hace" se puede reescribir). Unidad fija del catálogo. Incremento como mucho 2× el del catálogo y el objetivo no puede subir a mano más que eso por vez. La progresión sigue exigiendo poder hablar y técnica limpia. Sin incremento escrito, no sube.
+- Hábitos numéricos con incremento: suben si la semana anterior se cumplió al menos 4 días (`MIN_DAYS_MET`).
+- La casilla muestra la cantidad del hábito numérico ("8000 pasos").
+
 ## Motivación (v1.4)
 
 Lógica en `src/logic/motivacion.ts`; datos con fuente en `src/data/motivacion.ts` (copiados del prototipo `docs/prototipos/v1.4-dato-e-hitos/`, verificados en `docs/investigacion/`).

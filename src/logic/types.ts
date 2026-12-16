@@ -20,12 +20,29 @@ export interface Habit {
   archived: boolean;
   createdAt: string;
   days: string[]; // días cumplidos
+  // v1.5 (editor de texto): sin unidad = sí/no.
+  unit?: string;
+  target?: number;
+  /** Incremento por semana (si se cumplió la semana). */
+  inc?: number;
+  /** Mínimo en viaje. */
+  min?: number;
+  /** Etiqueta libre. */
+  group?: string;
+  /** Cómo se hace (texto libre). */
+  how?: string;
 }
 
 export interface ExerciseState {
   enabled: boolean; // desbloqueado y activo
   unlocked: boolean;
   dailyTarget: number;
+  // v1.5 (editor de texto): lo que no está, sale del catálogo.
+  label?: string;
+  inc?: number;
+  min?: number;
+  group?: string;
+  how?: string;
 }
 
 export type Effort = 'facil' | 'justo' | 'costo';
@@ -87,6 +104,8 @@ export interface AppState {
   reveals?: Record<string, { dato?: string; dato2?: string }>;
   /** "Lo hago después de…" (v1.4): por casilla, la rutina a la que se ata. */
   anchors?: Record<string, string>;
+  /** Orden del tablero (v1.5): ids de casilla ("ex:…", "h:…"). Lo que no está va al final. */
+  order?: string[];
 }
 
 // ---------- Laboratorio ----------

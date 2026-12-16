@@ -49,7 +49,7 @@ export function ProgresoScreen({ now }: { now: Date }) {
       {state.progression.slice(0, 30).map((p, i) => (
         <View key={i} style={s.card}>
           <Text style={s.text}>
-            {EXERCISE_BY_ID[p.exerciseId]?.name}: {p.from} → <Text style={{ color: p.to > p.from ? C.accent : C.warn }}>{p.to}</Text>
+            {EXERCISE_BY_ID[p.exerciseId]?.name ?? state.habits.find((h) => `h:${h.id}` === p.exerciseId)?.name ?? p.exerciseId}: {p.from} → <Text style={{ color: p.to > p.from ? C.accent : C.warn }}>{p.to}</Text>
           </Text>
           <Text style={s.muted}>{p.week} · {p.reason}</Text>
         </View>

@@ -1,13 +1,13 @@
-import { ScrollView, Switch, Text, View } from 'react-native';
-import { EXERCISES, EXERCISE_BY_ID } from '../data/exercises';
-import { setExerciseEnabled, UNLOCK_ORDER, UNLOCK_WEEKS } from '../logic/plan';
+import { ScrollView, Text, View } from 'react-native';
+import { EXERCISE_BY_ID } from '../data/exercises';
+import { UNLOCK_ORDER, UNLOCK_WEEKS } from '../logic/plan';
 import { addDays, dayKey, formatDay } from '../logic/dates';
 import { activeOfKind } from '../logic/experiments';
 import { shareFile } from '../logic/export';
 import { useStore } from '../logic/store';
 import type { Settings } from '../logic/types';
 import { Button } from '../ui/Button';
-import { C, s } from '../ui/theme';
+import { s } from '../ui/theme';
 
 function Stepper({ label, value, min, max, onChange, suffix = '' }: { label: string; value: number; min: number; max: number; onChange: (n: number) => void; suffix?: string }) {
   return (
@@ -81,26 +81,8 @@ export function AjustesScreen({ now }: { now: Date }) {
 
       <Text style={s.h2}>Ejercicios</Text>
       <Text style={[s.muted, { marginBottom: 8 }]}>
-        Catálogo pendiente de revisión con tu cardiólogo. Desactivá cualquier ejercicio que no te indique.
+        Se activan, desactivan y ajustan en Hábitos (sacando o poniendo el # adelante). Catálogo pendiente de revisión con tu cardiólogo.
       </Text>
-      {EXERCISES.map((e) => {
-        const x = state.exercises[e.id];
-        return (
-          <View key={e.id} style={[s.card, s.between]}>
-            <View style={{ flex: 1 }}>
-              <Text style={[s.text, !x.unlocked && { color: C.muted }]}>{e.name}</Text>
-              <Text style={s.muted}>
-                {x.unlocked ? `${x.dailyTarget} ${e.unit === 'seg' ? 's' : 'reps'}/día` : `Bloqueado · activalo cuando quieras (${x.dailyTarget} ${e.unit === 'seg' ? 's' : 'reps'}/día)`}
-              </Text>
-            </View>
-            <Switch
-              value={x.enabled}
-              trackColor={{ true: C.accent }}
-              onValueChange={(v) => update((a) => setExerciseEnabled(a, e.id, v, new Date()))}
-            />
-          </View>
-        );
-      })}
       {nextAuto && (
         <Text style={[s.muted, { marginBottom: 8 }]}>
           Si no activás nada a mano, el próximo ({EXERCISE_BY_ID[nextAuto].short}) se suma solo después de {UNLOCK_WEEKS} semanas seguidas con 5 días o más.

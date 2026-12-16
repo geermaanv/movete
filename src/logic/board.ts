@@ -9,7 +9,7 @@
 import { EXERCISES, EXERCISE_BY_ID } from '../data/exercises';
 import { LOOP_HISTORY } from '../data/loopHistory';
 import { addDaysKey } from './dates';
-import { isTravel, MINIMUM, newId } from './plan';
+import { isTravel, minimumOf, newId } from './plan';
 import type { AppState, Mark, SnackLog, StoredMark } from './types';
 
 export type { Mark };
@@ -32,18 +32,25 @@ export function habitItemId(habitId: string): string {
   return `h:${habitId}`;
 }
 
-/** Ejercicios activos primero, después los hábitos sin archivar. */
+/** Casillas del tablero: en el orden del editor (v1.5); si no hay, ejercicios activos primero y después hábitos. */
 export function boardItems(state: AppState): BoardItem[] {
   const ex: BoardItem[] = EXERCISES.filter((e) => state.exercises[e.id]?.enabled).map((e) => ({
     id: exItemId(e.id),
     kind: 'ejercicio',
     refId: e.id,
-    label: e.short,
+    label: state.exercises[e.id]?.label || e.short,
   }));
   const hb: BoardItem[] = state.habits
     .filter((h) => !h.archived)
     .map((h) => ({ id: habitItemId(h.id), kind: 'habito', refId: h.id, label: h.name }));
-  return [...ex, ...hb];
+  const all = [...ex, ...hb];
+  const order = state.order;
+  if (!order?.length) return all;
+  const pos = new Map(order.map((id, i) => [id, i]));
+  return all
+    .map((it, i) => ({ it, k: pos.get(it.id) ?? order.length + i }))
+    .sort((a, b) => a.k - b.k)
+    .map((x) => x.it);
 }
 
 export function itemById(state: AppState, id: string): BoardItem | undefined {
@@ -53,12 +60,17 @@ export function itemById(state: AppState, id: string): BoardItem | undefined {
 /** Objetivo del ejercicio en el tablero: el del día (en viaje, el mínimo). Sin mitad de "reentrada". */
 export function boardTarget(state: AppState, date: string, exerciseId: string): number {
   const full = state.exercises[exerciseId]?.dailyTarget ?? EXERCISE_BY_ID[exerciseId].initialDailyTarget;
-  return isTravel(state, date) ? (MINIMUM[exerciseId] ?? full) : full;
+  return isTravel(state, date) ? (minimumOf(state, exerciseId) ?? full) : full;
 }
 
 /** Cantidad de la casilla: el objetivo del ejercicio. Los hábitos sí/no no llevan (el nombre dice qué es cumplir). */
 export function itemSub(state: AppState, item: BoardItem, date: string): string {
-  if (item.kind === 'habito') return '';
+  if (item.kind === 'habito') {
+    const h = state.habits.find((x) => x.id === item.refId);
+    if (!h?.unit || !h.target) return '';
+    const n = h.min !== undefined && isTravel(state, date) ? h.min : h.target;
+    return `${n} ${h.unit}`;
+  }
   const ex = EXERCISE_BY_ID[item.refId];
   const t = boardTarget(state, date, item.refId);
   return ex.unit === 'seg' ? `${t} s${ex.perSide ? ' por lado' : ''}` : `${t}${ex.perSide ? ' por lado' : ''}`;

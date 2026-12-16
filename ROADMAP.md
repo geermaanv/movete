@@ -1,6 +1,6 @@
 # movete — roadmap
 
-Estado al 2026-12-15. Diseño de detalle en `DISEÑO.md`; cómo compilar en `README.md` y `AGENTS.md`.
+Estado al 2026-12-16. Diseño de detalle en `DISEÑO.md`; cómo compilar en `README.md` y `AGENTS.md`.
 
 ## Hecho
 
@@ -8,6 +8,7 @@ Estado al 2026-12-15. Diseño de detalle en `DISEÑO.md`; cómo compilar en `REA
 - **v1.3.1** (versionCode 5): interruptor para activar a mano ejercicios bloqueados (reinicia la cuenta del desbloqueo automático de 4 semanas).
 - **v1.4.0** (versionCode 6): motivación. Dato del día al llegar a la meta (día típico + 1), segundo dato con todo verde, hitos y próximos hitos, "Un día que no", "Comienzo", contador con color, Hoy sin barra ni ayudas; en el detalle, métricas completas, "Lo hago después de…" y datos para sostenerlo. Prueba: `npx tsx pruebas/v14_motivacion.ts`.
 - **v1.4.1** (versionCode 7): la casilla muestra "cantidad / % del año - veces del año" (p. ej. "21 / 14% - 47"; "Sin pan": "75% - 260", sin "evitar"). El % es sobre los días que cuentan desde el 1 de enero (sin salteados; hoy cuenta solo si está marcado).
+- **v1.5.0** (versionCode 8): Hábitos es un editor de texto (`Título: unidad, cantidad, +incremento, semana, mín N, grupo`, `> cómo se hace`, `#` = archivado). Reemplaza el alta de hábitos y el interruptor de ejercicios de Ajustes. Tipos: sí/no y numérico; hacer/evitar lo dice el nombre. Prueba: `npx tsx pruebas/v15_editor.ts`.
 - APKs en la rama `apk`: `https://github.com/geermaanv/movete/raw/apk/movete-<ver>.apk`.
 
 ## v1.4 motivación: decisiones (implementado en la app en la v1.4.0)
@@ -29,7 +30,7 @@ Validado por el usuario e implementado en la app (v1.4.0). Pendiente: que lo pru
 
 ## Ideas anotadas (sin empezar)
 
-- **Hábitos y ejercicios en una sola pantalla** (propuesta, sin prototipo). Tipos: **sí/no** (hacer o evitar lo dice el nombre: "Sin pan", "Con yogur"; verde = cumplí lo que dice el nombre) y **numérico** (cantidad + unidad: 21 sentadillas, 8.000 pasos, 20 min; tocar marca el objetivo, en el detalle se carga lo real). **Ejercicio** = numérico con aumento semanal (con tope), mínimo en viaje, cómo se hace, respiración, técnica y marca "pendiente de revisión del cardiólogo". Ficha común: nombre, activo/archivado, orden, "Lo hago después de…". Frecuencia: diaria por ahora (decisión pendiente del usuario).
+- Frecuencia de los hábitos: todos diarios. Si hace falta "3 por semana", es un cambio aparte (afecta puntaje, meta del día y contador).
 
 ## Dónde está cada cosa
 
