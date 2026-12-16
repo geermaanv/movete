@@ -83,3 +83,12 @@ No son hechos: son propuestas que hay que fijar antes de ver datos.
 5. ¿Desbloqueo solo manual o con aval?
 6. ¿Quién es el profesional de la salud que revisa y quién el abogado?
 7. ¿Qué significa "la mejor app de hábitos" en una frase?
+
+## 9. Cambios de la ronda 3 (ver `revisiones/ronda3-premortem.md`)
+
+- Experimentos: solo E1 (dato libre vs por meta) y E4 ("Ahora"). E2, E3 y E5 pasan a observación y preguntas de una línea.
+- Pregunta semanal de seguridad con opción "a veces me costó" que mantiene o baja la meta sin mensaje de falla.
+- "Ahora" vive solo en Hoy, sin notificación nueva; "Hoy no" no cuenta en contra.
+- Para el segmento A, la sección 6 son puertas: sin respuesta del profesional de la salud y del abogado, la app no sale a terceros.
+- Antes de otro prototipo: leer 2 semanas de log de la 1.5.
+- Los criterios de la sección 6 son borrador hasta que el dueño los confirme.

@@ -32,7 +32,10 @@ Validado por el usuario e implementado en la app (v1.4.0). Pendiente: que lo pru
 
 Estado: v1.5.0 publicada (editor de texto de hábitos y ejercicios), v1.4.1 con casilla "cantidad / % del año - veces". El usuario instaló la 1.4; la 1.5.0 todavía no la probó.
 
+Hecho mientras estabas en el avión (3 rondas de desafío): ver `docs/estrategia/propuesta-v2.md` (propuesta pulida, decisiones en su sección 8), `docs/estrategia/revisiones/` (rondas 2 y 3) y `docs/investigacion/notas/verificacion_estrategia.md`. Arreglo de seguridad ya en `main` (sin APK): el editor no deja subir a mano el objetivo de un ejercicio del catálogo (solo bajar). Falta compilar 1.5.1 con ese arreglo, si lo aprobás.
+
 Pendiente del usuario:
+- Responder las decisiones de `propuesta-v2.md` sección 8 (rachas vivas, congelar funciones, opción A/B/C, pregunta semanal "pude hablar", desbloqueo, quién revisa).
 - Probar la 1.5.0 (sobre todo el editor de Hábitos) y decir qué falla.
 - Responder las 4 preguntas del objetivo: horizonte, qué sería "mejor", si registrar cómo termina el día, qué lo haría abandonar.
 - Decidir las preguntas de `docs/estrategia/movete-como-startup.md` sección 10.
@@ -40,7 +43,7 @@ Pendiente del usuario:
 - Revisión del catálogo por el cardiólogo.
 
 Pendiente mío, en este orden:
-1. Revisar y desafiar `docs/estrategia/` con evidencia verificada (`desafios.md` sección 6) y registrar qué se confirma y qué se descarta.
+1. (Hecho) Revisar y desafiar `docs/estrategia/` en 3 rondas.
 2. Mirar el log de uso del usuario (Lab, exportar) antes de construir más.
 3. Armar un script `npm run check` (tsc, lint, pruebas) y un script de publicación del APK.
 4. Ver si se puede renderizar la app en web para sacar capturas (falta instalar `react-native-web` y `react-dom`; no se sabe si todas las pantallas funcionan en web).
