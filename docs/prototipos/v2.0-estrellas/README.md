@@ -49,4 +49,4 @@ El color del día va solo en el menú inferior. Opción `paleta`: azules (por de
 - Sin ícono de ajustes. Clic largo en un hábito abre el detalle, que tiene "Editar todos los hábitos"; además hay un botón discreto "Editar hábitos" al final de Hoy (con punto si hay algo para responder).
 
 ## Espaciado (2026-12-17)
-Escala: 8 entre casillas, 16 entre focos y extras, 24 entre la frase y los focos, 32 entre extras y mes y entre mes y estadísticas arriba, 16 y 12 entre tarjetas de estadísticas, 36 arriba y 32 abajo. Las pantallas Hábitos y Detalle usan el mismo margen superior.
+Todo en 16 px (márgenes de pantalla, entre bloques, padding de tarjetas y separación interna), salvo 8 px entre casillas.
