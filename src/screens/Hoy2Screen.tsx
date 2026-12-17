@@ -11,8 +11,10 @@ import { COLOR_NIVEL, frase, type Habito, type Nivel } from '../logic/dia';
 import { dayKey, MONTH, WEEKDAY } from '../logic/dates';
 import { contestarRepaso, dia2De, hayRepasoDelMes, preguntasSoltar, responder, resumenDelDia, tomarFoto } from '../logic/estado2';
 import { celdasMes, estadisticas12Meses, estadisticasMes, ultimos12Meses } from '../logic/estadisticas2';
+import { ajustesDe } from '../logic/ajustes2';
 import { logEvent } from '../logic/eventlog';
 import { useStore } from '../logic/store';
+import { formatoValor, guardarValor, quitarValor, ultimoAntes, valorDe } from '../logic/valores2';
 import type { AppState, Mark } from '../logic/types';
 
 const HECHO = { bg: '#bfe3cf', border: '#6fb78f' };
@@ -84,6 +86,33 @@ function Tile({ item, mark, sub, grande, onPress, onLong }: { item: BoardItem; m
         )}
       </Pressable>
     </Animated.View>
+  );
+}
+
+/** Tarjeta de dato: más baja que un extra, nombre arriba y valor abajo. No suma puntos. */
+function TileDato({ item, hecho, valor, onPress, onLong }: { item: BoardItem; hecho: boolean; valor: string; onPress: () => void; onLong: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      onLongPress={onLong}
+      delayLongPress={500}
+      accessibilityLabel={`${item.label}: ${valor || 'sin valor'}. Mantener apretado para ver el detalle`}
+      style={({ pressed }) => ({
+        flex: 1,
+        height: 48,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: hecho ? HECHO.border : '#e3e1da',
+        backgroundColor: hecho ? HECHO.bg : '#ffffff',
+        paddingVertical: 6,
+        paddingHorizontal: 10,
+        justifyContent: 'space-between',
+        opacity: pressed ? 0.85 : 1,
+      })}
+    >
+      <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '600', lineHeight: 15, color: INK }}>{item.label}</Text>
+      <Text numberOfLines={1} style={{ fontSize: 12, lineHeight: 15, color: INK, opacity: hecho ? 1 : 0.85, fontVariant: ['tabular-nums'] }}>{valor}</Text>
+    </Pressable>
   );
 }
 
@@ -187,7 +216,7 @@ function Barras({ meses }: { meses: { anio: number; mes: number; pct: number }[]
 
 function Cuatro({ s }: { s: ReturnType<typeof estadisticasMes> }) {
   const celdas = [
-    { v: s.veces.toLocaleString('es-AR'), k: 'veces, sumando todos los hábitos' },
+    { v: String(s.diasFocos), k: 'días con todos los focos hechos' },
     { v: `${s.valorGeneral}%`, k: 'valor general: promedio de los hábitos' },
     { v: String(s.diasBuenos), k: 'días verdes o celestes' },
     { v: s.masConstante?.nombre ?? '-', k: s.masConstante ? `el más constante: ${s.masConstante.pct}%` : '' },
@@ -196,7 +225,7 @@ function Cuatro({ s }: { s: ReturnType<typeof estadisticasMes> }) {
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
       {celdas.map((c) => (
         <View key={c.k} style={{ width: '46%' }}>
-          <Text style={{ fontSize: 24, fontWeight: '700', color: INK }}>{c.v}</Text>
+          <Text style={{ fontSize: 15, fontWeight: '700', color: INK }}>{c.v}</Text>
           <Text style={{ fontSize: 12, color: '#5f5e5a' }}>{c.k}</Text>
         </View>
       ))}
@@ -215,6 +244,7 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
   const [eligiendo, setEligiendo] = useState<string | null>(null);
   const [disparo, setDisparo] = useState(0);
   const [menu, setMenu] = useState(false);
+  const [entrada, setEntrada] = useState<{ id: string; v: number; dia: string } | null>(null);
   // Si cambia el día con la app abierta, vuelve a hoy.
   const ultimoHoy = useRef(hoy);
   useEffect(() => {
@@ -262,6 +292,7 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
       return <Tile key={h.id} item={it} mark={m} sub={tileText(state, it, sel)} grande={grande} onPress={() => tocar(it, m)} onLong={() => openDetail(it.id)} />;
     };
 
+  const datos = e.habitos.filter((h) => h.estado === 'dato' && items.has(h.id));
   const guardar = (fn: (d: ReturnType<typeof dia2De>) => ReturnType<typeof dia2De>) => update((st) => ({ ...st, dia2: fn(dia2De(st, hoy)) }));
   const preguntas = preguntasSoltar(state, e, hoy);
   const repaso = hayRepasoDelMes(e, hoy);
@@ -332,6 +363,87 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
 
         <Grilla celdas={celdas('foco', 4)} columnas={2} render={render(true)} />
         <Grilla celdas={celdas('extra', 6)} columnas={3} render={render(false)} />
+        {datos.length > 0 && (
+          <Grilla
+            celdas={datos}
+            columnas={3}
+            render={function celdaDato(h) {
+              const it = items.get(h.id)!;
+              const aj = ajustesDe(state, h.id);
+              const unidad = aj?.unidad ?? '';
+              const cargado = valorDe(state, h.id, sel);
+              const ult = cargado !== undefined ? cargado : ultimoAntes(state, h.id, sel)?.valor;
+              const inicio = ult ?? (unidad === 'kg' ? 70 : 80);
+              return (
+                <TileDato
+                  key={h.id}
+                  item={it}
+                  hecho={cargado !== undefined}
+                  valor={ult !== undefined ? formatoValor(ult, unidad) : ''}
+                  onPress={() => setEntrada({ id: h.id, v: inicio, dia: sel })}
+                  onLong={() => openDetail(it.id)}
+                />
+              );
+            }}
+          />
+        )}
+        {entrada && entrada.dia === sel && items.get(entrada.id) && (
+          <Tarjeta>
+            <Text style={{ fontSize: 15, fontWeight: '700', color: INK }}>
+              {items.get(entrada.id)!.label} · {esHoy ? 'hoy' : fechaLarga(sel).toLowerCase()}
+            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
+              <Pressable
+                accessibilityLabel="Menos"
+                onPress={() => setEntrada({ ...entrada, v: Math.round((entrada.v - (ajustesDe(state, entrada.id)?.paso ?? 0.1)) * 100) / 100 })}
+                style={{ width: 44, height: 44, borderRadius: 12, borderWidth: 1, borderColor: '#d9d6cc', alignItems: 'center', justifyContent: 'center' }}
+              >
+                <Text style={{ fontSize: 24, color: INK }}>−</Text>
+              </Pressable>
+              <Text style={{ minWidth: 120, textAlign: 'center', fontSize: 24, fontWeight: '700', color: INK, fontVariant: ['tabular-nums'] }}>
+                {formatoValor(entrada.v, ajustesDe(state, entrada.id)?.unidad ?? '')}
+              </Text>
+              <Pressable
+                accessibilityLabel="Más"
+                onPress={() => setEntrada({ ...entrada, v: Math.round((entrada.v + (ajustesDe(state, entrada.id)?.paso ?? 0.1)) * 100) / 100 })}
+                style={{ width: 44, height: 44, borderRadius: 12, borderWidth: 1, borderColor: '#d9d6cc', alignItems: 'center', justifyContent: 'center' }}
+              >
+                <Text style={{ fontSize: 24, color: INK }}>+</Text>
+              </Pressable>
+            </View>
+            <Text style={{ fontSize: 12, color: '#5f5e5a', textAlign: 'center' }}>
+              {(() => {
+                const a = ultimoAntes(state, entrada.id, sel);
+                return a ? `Anterior: ${formatoValor(a.valor, ajustesDe(state, entrada.id)?.unidad ?? '')} (${+a.fecha.slice(8)}/${+a.fecha.slice(5, 7)})` : 'Primer registro';
+              })()}
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Boton
+                lleno
+                texto="Guardar"
+                onPress={() => {
+                  const it = items.get(entrada.id)!;
+                  update((st) => guardarValor(st, it, sel, entrada.v, new Date()));
+                  logEvent('casilla_marcada', { item: it.id, dia: sel, a: 'valor', desde: 'hoy2_dato' });
+                  setEntrada(null);
+                }}
+              />
+              <Boton texto="Cancelar" onPress={() => setEntrada(null)} />
+            </View>
+            {valorDe(state, entrada.id, sel) !== undefined && (
+              <Pressable
+                onPress={() => {
+                  const it = items.get(entrada.id)!;
+                  update((st) => quitarValor(st, it, sel, new Date()));
+                  setEntrada(null);
+                }}
+                style={{ padding: 10, borderRadius: 10, backgroundColor: '#ece9e1', alignItems: 'center' }}
+              >
+                <Text style={{ fontSize: 15, fontWeight: '600', color: INK }}>Quitar el valor de este día</Text>
+              </Pressable>
+            )}
+          </Tarjeta>
+        )}
 
         <Tarjeta>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -384,11 +496,11 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
           <Barras meses={meses12} />
           <View style={{ flexDirection: 'row', gap: 16 }}>
             <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 24, fontWeight: '700', color: INK }}>{st12.valorGeneral}%</Text>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: INK }}>{st12.valorGeneral}%</Text>
               <Text style={{ fontSize: 12, color: '#5f5e5a' }}>valor general: promedio de los hábitos</Text>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 24, fontWeight: '700', color: INK }}>{st12.masConstante?.nombre ?? '-'}</Text>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: INK }}>{st12.masConstante?.nombre ?? '-'}</Text>
               <Text style={{ fontSize: 12, color: '#5f5e5a' }}>{st12.masConstante ? `el más constante: ${st12.masConstante.pct}%` : ''}</Text>
             </View>
           </View>

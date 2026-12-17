@@ -32,6 +32,8 @@ export interface Habit {
   group?: string;
   /** Cómo se hace (texto libre). */
   how?: string;
+  /** 2.0: el hábito se marca cargando un valor (peso, cintura). Sin esto es Sí/No o Cantidad. */
+  valor?: { unit: string; paso: number };
 }
 
 export interface ExerciseState {
@@ -109,6 +111,8 @@ export interface AppState {
   order?: string[];
   /** 2.0: estado de cada hábito (foco, extra, incorporado, abandonado), foto de roles por día y respuestas. */
   dia2?: Estado2;
+  /** 2.0: valores cargados de los hábitos de tipo Valor: casilla ("h:<id>") → día → valor. */
+  valores?: Record<string, Record<string, number>>;
 }
 
 // ---------- Laboratorio ----------

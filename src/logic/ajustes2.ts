@@ -9,8 +9,10 @@ import type { AppState } from './types';
 export const MAX_INC_FACTOR = 2;
 
 export interface AjustesHabito {
-  tipo: 'yn' | 'num';
+  tipo: 'yn' | 'num' | 'val';
   unidad: string;
+  /** Paso al cargar un valor (solo tipo Valor). */
+  paso: number;
   cant: number;
   inc: number;
   grupo: string;
@@ -19,19 +21,20 @@ export interface AjustesHabito {
   maxInc: number | null;
 }
 
-export type PatchAjustes = Partial<Pick<AjustesHabito, 'tipo' | 'cant' | 'inc' | 'grupo'>>;
+export type PatchAjustes = Partial<Pick<AjustesHabito, 'tipo' | 'cant' | 'inc' | 'grupo' | 'unidad' | 'paso'>>;
 
 export function ajustesDe(state: AppState, itemId: string): AjustesHabito | null {
   if (itemId.startsWith('ex:')) {
     const e = EXERCISE_BY_ID[itemId.slice(3)];
     const st = state.exercises[e?.id ?? ''];
     if (!e || !st) return null;
-    return { tipo: 'num', unidad: e.unit === 'seg' ? 's' : 'rep', cant: st.dailyTarget, inc: st.inc ?? e.weeklyIncrement, grupo: st.group ?? 'físico', catalogo: true, maxInc: e.weeklyIncrement * MAX_INC_FACTOR };
+    return { tipo: 'num', unidad: e.unit === 'seg' ? 's' : 'rep', cant: st.dailyTarget, inc: st.inc ?? e.weeklyIncrement, grupo: st.group ?? 'físico', paso: 1, catalogo: true, maxInc: e.weeklyIncrement * MAX_INC_FACTOR };
   }
   const h = state.habits.find((x) => `h:${x.id}` === itemId);
   if (!h) return null;
   const num = !!h.unit && !!h.target;
-  return { tipo: num ? 'num' : 'yn', unidad: h.unit ?? 'rep', cant: h.target ?? 10, inc: h.inc ?? 1, grupo: h.group ?? 'físico', catalogo: false, maxInc: null };
+  const tipo = h.valor ? 'val' : num ? 'num' : 'yn';
+  return { tipo, unidad: h.valor?.unit ?? h.unit ?? 'rep', cant: h.target ?? 10, inc: h.inc ?? 1, grupo: h.group ?? 'físico', paso: h.valor?.paso ?? 0.1, catalogo: false, maxInc: null };
 }
 
 export type ResultadoAjuste = { ok: true; state: AppState } | { ok: false; motivo: string; state: AppState };
@@ -52,8 +55,9 @@ export function ajustar(state: AppState, itemId: string, patch: PatchAjustes): R
   const habits = state.habits.map((h) => {
     if (`h:${h.id}` !== itemId) return h;
     const tipo = patch.tipo ?? a.tipo;
-    if (tipo === 'yn') return { ...h, unit: undefined, target: undefined, inc: undefined, min: undefined, group: patch.grupo ?? h.group };
-    return { ...h, unit: h.unit ?? 'rep', target: patch.cant ?? h.target ?? a.cant, inc: patch.inc ?? h.inc ?? a.inc, group: patch.grupo ?? h.group };
+    if (tipo === 'yn') return { ...h, unit: undefined, target: undefined, inc: undefined, min: undefined, valor: undefined, group: patch.grupo ?? h.group };
+    if (tipo === 'val') return { ...h, unit: undefined, target: undefined, inc: undefined, min: undefined, valor: { unit: patch.unidad ?? h.valor?.unit ?? 'kg', paso: patch.paso ?? h.valor?.paso ?? 0.1 }, group: patch.grupo ?? h.group };
+    return { ...h, valor: undefined, unit: h.unit ?? 'rep', target: patch.cant ?? h.target ?? a.cant, inc: patch.inc ?? h.inc ?? a.inc, group: patch.grupo ?? h.group };
   });
   return { ok: true, state: { ...state, habits } };
 }

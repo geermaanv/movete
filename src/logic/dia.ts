@@ -4,11 +4,12 @@
  *
  * - Focos (hasta 4) valen 2 puntos y extras (hasta 6) valen 1. Cuentan como máximo 2 focos y 3 extras: tope 7.
  * - Nivel del día: 0 a 1 puntos = 0 (sin tracción), 2 = 1, 3 a 4 = 2, 5 a 6 = 3 (buen día), 7 = 4 (excelente).
- * - Un hábito está en uno de cuatro estados: foco, extra, incorporado o abandonado.
+ * - Un hábito está en uno de cinco estados: foco, extra, dato, incorporado o abandonado.
  */
 
 export type Rol = 'foco' | 'extra';
-export type Estado = Rol | 'incorporado' | 'abandonado';
+/** Un dato (peso, cintura) se registra con un valor: no suma puntos, no cambia el color del día y no tiene tope. */
+export type Estado = Rol | 'dato' | 'incorporado' | 'abandonado';
 export type Nivel = 0 | 1 | 2 | 3 | 4;
 
 export const TOPE_FOCOS = 4;
@@ -122,7 +123,7 @@ export function cambiarEstado(habitos: Habito[], id: string, a: Estado, hoy: str
 }
 
 /** Un hábito nuevo entra solo si hay lugar libre del rol pedido: para sumar uno hay que soltar otro antes. */
-export function crearHabito(habitos: Habito[], id: string, nombre: string, rol: Rol): Cambio {
+export function crearHabito(habitos: Habito[], id: string, nombre: string, rol: Rol | 'dato'): Cambio {
   const nm = nombre.trim();
   if (!nm) return { ok: false, motivo: 'falta el nombre', habitos };
   if (habitos.some((h) => h.id === id)) return { ok: false, motivo: 'id repetido', habitos };

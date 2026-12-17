@@ -34,6 +34,8 @@ ok(cel.length === 1 + 31 && cel[0].fecha === null, 'diciembre 2026: 1 hueco + 31
 ok(cel.filter((c) => c.esHoy).length === 1 && cel.filter((c) => c.futuro).length === 15, 'un día de hoy y 15 futuros');
 ok(celdasMes(s, e, 2026, 7, hoy).length === 36, 'agosto 2026: 36 celdas (6 filas)');
 
+ok(dic.diasFocos >= 0 && dic.diasFocos <= dic.dias && año.diasFocos >= dic.diasFocos, 'días con todos los focos: dic ' + dic.diasFocos + ' de ' + dic.dias + ', año ' + año.diasFocos);
+
 const g = ultimos12Meses(s, e, hoy);
 ok(g.length === 12 && g[11].mes === 11 && g[11].anio === 2026 && g[0].mes === 0 && g[0].anio === 2026, 'gráfico: 12 meses, de enero a diciembre 2026');
 ok(g.every((m) => m.pct >= 0 && m.pct <= 100) && g.some((m) => m.pct > 0), 'gráfico: porcentajes entre 0 y 100');

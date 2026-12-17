@@ -96,3 +96,6 @@ Se llega con el ícono de ajustes, a la derecha de la frase de Hoy. Lista los fo
 - Frase de avance (2026-12-17): "Hoy vamos 3 hábitos" (sin "por"; "1 hábito" en singular). N es la cantidad de focos y extras hechos; los datos no cuentan.
 - Tarjeta de dato: 48 px de alto, nombre entero arriba y valor abajo (la versión de 36 px en una fila se descartó).
 - Toque con "no" (2026-12-17): hoy recorre sin marcar, hecho, no (gris, con una cruz roja arriba a la derecha, en el mismo lugar que el check; no suma), salteado y sin marcar; en un día pasado no hay salteado. Igual que la app en `main`.
+
+## Números de las estadísticas
+Los números de las tarjetas de estadísticas pasan de 24 a 15 px (igual que el título del mes). En la app, la primera estadística ahora es "días con todos los focos hechos" (antes "veces, sumando todos los hábitos", que no decía nada). El prototipo conserva el texto anterior porque no tiene el historial diario de focos.

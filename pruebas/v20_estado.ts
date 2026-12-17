@@ -6,6 +6,7 @@ import { addDaysKey } from '../src/logic/dates';
 import { nuevoHabito, cambiar, contestarRepaso, crear, hayRepasoDelMes, preguntasSoltar, dia2De, habitosDelDia, migrar, resumenDelDia, responder, rolesDelDia, tomarFoto } from '../src/logic/estado2';
 import { lugares } from '../src/logic/dia';
 import { ajustar, ajustesDe } from '../src/logic/ajustes2';
+import { cambioEn30, formatoValor, guardarValor, quitarValor, serieValores, ultimoAntes, valorDe } from '../src/logic/valores2';
 
 let fails = 0;
 const ok = (c: boolean, m: string) => { if (!c) { fails++; console.log('FALLA', m); } else console.log('OK  ', m); };
@@ -129,5 +130,48 @@ ok(boardItems(s0).length > 0, 'el tablero sigue leyendo igual');
   const despues = JSON.stringify({ ...st, dia2: r.e });
   const sin = { ...JSON.parse(despues) }; delete sin.dia2;
   ok(JSON.stringify(sin) === antes, 'marcas, datos del día, anclas, orden, experimentos, snacks y días de hábitos quedan igual');
+}
+// Datos: hábitos de tipo Valor (peso, cintura), sin puntos y sin tope
+{
+  const hoy = '2026-12-16';
+  let st = s0;
+  const a = nuevoHabito(st, 'Peso', 'dato', hoy); st = a.state;
+  const b = nuevoHabito(st, 'Cintura', 'dato', hoy); st = b.state;
+  ok(a.ok && b.ok, 'se crean datos sin lugar libre ni tope');
+  const c = nuevoHabito(st, 'Otro dato', 'dato', hoy); st = c.state;
+  const e1 = st.dia2!;
+  ok(c.ok && e1.habitos.filter((h) => h.estado === 'dato').length === 3 && lugares(e1.habitos).focos === 4 && lugares(e1.habitos).extras === 5, 'datos no usan lugares de foco ni de extra');
+  const peso = boardItems(st).find((i) => i.label === 'Peso')!;
+  ok(ajustesDe(st, peso.id)!.tipo === 'val' && ajustesDe(st, peso.id)!.unidad === 'kg' && ajustesDe(st, peso.id)!.paso === 0.1, 'un dato nuevo es de tipo Valor en kg con paso 0,1');
+  const ahora = new Date(hoy + 'T12:00:00');
+  st = guardarValor(st, peso, '2026-12-10', 83.2, ahora);
+  st = guardarValor(st, peso, '2026-12-16', 82.4, ahora);
+  ok(valorDe(st, peso.id, '2026-12-16') === 82.4 && markOf(st, peso, '2026-12-16') === 'ok', 'guardar un valor lo marca como hecho');
+  ok(ultimoAntes(st, peso.id, '2026-12-16')?.valor === 83.2 && serieValores(st, peso.id).length === 2, 'último valor anterior y serie');
+  const cam = cambioEn30(st, peso.id, hoy, addDaysKey);
+  ok(cam?.ultimo.valor === 82.4 && cam?.cambio === null, 'sin un valor de hace 30 días no hay cambio');
+  st = guardarValor(st, peso, '2026-11-10', 84, ahora);
+  ok(cambioEn30(st, peso.id, hoy, addDaysKey)?.cambio === -1.6, 'cambio en 30 días: 82,4 menos 84 = -1,6');
+  ok(formatoValor(82.4, 'kg') === '82,4 kg' && formatoValor(90, 'cm') === '90,0 cm', 'formato con coma decimal');
+  // el dato no suma: ni siquiera cargado en un día con focos y extras
+  const base = resumenDelDia(st, st.dia2!, '2026-12-16');
+  ok(!habitosDelDia(st, st.dia2!, '2026-12-16').some((h) => h.id === peso.id), 'el dato no entra al cálculo del día (' + base.puntos + ' puntos)');
+  st = quitarValor(st, peso, '2026-12-16', ahora);
+  ok(valorDe(st, peso.id, '2026-12-16') === undefined && markOf(st, peso, '2026-12-16') === '', 'quitar el valor lo deja sin marcar');
+  ok(valorDe(st, peso.id, '2026-12-10') === 83.2, 'y no toca los otros días');
+  // pasar un foco a dato libera el lugar; un dato vuelve a extra si hay lugar
+  const r1 = cambiar(st.dia2!, 'h:loop_56', 'dato', hoy);
+  ok(r1.ok && lugares(r1.e.habitos).focosLibres === 1, 'un foco pasado a dato libera su lugar');
+  const r2 = cambiar(r1.e, 'h:loop_56', 'foco', hoy);
+  ok(r2.ok && r2.e.habitos.find((h) => h.id === 'h:loop_56')!.estado === 'foco', 'y vuelve a foco si hay lugar');
+  ok(!cambiar(st.dia2!, peso.id, 'foco', hoy).ok, 'un dato no entra a foco con los 4 focos ocupados');
+  // ajustes: tipo Valor en un hábito existente y de vuelta
+  const v = ajustar(s0, 'h:loop_26', { tipo: 'val', unidad: 'cm', paso: 0.5 });
+  ok(v.ok && ajustesDe(v.state, 'h:loop_26')!.tipo === 'val' && ajustesDe(v.state, 'h:loop_26')!.unidad === 'cm' && ajustesDe(v.state, 'h:loop_26')!.paso === 0.5, 'un hábito pasa a Valor con unidad y paso');
+  const v2 = ajustar(v.state, 'h:loop_26', { tipo: 'yn' });
+  ok(v2.ok && ajustesDe(v2.state, 'h:loop_26')!.tipo === 'yn', 'y vuelve a Sí o No');
+  // los datos sobreviven a una vuelta por JSON (guardado)
+  const vuelta = JSON.parse(JSON.stringify(st));
+  ok(valorDe(vuelta, peso.id, '2026-12-10') === 83.2 && vuelta.dia2.habitos.some((h: { estado: string }) => h.estado === 'dato'), 'valores y estado dato se guardan y se leen');
 }
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);

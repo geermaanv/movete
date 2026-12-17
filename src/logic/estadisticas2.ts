@@ -6,13 +6,15 @@
 import { boardItems, markOf } from './board';
 import { addDaysKey } from './dates';
 import { esDiaBueno, type Nivel } from './dia';
-import { type Estado2, resumenDelDia } from './estado2';
+import { type Estado2, habitosDelDia, resumenDelDia } from './estado2';
 import type { AppState } from './types';
 
 export interface Estadisticas {
   /** Días del período con datos (desde el inicio del período hasta hoy). */
   dias: number;
   veces: number;
+  /** Días del período con todos los focos del día hechos (los salteados no se exigen). */
+  diasFocos: number;
   /** Promedio del % de cada hábito. */
   valorGeneral: number;
   diasBuenos: number;
@@ -40,9 +42,12 @@ export function estadisticas(state: AppState, e: Estado2, desde: string, hasta: 
   const saltos: Record<string, number> = {};
   let dias = 0;
   let buenos = 0;
+  let diasFocos = 0;
   for (let d = desde; d <= hasta; d = addDaysKey(d, 1)) {
     dias++;
     if (esDiaBueno(resumenDelDia(state, e, d).nivel)) buenos++;
+    const focos = habitosDelDia(state, e, d).filter((h) => h.rol === 'foco' && !h.salteado);
+    if (focos.length > 0 && focos.every((h) => h.hecho)) diasFocos++;
     for (const h of habs) {
       const it = items.get(h.id);
       if (!it) continue;
@@ -60,7 +65,7 @@ export function estadisticas(state: AppState, e: Estado2, desde: string, hasta: 
   let mejor: Estadisticas['masConstante'] = null;
   for (const h of habs) if (!mejor || pct(h.id) > mejor.pct) mejor = { id: h.id, nombre: h.nombre, pct: pct(h.id) };
   if (mejor) mejor = { ...mejor, pct: Math.round(mejor.pct) };
-  return { dias, veces: total, valorGeneral: Math.round(general), diasBuenos: buenos, masConstante: mejor };
+  return { dias, veces: total, diasFocos, valorGeneral: Math.round(general), diasBuenos: buenos, masConstante: mejor };
 }
 
 /** Estadísticas de un mes (anio, mes 0 a 11): del día 1 hasta hoy si es el mes actual. */

@@ -37,7 +37,7 @@ export function Habitos2Screen({ now, openDetail, volver }: { now: Date; openDet
   const hoy = dayKey(now);
   const e = dia2De(state, hoy);
   const items = new Map(boardItems({ ...state, order: undefined }).map((i) => [i.id, i]));
-  const [slot, setSlot] = useState<'foco' | 'extra' | null>(null);
+  const [slot, setSlot] = useState<'foco' | 'extra' | 'dato' | null>(null);
   const [nombre, setNombre] = useState('');
   const [aviso, setAviso] = useState('');
 
@@ -49,6 +49,7 @@ export function Habitos2Screen({ now, openDetail, volver }: { now: Date; openDet
   };
   const focos = e.habitos.filter((h) => h.estado === 'foco');
   const extras = e.habitos.filter((h) => h.estado === 'extra');
+  const datos = e.habitos.filter((h) => h.estado === 'dato');
   const archivados = e.habitos.filter((h) => h.estado === 'incorporado' || h.estado === 'abandonado' || h.porPreguntar);
 
   const poner = (id: string, a: Estado) => {
@@ -84,12 +85,13 @@ export function Habitos2Screen({ now, openDetail, volver }: { now: Date; openDet
     return (
       <ScrollView style={{ backgroundColor: BG }} contentContainerStyle={{ padding: 16, gap: 16 }} keyboardShouldPersistTaps="handled">
         <Volver onPress={() => setSlot(null)} etiqueta="Volver a Hábitos" />
-        <Text style={{ fontSize: 24, fontWeight: '700', color: INK }}>Lugar libre de {slot}</Text>
+        <Text style={{ fontSize: 24, fontWeight: '700', color: INK }}>{slot === 'dato' ? 'Dato nuevo' : `Lugar libre de ${slot}`}</Text>
+        {slot === 'dato' && <Text style={{ fontSize: 12, color: '#5f5e5a' }}>Un dato se carga con un valor, no suma al color del día y no tiene tope.</Text>}
         <Tarjeta>
-          <Text style={{ fontSize: 15, fontWeight: '700', color: INK }}>Hábito nuevo</Text>
+          <Text style={{ fontSize: 15, fontWeight: '700', color: INK }}>{slot === 'dato' ? 'Dato nuevo' : 'Hábito nuevo'}</Text>
           <TextInput value={nombre} onChangeText={setNombre} placeholder="Nombre" style={{ borderWidth: 1, borderColor: '#d9d6cc', borderRadius: 10, padding: 10, fontSize: 15, color: INK }} />
           <Pressable onPress={crearEn} style={{ padding: 10, borderRadius: 10, backgroundColor: INK, alignItems: 'center' }}>
-            <Text style={{ fontSize: 15, fontWeight: '600', color: '#ffffff' }}>Crear en este lugar</Text>
+            <Text style={{ fontSize: 15, fontWeight: '600', color: '#ffffff' }}>{slot === 'dato' ? 'Crear dato' : 'Crear en este lugar'}</Text>
           </Pressable>
         </Tarjeta>
         {archivados.length > 0 && (
@@ -121,6 +123,13 @@ export function Habitos2Screen({ now, openDetail, volver }: { now: Date; openDet
         <View>
           {extras.map((h) => <Fila key={h.id} nombre={h.nombre} meta={meta(h)} onPress={() => openDetail(h.id)} />)}
           {libres(extras.length, TOPE_EXTRAS, 'extra')}
+        </View>
+      </Tarjeta>
+      <Tarjeta>
+        <Text style={{ fontSize: 15, fontWeight: '700', color: INK }}>Datos, no suman al color del día</Text>
+        <View>
+          {datos.map((h) => <Fila key={h.id} nombre={h.nombre} onPress={() => openDetail(h.id)} />)}
+          <Fila punteada nombre="+ Dato nuevo" onPress={() => { setSlot('dato'); setAviso(''); }} />
         </View>
       </Tarjeta>
       {archivados.length > 0 && (

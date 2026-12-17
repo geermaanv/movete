@@ -94,7 +94,7 @@ export function cambiar(e: Estado2, id: string, a: Estado, hoy: string) {
   return r;
 }
 
-export function crear(e: Estado2, id: string, nombre: string, rol: Rol) {
+export function crear(e: Estado2, id: string, nombre: string, rol: Rol | 'dato') {
   return conHabitos(e, crearHabito(e.habitos, id, nombre, rol));
 }
 
@@ -145,12 +145,13 @@ export function preguntasSoltar(state: AppState, e: Estado2, hoy: string): Pregu
 }
 
 /** Hábito nuevo (sí/no) en un lugar libre de foco o extra. Si no hay lugar, no se crea. Pone el nombre en el tablero y en la 2.0. */
-export function nuevoHabito(state: AppState, nombre: string, rol: Rol, hoy: string): { ok: boolean; motivo?: string; state: AppState } {
+export function nuevoHabito(state: AppState, nombre: string, rol: Rol | 'dato', hoy: string): { ok: boolean; motivo?: string; state: AppState } {
   const e = state.dia2 ?? migrar(state, hoy);
   const id = newId();
   const r = crear(e, `h:${id}`, nombre, rol);
   if (!r.ok) return { ok: false, motivo: r.motivo, state };
   const nm = nombre.trim();
-  const habits = [...state.habits, { id, name: nm, kind: 'hacer' as const, archived: false, createdAt: hoy, days: [] }];
+  const nuevo = { id, name: nm, kind: 'hacer' as const, archived: false, createdAt: hoy, days: [] as string[], ...(rol === 'dato' ? { valor: { unit: 'kg', paso: 0.1 } } : {}) };
+  const habits = [...state.habits, nuevo];
   return { ok: true, state: { ...state, habits, dia2: r.e } };
 }

@@ -4,19 +4,21 @@
  */
 import { type ReactNode, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import Svg, { Circle, Polyline } from 'react-native-svg';
 import { type AjustesHabito, ajustar, ajustesDe } from '../logic/ajustes2';
 import { addDaysKey, dayKey } from '../logic/dates';
 import { itemById, markOf, yearStat } from '../logic/board';
 import { type Estado } from '../logic/dia';
 import { cambiar, dia2De } from '../logic/estado2';
 import { logEvent } from '../logic/eventlog';
+import { cambioEn30, formatoValor, serieValores } from '../logic/valores2';
 import { useStore } from '../logic/store';
 import { Volver } from '../ui/Volver';
 
 const INK = '#1d1d1b';
 const HECHO = { bg: '#bfe3cf', border: '#6fb78f' };
 const GRUPOS = ['físico', 'mente', 'alimentación', 'descanso'];
-const ESTADOS: [Estado, string][] = [['foco', 'Foco'], ['extra', 'Extra'], ['incorporado', 'Incorporado'], ['abandonado', 'Abandonado']];
+const ESTADOS: [Estado, string][] = [['foco', 'Foco'], ['extra', 'Extra'], ['dato', 'Dato'], ['incorporado', 'Incorporado'], ['abandonado', 'Abandonado']];
 
 function Tarjeta({ children }: { children: ReactNode }) {
   return <View style={{ backgroundColor: '#ffffff', borderWidth: 1, borderColor: '#e3e1da', borderRadius: 14, padding: 16, gap: 16 }}>{children}</View>;
@@ -27,6 +29,20 @@ function Chip({ texto, activo, onPress }: { texto: string; activo: boolean; onPr
     <Pressable onPress={onPress} style={{ paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: activo ? INK : '#d9d6cc', backgroundColor: activo ? INK : '#ffffff' }}>
       <Text style={{ fontSize: 15, fontWeight: '600', color: activo ? '#ffffff' : INK }}>{texto}</Text>
     </Pressable>
+  );
+}
+
+function Grafico({ puntos }: { puntos: number[] }) {
+  const W = 300, H = 90, P = 8;
+  if (puntos.length < 2) return <Text style={{ fontSize: 12, color: '#5f5e5a' }}>Con dos registros aparece el gráfico.</Text>;
+  const min = Math.min(...puntos), max = Math.max(...puntos), rango = max - min || 1;
+  const xy = puntos.map((v, i) => [P + (i * (W - 2 * P)) / (puntos.length - 1), H - P - ((v - min) * (H - 2 * P)) / rango] as const);
+  const ult = xy[xy.length - 1];
+  return (
+    <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+      <Polyline points={xy.map((p) => `${p[0]},${p[1]}`).join(' ')} fill="none" stroke="#2f9e6b" strokeWidth={2} />
+      <Circle cx={ult[0]} cy={ult[1]} r={4} fill="#2f9e6b" />
+    </Svg>
   );
 }
 
@@ -85,6 +101,9 @@ export function Detalle2Screen({ itemId, now, close }: { itemId: string; now: Da
     update(() => r.state);
     logEvent('config_cambiada', { campo: 'ajuste_habito', item: itemId, despues: JSON.stringify(patch) });
   };
+  const esDato = h.estado === 'dato';
+  const serie = aj.tipo === 'val' ? serieValores(state, itemId, 26) : [];
+  const cambio = aj.tipo === 'val' ? (cambioEn30(state, itemId, hoy, addDaysKey)?.cambio ?? null) : null;
   const paso = aj.unidad === 's' ? 5 : 1;
   const sufijo = aj.unidad === 's' ? ' s' : '';
 
@@ -98,6 +117,21 @@ export function Detalle2Screen({ itemId, now, close }: { itemId: string; now: Da
       </View>
       {!!aviso && <Text style={{ fontSize: 12, color: '#5f5e5a' }}>{aviso}</Text>}
 
+      {aj.tipo === 'val' ? (
+        <Tarjeta>
+          <View style={{ flexDirection: 'row', gap: 16 }}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 24, fontWeight: '700', color: INK }}>{serie.length ? formatoValor(serie[serie.length - 1].valor, aj.unidad ?? '') : '-'}</Text>
+              <Text style={{ fontSize: 12, color: '#5f5e5a' }}>último valor</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 24, fontWeight: '700', color: INK }}>{cambio === null ? '-' : `${cambio > 0 ? '+' : ''}${formatoValor(cambio, aj.unidad ?? '')}`}</Text>
+              <Text style={{ fontSize: 12, color: '#5f5e5a' }}>en 30 días</Text>
+            </View>
+          </View>
+          <Grafico puntos={serie.map((s) => s.valor)} />
+        </Tarjeta>
+      ) : (
       <Tarjeta>
         <View style={{ flexDirection: 'row', gap: 16 }}>
           <View style={{ flex: 1 }}>
@@ -115,6 +149,7 @@ export function Detalle2Screen({ itemId, now, close }: { itemId: string; now: Da
           ))}
         </View>
       </Tarjeta>
+      )}
 
       <Tarjeta>
         <Text style={{ fontSize: 15, fontWeight: '700', color: INK }}>Ajustes</Text>
@@ -123,8 +158,25 @@ export function Detalle2Screen({ itemId, now, close }: { itemId: string; now: Da
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Chip texto="Sí o No" activo={aj.tipo === 'yn'} onPress={() => ajuste({ tipo: 'yn' })} />
             <Chip texto="Cantidad" activo={aj.tipo === 'num'} onPress={() => ajuste({ tipo: 'num' })} />
+            {(esDato || aj.tipo === 'val') && <Chip texto="Valor" activo={aj.tipo === 'val'} onPress={() => ajuste({ tipo: 'val' })} />}
           </View>
         </View>
+        {aj.tipo === 'val' && (
+          <>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Text style={{ fontSize: 15, color: INK }}>Unidad</Text>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {['kg', 'cm', '%'].map((u) => <Chip key={u} texto={u} activo={aj.unidad === u} onPress={() => ajuste({ unidad: u })} />)}
+              </View>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Text style={{ fontSize: 15, color: INK }}>Paso</Text>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {[0.1, 0.5, 1].map((p) => <Chip key={p} texto={String(p).replace('.', ',')} activo={aj.paso === p} onPress={() => ajuste({ paso: p })} />)}
+              </View>
+            </View>
+          </>
+        )}
         {aj.tipo === 'num' && (
           <>
             <Paso etiqueta="Cantidad" valor={`${aj.cant}${sufijo}`} onMenos={() => ajuste({ cant: Math.max(1, aj.cant - paso) })} onMas={() => ajuste({ cant: aj.cant + paso })} />
