@@ -50,3 +50,9 @@ Los experimentos se hacen en el Lab, que es una herramienta aparte y no forma pa
 ## 7. Antes de construir
 
 Prototipo en el canvas del tablero con estrellas (preferencia del dueño). No se compila nada hasta que lo apruebe.
+
+## 8. Congelado (propuesta del dueño, 2026-12-17, a confirmar)
+
+Se congela el contenido de datos: dato del día, hitos, próximos hitos, tips de "Para sostenerlo" y tarjetas de fuentes. Congelar significa que no se muestran en la versión 2.0 y no se construye nada nuevo sobre ellos. No se borra: el código (`src/data/motivacion.ts`, `src/logic/motivacion.ts`) y la investigación con fuentes quedan en el repo. Se mantienen las métricas propias de cada hábito en el detalle.
+
+Revisión: 4 semanas después de instalar la 2.0. Se reactiva si el dueño lo extraña o si los días buenos se estancan. Mientras tanto, el incentivo es ver las estrellas. El experimento X2 (dato libre vs por meta) queda postergado.
