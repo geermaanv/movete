@@ -1,11 +1,8 @@
 # Compila, firma y publica el APK de movete como Release de GitHub al subir un tag v*.
 # Uso: subir la versión en app.json (version y versionCode), commitear a main, y:
 #   git tag v2.0.7 && git push origin v2.0.7
-# Secretos del repo (Settings > Secrets and variables > Actions), los mismos de ~/movete-signing/movete-signing.env:
-#   MOVETE_KEYSTORE_BASE64  (movete.jks en base64: base64 -i movete.jks | pbcopy)
-#   MOVETE_STORE_PASSWORD
-#   MOVETE_KEY_ALIAS
-# La clave de firma nunca va al repo. Siempre se firma con la MISMA clave (si cambia, Android no deja actualizar).
+# La clave de firma está en firma/ (commiteada a propósito: app personal, sin secretos que cargar).
+# Siempre se firma con la MISMA clave (si cambia, Android no deja actualizar).
 name: Release APK
 
 on:
@@ -40,23 +37,6 @@ jobs:
           VERSION=$(node -p "require('./app.json').expo.version")
           test "v$VERSION" = "$GITHUB_REF_NAME" || { echo "El tag $GITHUB_REF_NAME no coincide con app.json ($VERSION)"; exit 1; }
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-
-      - name: Preparar la clave de firma (fuera del repo)
-        env:
-          KS: ${{ secrets.MOVETE_KEYSTORE_BASE64 }}
-          PW: ${{ secrets.MOVETE_STORE_PASSWORD }}
-          AL: ${{ secrets.MOVETE_KEY_ALIAS }}
-        run: |
-          test -n "$KS" && test -n "$PW" && test -n "$AL" || { echo "Faltan los secretos de firma"; exit 1; }
-          D="$RUNNER_TEMP/movete-signing"
-          mkdir -p "$D"
-          echo "$KS" | base64 -d > "$D/movete.jks"
-          {
-            echo "MOVETE_KEYSTORE=movete.jks"
-            echo "MOVETE_STORE_PASSWORD=$PW"
-            echo "MOVETE_KEY_ALIAS=$AL"
-          } > "$D/movete-signing.env"
-          echo "SIGNING_DIR=$D" >> "$GITHUB_ENV"
 
       - name: Pruebas de lógica
         run: |

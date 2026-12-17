@@ -20,10 +20,10 @@ Escaneá el QR con **Expo Go** en el celular (misma red Wi-Fi). Las notificacion
 ### Compilar un APK nuevo (Mac)
 
 ```bash
-SIGNING_DIR=~/movete-signing ANDROID_HOME=~/Library/Android/sdk ./scripts/build-apk.sh
+ANDROID_HOME=~/Library/Android/sdk ./scripts/build-apk.sh
 ```
 
-Necesita Node, JDK 17+ y Android SDK. `~/movete-signing` tiene la clave de firma (`movete.jks` + `movete-signing.env`). **No va al repo y no se puede perder**: con otra clave Android no deja actualizar y hay que desinstalar, con lo que se pierden los datos. Exportá antes desde Ajustes → Exportar estado y Lab → Log completo.
+Necesita Node, JDK 17+ y Android SDK. La carpeta `firma/` tiene la clave de firma (`movete.jks` + `movete-signing.env`), commiteada a propósito (app personal; así GitHub Actions firma sin secretos). **No se puede cambiar**: con otra clave Android no deja actualizar y hay que desinstalar, con lo que se pierden los datos. Exportá antes desde Ajustes → Exportar estado y Lab → Log completo.
 
 La carpeta `android/` se genera sola (`expo prebuild`) y no se commitea.
 

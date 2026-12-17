@@ -61,7 +61,7 @@ Brecha conocida: no se pudo ver la app ni el prototipo en pantalla; la lógica e
 - `pruebas/`: scripts de verificación de la lógica (`npx tsx pruebas/v14_motivacion.ts`, `node pruebas/proto14_test.js`).
 - `datos/loop.db`: export original de Loop.
 - `herramientas/investigacion/`: scripts para verificar fuentes.
-- Fuera del repo, a propósito: la clave de firma (`~/movete-signing`, ver `README.md`).
+- `firma/`: clave de firma, commiteada a propósito (ver `README.md`).
 
 ## Referencias
 
