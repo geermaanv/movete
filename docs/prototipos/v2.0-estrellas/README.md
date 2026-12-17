@@ -11,3 +11,9 @@ Board `Estrellas.dc.html` del canvas de diseño (artifact `771c2f43-f055-492b-ac
 Pantallas (pestañas): Hoy (estrellas a la derecha del título, focos y extras con `cantidad / % del año - veces`, últimos 7 días y un consejo con fuente), Mes (últimos 30 días con estrellas) y Hábitos (revisión de enero, "¿lo soltás?" con cuenta de respuestas, Incorporado o Abandonado, archivados). Tweak: escenario del día.
 
 Reglas: `docs/estrategia/definicion-de-hecho.md`. Prueba de la lógica: `node pruebas/proto20_test.js`. Sin dato del día ni hitos (congelados). Es borrador; la pantalla Mes y Hábitos no se vieron en el emulador (solo la de Hoy).
+
+## Cambios 2026-12-17
+- El estado del día vuelve a colores (gris, naranja, amarillo, verde, celeste) en lugar de estrellas. Opción `color`: fila de Hoy, menú inferior o ambos.
+- Más aire entre focos y extras.
+- Se reemplaza el consejo por el bloque "Tu 2026": veces en el año, valor general (promedio de los 9 hábitos), días con 3 estrellas o más en 30 días y hábito más constante.
+- Semana y Mes se muestran en color.

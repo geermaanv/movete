@@ -13,7 +13,7 @@ const escen = { 'sin marcar': 0, '2 estrellas': 4, '3 estrellas (buen día)': 5,
 for (const k in escen) {
   const v = mk({ escenario: k, pantalla: 'Hoy' }).renderVals();
   ok(v.pts === escen[k], k + ': puntos ' + v.pts);
-  ok(v.stars.filter(s => s.fill !== 'none').length === esperado[escen[k]], k + ': estrellas ' + esperado[escen[k]]);
+  ok(v.level === esperado[escen[k]], k + ': estrellas ' + esperado[escen[k]]);
 }
 // 2. Topes: 4 focos y 5 extras hechos siguen dando 7
 let c = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let v = c.renderVals();
@@ -34,7 +34,7 @@ a.focos[0].tap(); a = t.renderVals(); ok(a.pts === antes + 2, 'tocar un foco sum
 a.focos[0].tap(); a = t.renderVals(); ok(a.pts === antes, 'tocar de nuevo resta 2');
 // 5. Mes: 35 celdas, 30 con datos
 const m = mk({ escenario: '3 estrellas (buen día)', pantalla: 'Mes' }).renderVals();
-ok(m.cal.length === 35 && m.cal.filter(x => x.s !== '').length === 30, 'calendario: 35 celdas, 30 con datos');
+ok(m.cal.length === 35 && m.cal.filter(x => x.bg !== 'transparent').length === 30, 'calendario: 35 celdas, 30 con datos');
 // 6. Hábitos: preguntas "¿lo soltás?" y cuenta de respuestas
 const h = mk({ escenario: '3 estrellas (buen día)', pantalla: 'Hábitos' }); let hv = h.renderVals();
 ok(hv.asks.length === 2 && hv.answers === '', '2 preguntas y sin respuestas todavía');

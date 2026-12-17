@@ -19,13 +19,8 @@ button{font:inherit;cursor:pointer;user-select:none}
 
   <sc-if value="{{isHoy}}" hint-placeholder-val="{{true}}">
   <div class="sc" style="flex-grow: 1; overflow-y: auto; padding: 20px 16px 20px; display: flex; flex-direction: column; gap: 12px">
-    <div style="display: flex; align-items: center; justify-content: space-between">
+    <div style="background: {{rowBg}}; color: {{rowFg}}; border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between" role="img" aria-label="{{dayAria}}">
       <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 28px; font-weight: 700">Hoy</h1>
-      <div style="display: flex; gap: 4px" role="img" aria-label="{{starsAria}}">
-        <sc-for list="{{stars}}" as="s" hint-placeholder-count="4">
-          <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 15.1,8.6 22,9.6 17,14.5 18.2,21.5 12,18.2 5.8,21.5 7,14.5 2,9.6 8.9,8.6" fill="{{s.fill}}" stroke="{{s.stroke}}" stroke-width="1.5" stroke-linejoin="round"></polygon></svg>
-        </sc-for>
-      </div>
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 8px">
@@ -42,7 +37,7 @@ button{font:inherit;cursor:pointer;user-select:none}
       </div>
     </div>
 
-    <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 14px">
       <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
         <sc-for list="{{extras}}" as="t" hint-placeholder-count="6">
           <button onClick="{{t.tap}}" aria-label="{{t.aria}}" style="height: 72px; border: {{t.border}}; border-radius: 14px; background: {{t.bg}}; color: {{t.fg}}; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left">
@@ -56,19 +51,24 @@ button{font:inherit;cursor:pointer;user-select:none}
       </div>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 4px">
       <sc-for list="{{week}}" as="c" hint-placeholder-count="7">
-        <div style="height: 54px; border-radius: 10px; background: {{c.bg}}; border: 1px solid #e3e1da; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
-          <span style="font-size: 12px; color: #5f5e5a">{{c.d}}</span>
-          <span style="font-size: 11px; font-weight: 700; letter-spacing: -1px; color: {{c.fg}}">{{c.s}}</span>
+        <div style="height: 40px; border-radius: 10px; background: {{c.bg}}; color: {{c.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center">
+          <span style="font-size: 12px; font-weight: 600">{{c.d}}</span>
         </div>
       </sc-for>
     </div>
 
-    <div style="background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
-      <span style="font-size: 12px; font-weight: 700; color: #2f7d5b">Para sostenerlo</span>
-      <p style="margin: 0; font-size: 15px; line-height: 1.45">{{tip.fact}}</p>
-      <span style="font-size: 11px; color: #5f5e5a">Fuente: {{tip.src}}</span>
+    <div style="background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 12px; font-weight: 700; color: #2f7d5b">Tu 2026</span>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+        <sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 22px; font-weight: 700; font-family: 'Space Grotesk', system-ui, sans-serif">{{s.v}}</span>
+            <span style="font-size: 12px; color: #5f5e5a; line-height: 1.3">{{s.k}}</span>
+          </div>
+        </sc-for>
+      </div>
     </div>
   </div>
   </sc-if>
@@ -79,9 +79,8 @@ button{font:inherit;cursor:pointer;user-select:none}
     <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
       <sc-for list="{{dows}}" as="w" hint-placeholder-count="7"><span style="text-align: center; font-size: 11px; color: #5f5e5a">{{w}}</span></sc-for>
       <sc-for list="{{cal}}" as="c" hint-placeholder-count="35">
-        <div style="height: 54px; border-radius: 10px; background: {{c.bg}}; border: {{c.border}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
-          <span style="font-size: 12px; color: #5f5e5a">{{c.d}}</span>
-          <span style="font-size: 11px; font-weight: 700; letter-spacing: -1px; color: {{c.fg}}">{{c.s}}</span>
+        <div style="height: 54px; border-radius: 10px; background: {{c.bg}}; border: {{c.border}}; display: flex; flex-direction: column; align-items: center; justify-content: center">
+          <span style="font-size: 12px; color: {{c.fg}}">{{c.d}}</span>
         </div>
       </sc-for>
     </div>
@@ -138,21 +137,14 @@ button{font:inherit;cursor:pointer;user-select:none}
   </div>
   </sc-if>
 
-  <nav style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #e3e1da; background: #fff; flex-shrink: 0">
-    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button onClick="{{t.go}}" style="border: 0; background: #fff; text-align: center; padding: 14px 0; font-size: 13px; color: {{t.c}}; font-weight: {{t.w}}">{{t.k}}</button></sc-for>
+  <nav style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #e3e1da; background: {{navBg}}; flex-shrink: 0">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button onClick="{{t.go}}" style="border: 0; background: transparent; text-align: center; padding: 14px 0; font-size: 13px; color: {{t.c}}; font-weight: {{t.w}}">{{t.k}}</button></sc-for>
   </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"escenario":{"editor":"enum","options":["sin marcar","2 estrellas","3 estrellas (buen día)","4 estrellas (excelente)"],"default":"3 estrellas (buen día)"},"pantalla":{"editor":"enum","options":["Hoy","Mes","Hábitos"],"default":"Hoy"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"escenario":{"editor":"enum","options":["sin marcar","2 estrellas","3 estrellas (buen día)","4 estrellas (excelente)"],"default":"3 estrellas (buen día)"},"color":{"editor":"enum","options":["fila de Hoy","menú inferior","ambos"],"default":"ambos"},"pantalla":{"editor":"enum","options":["Hoy","Mes","Hábitos"],"default":"Hoy"},"$preview":{"width":390,"height":844}}'>
 var STARS = __STARS__;
 var YEAR = __YEAR__;
-var TIPS = [
-  { fact: 'Decidir de antemano "cuando pase X, hago Y" ayuda a pasar de la intención a la acción. En actividad física el efecto es más chico, pero está.', src: 'Gollwitzer y Sheeran 2006; Bélanger-Gravel 2013 · alta / moderada' },
-  { fact: 'Hacerlo en el mismo momento del día se asocia con hábitos más fuertes.', src: 'Zhu y otros 2026, metaanálisis · moderada' },
-  { fact: 'Marcar cada día cómo te fue ya ayuda: registrar el progreso mejora el cumplimiento de metas, más cuando queda anotado.', src: 'Harkin y otros 2016, metaanálisis · alta' },
-  { fact: 'Lo simple y lo que se disfruta pega más: una versión corta también cuenta.', src: 'Kaushal y Rhodes 2015 · indicios-moderada' },
-  { fact: 'Los hábitos de la mañana y los que uno mismo eligió se formaron con más fuerza.', src: 'Singh y otros 2024, metaanálisis · moderada' }
-];
 var FOCOS = [
   { id: 'sentadillas', name: 'Sentadillas', sub: '21' },
   { id: 'bici', name: 'Bici Fija', sub: '' },
@@ -174,7 +166,15 @@ var SCEN = {
 };
 var LEVELS = ['', 'Rescate', 'En ritmo', 'Buen día', 'Excelente'];
 function starsOf(p) { return p >= 7 ? 4 : p >= 5 ? 3 : p >= 3 ? 2 : p >= 2 ? 1 : 0; }
-var AMBER = '#d99a00', SKY = '#2a8bd6';
+var LV = [
+  { bg: '#e3e1da', fg: '#1d1d1b', name: 'sin tracción' },
+  { bg: '#e8943a', fg: '#1d1d1b', name: 'en marcha' },
+  { bg: '#f0c53d', fg: '#1d1d1b', name: 'bien' },
+  { bg: '#2f9e6b', fg: '#ffffff', name: 'buen día' },
+  { bg: '#2a8bd6', fg: '#ffffff', name: 'excelente' }
+];
+var HABS = ['sentadillas', 'bici', 'pasos', 'malasana', 'lectura', 'sinpan', 'yoga', 'ruido', 'despacio'];
+var NAMES = { sentadillas: 'Sentadillas', bici: 'Bici Fija', pasos: 'Daily Steps', malasana: 'Malasana', lectura: 'Daily Reading', sinpan: 'No Bread', yoga: 'Yoga Flow', ruido: 'White Noise', despacio: 'Comer Despacio' };
 var DOWS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 class Component extends DCLogic {
   constructor(p) {
@@ -197,7 +197,16 @@ class Component extends DCLogic {
         aria: it.name + (on ? ': hecho' : ': sin marcar'),
         tap: function () { var a = on ? done.filter(function (x) { return x !== it.id; }) : done.concat([it.id]); save({ done: a }); } };
     };
-    var stars = [0, 1, 2, 3].map(function (i) { var on = i < ns; return { fill: on ? (ns === 4 ? SKY : AMBER) : 'none', stroke: on ? (ns === 4 ? SKY : AMBER) : '#c9c6bb' }; });
+    var lv = LV[ns], donde = this.props.color ?? 'ambos';
+    var total = HABS.reduce(function (a, h) { return a + (YEAR[h] || 0); }, 0);
+    var good = 0, cnt = 0; Object.keys(STARS).forEach(function (k) { cnt++; if (STARS[k][1] >= 3) good++; });
+    var best = HABS.slice().sort(function (a, b) { return YEAR[b] - YEAR[a]; })[0];
+    var stats = [
+      { v: total.toLocaleString('es-AR'), k: 'veces en el año, sumando todos los hábitos' },
+      { v: Math.round(100 * total / (HABS.length * YEAR.dias)) + '%', k: 'valor general: promedio de los 9 hábitos' },
+      { v: good + ' de ' + cnt, k: 'días con 3 estrellas o más, últimos 30' },
+      { v: NAMES[best], k: 'el más constante: ' + Math.round(100 * YEAR[best] / YEAR.dias) + '% del año' }
+    ];
     var arch = s.arch;
     var asks = [
       { id: 'med', name: 'Meditation', n: '8 semanas' },
@@ -213,18 +222,17 @@ class Component extends DCLogic {
     var cal = []; var d0 = new Date(Date.UTC(2026, 10, 16));
     for (var i = 0; i < 35; i++) {
       var dt = new Date(d0.getTime() + i * 864e5), iso = dt.toISOString().slice(0, 10), v = STARS[iso];
-      if (!v) { cal.push({ d: i < 30 ? String(dt.getUTCDate()) : '', s: '', bg: 'transparent', border: '1px dashed #e3e1da', fg: '#5f5e5a' }); continue; }
+      if (!v) { cal.push({ d: i < 30 ? String(dt.getUTCDate()) : '', bg: 'transparent', border: '1px dashed #e3e1da', fg: '#5f5e5a' }); continue; }
       var n = v[1];
-      cal.push({ d: String(dt.getUTCDate()), s: n === 0 ? '·' : Array(n + 1).join('★'), bg: n >= 4 ? '#e3f0fb' : n === 3 ? '#fbf0d4' : '#ffffff', border: '1px solid #e3e1da', fg: n >= 4 ? SKY : n === 3 ? '#b27a00' : '#8c8a83' });
+      cal.push({ d: String(dt.getUTCDate()), bg: LV[n].bg, border: '1px solid ' + LV[n].bg, fg: LV[n].fg });
     }
-    var nav = [['Hoy', 'Hoy'], ['Mes', 'Mes'], ['Hábitos', 'Hábitos']].map(function (k) { var on = s.screen === k[0]; return { k: k[1], c: on ? '#2f7d5b' : '#5f5e5a', w: on ? '700' : '400', go: function () { save({ screen: k[0] }); } }; });
+    var nav = [['Hoy', 'Hoy'], ['Mes', 'Mes'], ['Hábitos', 'Hábitos']].map(function (k) { var on = s.screen === k[0]; return { k: k[1], c: (donde === 'fila de Hoy' ? (on ? '#2f7d5b' : '#5f5e5a') : lv.fg), w: on ? '700' : '400', go: function () { save({ screen: k[0] }); } }; });
     return {
       isHoy: s.screen === 'Hoy', isMes: s.screen === 'Mes', isHabitos: s.screen === 'Hábitos',
-      pts: pts, stars: stars, starsAria: ns + ' de 4 estrellas',
+      pts: pts, level: ns, rowBg: donde === 'menú inferior' ? 'transparent' : lv.bg, rowFg: donde === 'menú inferior' ? '#1d1d1b' : lv.fg, navBg: donde === 'fila de Hoy' ? '#ffffff' : lv.bg, dayAria: 'Hoy: ' + lv.name, stats: stats,
       focos: FOCOS.map(tile), extras: EXTRAS.map(tile),
-      tip: TIPS[(16 + 2) % TIPS.length],
       week: [0, 1, 2, 3, 4, 5, 6].map(function (i) { var dt = new Date(Date.UTC(2026, 11, 9 + i)), v = STARS[dt.toISOString().slice(0, 10)] || [0, 0], n = v[1];
-        return { d: DOWS[(dt.getUTCDay() + 6) % 7], s: n === 0 ? '·' : Array(n + 1).join('★'), bg: n >= 4 ? '#e3f0fb' : n === 3 ? '#fbf0d4' : '#ffffff', fg: n >= 4 ? SKY : n === 3 ? '#b27a00' : '#8c8a83' }; }),
+        return { d: DOWS[(dt.getUTCDay() + 6) % 7], bg: LV[n].bg, fg: LV[n].fg }; }),
       dows: DOWS, cal: cal,
       showMonth: !s.kept && !s.month, monthDone: s.kept || s.month, monthMsg: s.kept ? 'Seguís con los mismos focos en enero.' : 'Elegí los focos del mes (en la app, ahí se cambian).',
       keepFocos: function () { save({ kept: true }); }, changeFocos: function () { save({ month: true }); },
