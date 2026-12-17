@@ -99,3 +99,6 @@ Se llega con el ícono de ajustes, a la derecha de la frase de Hoy. Lista los fo
 
 ## Números de las estadísticas
 Los números de las tarjetas de estadísticas pasan de 24 a 15 px (igual que el título del mes). En la app, la primera estadística ahora es "días con todos los focos hechos" (antes "veces, sumando todos los hábitos", que no decía nada). El prototipo conserva el texto anterior porque no tiene el historial diario de focos.
+
+## Últimos 12 meses y estadísticas del mes (2.0.5)
+La tarjeta "Últimos 12 meses" muestra una barra horizontal por mes con su valor general (%) escrito al lado. Las 4 estadísticas del mes son: valor general, contra el mes anterior, el más constante y el que más creció.

@@ -59,8 +59,8 @@ ok(mk({ escenario: '2 estrellas', pantalla: 'Hoy' }).renderVals().phrase === 'Ho
 ok(mk({ escenario: '3 estrellas (buen día)', pantalla: 'Hoy' }).renderVals().phrase === 'Hoy es un buen día', 'frase de buen día');
 ok(mk({ escenario: 'sin marcar', pantalla: 'Hoy' }).renderVals().phrase === 'Hoy', 'sin marcar: Hoy');
 // estadísticas siguen al mes que se mira
-const ms = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let mq = ms.renderVals(); const dic = mq.stats[0].v; ok(/diciembre/.test(mq.stats[0].k), 'estadísticas de diciembre');
-mq.prevMonth(); mq = ms.renderVals(); ok(/noviembre/.test(mq.stats[0].k) && mq.stats[0].v !== dic, 'al cambiar de mes cambian las estadísticas');
+const ms = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let mq = ms.renderVals(); const dic = mq.stats[0].v; ok(/noviembre/.test(mq.stats[1].k) && mq.stats.length === 4, 'estadísticas de diciembre: valor general y contra noviembre');
+mq.prevMonth(); mq = ms.renderVals(); ok(/octubre/.test(mq.stats[1].k) && mq.stats[0].v !== dic, 'al cambiar de mes cambian las estadísticas');
 ok(mk({ escenario: 'sin marcar', pantalla: 'Hoy' }).renderVals().monthCells.length === 32, 'mes en Hoy: 1 vacía + 31 días');
 // 8. Detalle y archivo desde Hoy
 const dt2 = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let dv = dt2.renderVals();
@@ -68,8 +68,8 @@ dv.focos[1].open(); dv = dt2.renderVals(); ok(dv.isDetalle && dv.dName === 'Bici
 dv.states[4].tap(); dv = dt2.renderVals(); ok(dv.isDetalle && dv.dRole === 'Abandonado', 'abandonar desde el detalle: queda el estado elegido'); dv.back(); dv = dt2.renderVals(); ok(dv.isHoy && dv.focos.length === 3 && dv.archived.some(x => x.name === 'Bici Fija' && x.why === 'abandonado'), 'abandonado sale de Hoy y queda archivado');
 dv.plusF[0].tap(); dv = dt2.renderVals(); ok(dv.isHabitos && dv.slotTitle === 'Lugar libre de foco', 'el lugar libre de foco abre la lista de archivados'); const bici = dv.archived.filter(x => x.name === 'Bici Fija')[0]; bici.back(); dv = dt2.renderVals(); ok(dv.isHoy && dv.focos.length === 4 && dv.plusF.length === 0, 'elegir un archivado ocupa el lugar libre');
 // 9. Estadísticas siempre presentes (también con 7 puntos) y bloque del año
-['sin marcar', '2 estrellas', '3 estrellas (buen día)', '4 estrellas (excelente)'].forEach(function (k) { const r = mk({ escenario: k, pantalla: 'Hoy' }).renderVals(); ok(r.stats.length === 4 && r.statsYear.length === 4, 'estadísticas del mes y del año con ' + k); });
-const sy = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let sv2 = sy.renderVals(); sv2.prevMonth(); sv2 = sy.renderVals(); ok(sv2.statsYear[0].k.indexOf('año') > 0, 'estadísticas del año no dependen del mes');
+['sin marcar', '2 estrellas', '3 estrellas (buen día)', '4 estrellas (excelente)'].forEach(function (k) { const r = mk({ escenario: k, pantalla: 'Hoy' }).renderVals(); ok(r.stats.length === 4 && r.statsYear.length === 2 && r.bars.length === 12, 'estadísticas del mes y gráfico de 12 meses con ' + k); });
+const sy = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let sv2 = sy.renderVals(); sv2.prevMonth(); sv2 = sy.renderVals(); ok(sv2.statsYear[0].k.indexOf('12 meses') > 0 && sv2.bars.every(function (b) { return /%$/.test(b.p); }), 'el gráfico de 12 meses muestra el % de cada mes y no depende del mes elegido');
 ok(typeof mk({ escenario: 'sin marcar', pantalla: 'Hoy' }).renderVals().goHabitos === 'undefined', 'ya no hay "Editar todos"');
 // 10. Estructura: las etiquetas de la plantilla están balanceadas (un </div> de más saca las tarjetas del contenedor con margen)
 const mk2 = src.slice(src.indexOf('<x-dc>'), src.indexOf('</x-dc>'));

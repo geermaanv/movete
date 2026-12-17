@@ -160,8 +160,18 @@ button{font:inherit;cursor:pointer;user-select:none}
     </div>
 
     <div style="background: #ffffff; color: #1d1d1b; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px; margin-top: 16px; display: flex; flex-direction: column; gap: 16px">
+      <span style="font-size: 15px; font-weight: 700; font-family: 'Space Grotesk', system-ui, sans-serif">Últimos 12 meses</span>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{bars}}" as="b" hint-placeholder-count="12">
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span style="width: 32px; font-size: 12px; color: #5f5e5a">{{b.m}}</span>
+            <div style="flex: 1; height: 16px; border-radius: 4px; background: #ece9e1; overflow: hidden"><div style="width: {{b.w}}; height: 100%; border-radius: 4px; background: {{b.c}}"></div></div>
+            <span style="width: 40px; text-align: right; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums">{{b.p}}</span>
+          </div>
+        </sc-for>
+      </div>
       <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
-        <sc-for list="{{statsYear}}" as="s" hint-placeholder-count="4">
+        <sc-for list="{{statsYear}}" as="s" hint-placeholder-count="2">
           <div style="display: flex; flex-direction: column; gap: 2px">
             <span style="font-size: 15px; font-weight: 700; font-family: 'Space Grotesk', system-ui, sans-serif">{{s.v}}</span>
             <span style="font-size: 12px; color: #5f5e5a; line-height: 1.3">{{s.k}}</span>
@@ -424,11 +434,17 @@ class Component extends DCLogic {
     var ygood = Object.keys(STARS).filter(function (k) { return STARS[k][1] >= 3; }).length + (nsT >= 3 ? 1 : 0);
     var ycount = function (h) { return (YEAR[h] || 0) + (todayDone.indexOf(h) >= 0 ? 1 : 0); };
     var ybest = HABS.slice().sort(function (a, b) { return ycount(b) - ycount(a); })[0];
+    var MABR = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    var bars = [];
+    for (var bi = 0; bi < 12; bi++) {
+      var bk = '2026-' + (bi + 1 < 10 ? '0' : '') + (bi + 1), BD = MONTHS[bk] || { dias: 0 }, bLive = bi === 11, bdias = (BD.dias || 0) + (bLive ? 1 : 0);
+      var bsum = HABS.reduce(function (a, h) { return a + (BD[h] || 0) + (bLive && todayDone.indexOf(h) >= 0 ? 1 : 0); }, 0);
+      var bp = bdias ? Math.round(100 * bsum / (HABS.length * bdias)) : 0;
+      bars.push({ m: MABR[bi], w: Math.max(1, bp) + '%', c: bi === 11 ? '#2f9e6b' : '#6fb78f', p: bp + '%' });
+    }
     var statsYear = [
-      { v: ytotal.toLocaleString('es-AR'), k: 'veces en el año, sumando todos los hábitos' },
-      { v: Math.round(100 * ytotal / (HABS.length * ydias)) + '%', k: 'valor general del año: promedio de los 9 hábitos' },
-      { v: String(ygood), k: 'días verdes o celestes en el año' },
-      { v: NAMES[ybest], k: 'el más constante del año: ' + Math.round(100 * ycount(ybest) / ydias) + '%' }
+      { v: Math.round(100 * ytotal / (HABS.length * ydias)) + '%', k: 'valor general de los 12 meses' },
+      { v: NAMES[ybest], k: 'el más constante: ' + Math.round(100 * ycount(ybest) / ydias) + '%' }
     ];
     var alg = this.props['alegría'] ?? 'frase, respiro y confeti';
     var pressed = false;
@@ -482,11 +498,21 @@ class Component extends DCLogic {
     var mgood = Object.keys(STARS).filter(function (k) { return k.indexOf(mk2) === 0 && STARS[k][1] >= 3; }).length + (live && nsT >= 3 ? 1 : 0);
     var mbest = HABS.slice().sort(function (a, b) { return mcount(b) - mcount(a); })[0];
     var nm = MESES[mm].toLowerCase();
+    var pk = mm === 0 ? (my - 1) + '-12' : my + '-' + (mm < 10 ? '0' : '') + mm, PD = MONTHS[pk];
+    var pcts = function (D, dd, lv) { return HABS.map(function (h) { return 100 * ((D[h] || 0) + (lv && todayDone.indexOf(h) >= 0 ? 1 : 0)) / dd; }); };
+    var mgen = mdias ? Math.round(pcts(MD, mdias, live).reduce(function (a, x) { return a + x; }, 0) / HABS.length) : 0;
+    var pgen = PD && PD.dias ? Math.round(pcts(PD, PD.dias, false).reduce(function (a, x) { return a + x; }, 0) / HABS.length) : null;
+    var vs = pgen === null ? '-' : (mgen - pgen > 0 ? '+' : '') + (mgen - pgen) + '%';
+    var grow = null;
+    if (pgen !== null && mdias) {
+      var cur = pcts(MD, mdias, live), pre = pcts(PD, PD.dias, false);
+      HABS.forEach(function (h, i) { var d = Math.round(cur[i] - pre[i]); if (d > 0 && (!grow || d > grow.d)) grow = { n: NAMES[h], d: d }; });
+    }
     var stats = mdias ? [
-      { v: mtotal.toLocaleString('es-AR'), k: 'veces en ' + nm + ', sumando todos los hábitos' },
-      { v: Math.round(100 * mtotal / (HABS.length * mdias)) + '%', k: 'valor general de ' + nm + ': promedio de los 9 hábitos' },
-      { v: String(mgood), k: 'días verdes o celestes en ' + nm },
-      { v: NAMES[mbest], k: 'el más constante en ' + nm + ': ' + Math.round(100 * mcount(mbest) / mdias) + '%' }
+      { v: mgen + '%', k: 'valor general: promedio de los hábitos' },
+      { v: vs, k: 'valor general contra ' + (mm === 0 ? 'diciembre' : MESES[mm - 1].toLowerCase()) },
+      { v: NAMES[mbest], k: 'el más constante: ' + Math.round(100 * mcount(mbest) / mdias) + '%' },
+      { v: grow ? grow.n : '-', k: grow ? 'el que más creció: +' + grow.d + '%' : 'el que más creció' }
     ] : [];
     var onHoy = s.screen === 'Hoy' && !detail;
     var bgDay = !onHoy ? '#f6f5f1' : lv.bg, fgDay = onHoy ? lv.fg : '#1d1d1b';
@@ -580,7 +606,7 @@ class Component extends DCLogic {
       dRole: status.charAt(0).toUpperCase() + status.slice(1), states: states,
       roleHintOn: focoFull || extraFull, roleHint: focoFull ? 'Ya hay 4 focos. Pasá uno a extra para hacer lugar.' : 'Ya hay 6 extras. Pasá uno a foco para hacer lugar.', dLog: dLog,
       dStats: isValDetail ? dStatsV : dItem ? [{ v: String(dn), k: 'veces en el año' }, { v: Math.round(100 * dn / YEAR.dias) + '%', k: 'del año' }] : [],
-      pts: pts, level: ns, rowBg: 'transparent', rowFg: fgDay, bg: bgDay, fg: fgDay, phrase: phrase, party: isToday && alg.indexOf('confeti') >= 0 && ns >= 3, confetti: confetti, dayAria: (isToday ? 'Hoy' : phrase) + ': ' + NOMBRES[ns], stats: stats, statsYear: statsYear,
+      pts: pts, level: ns, rowBg: 'transparent', rowFg: fgDay, bg: bgDay, fg: fgDay, phrase: phrase, party: isToday && alg.indexOf('confeti') >= 0 && ns >= 3, confetti: confetti, dayAria: (isToday ? 'Hoy' : phrase) + ': ' + NOMBRES[ns], stats: stats, statsYear: statsYear, bars: bars, bars: bars,
       focos: focosV.map(tile), extras: extrasV.map(tile), datos: datosV.map(tile), showDatos: datosV.length > 0,
       dows: DOWS, monthCells: monthCells,
       showMonth: !s.kept && !s.month, monthDone: s.kept || s.month, monthMsg: s.kept ? 'Seguís con los mismos focos en enero.' : 'Elegí los focos del mes (en la app, ahí se cambian).',
