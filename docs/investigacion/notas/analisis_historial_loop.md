@@ -92,3 +92,14 @@ Prueba con los 4 focos elegidos por el dueño (Sentadillas, Bici Fija, Daily Ste
 | Con Malasana en lugar de Comer Despacio | 13% | 43% | 36% | 0% | 6% | 56% |
 
 Comer Despacio se hizo 2 de 30 días (7%), así que casi no aporta: los focos que sostienen el día son Daily Steps, Sentadillas y Bici Fija. Con 4 candidatos y 4 extras el nivel excelente es fácil (26%); se puede ajustar topes o puntos.
+
+## Focos Sentadillas, Bici, Steps, Malasana con Yoga Flow como extra (2026-12-17)
+
+Tope 2 focos y 3 extras, 30 días desde el 16-nov (poca muestra):
+
+| Extras | 4★ | 3★ | 2★ | 1★ | 0★ | Buen día |
+|---|---|---|---|---|---|---|
+| Reading, Bread, Yoga Flow, White Noise | 10% | 46% | 36% | 0% | 6% | 56% |
+| Reading, Bread, Yoga Flow, Comer Despacio | 6% | 46% | 40% | 0% | 6% | 53% |
+
+Yoga Flow se hizo 2 de 60 días (3%) y Comer Despacio 2 de 30 (7%): como extras casi no suman, así que en la práctica los 3 extras que cuentan son Daily Reading, No Bread y White Noise.

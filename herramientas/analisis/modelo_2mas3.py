@@ -90,3 +90,8 @@ def mensual(nombre, focos, extras):
 print("\n== Focos del mes (4) y estrellas ==")
 mensual("Focos: Sentadillas, Bici, Steps, Comer Despacio; extras: Reading, Bread, Malasana, White Noise", ['Sentadillas','Bici Fija','Daily Steps','Comer Despacio'], ['Daily Reading','No Bread','Malasana','White Noise'])
 mensual("Igual, con Malasana como foco en lugar de Comer Despacio", ['Sentadillas','Bici Fija','Daily Steps','Malasana'], ['Daily Reading','No Bread','Comer Despacio','White Noise'])
+
+print("\n== Focos: Sentadillas, Bici, Steps, Malasana; extras con Yoga Flow ==")
+FM = ['Sentadillas','Bici Fija','Daily Steps','Malasana']
+mensual("Extras: Reading, Bread, Yoga Flow, White Noise", FM, ['Daily Reading','No Bread','Yoga Flow','White Noise'])
+mensual("Extras: Reading, Bread, Yoga Flow, Comer Despacio", FM, ['Daily Reading','No Bread','Yoga Flow','Comer Despacio'])

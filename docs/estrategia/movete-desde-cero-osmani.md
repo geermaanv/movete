@@ -131,3 +131,10 @@ Cómo funciona (propuesta mía, a confirmar):
 - Cambiar los focos a mitad de mes se permite; las estrellas de los días pasados no se recalculan (cada día guarda la definición que tenía).
 - La sugerencia de qué foco hacer hoy (por día de la semana, cuál hiciste menos) pasa a ser una pista opcional, no una elección obligatoria.
 - Extras: Daily Reading, No Bread, Malasana y White Noise (propuesta mía; falta que el dueño confirme cuáles).
+
+## 14. Focos y extras confirmados, y la pregunta "¿lo soltás?" (2026-12-17)
+
+- Focos del mes: Sentadillas, Bici Fija, Daily Steps y Malasana (Comer Despacio queda fuera de los focos).
+- Yoga Flow sigue. Extras: máximo 4. Candidatos: Daily Reading, No Bread, Yoga Flow, White Noise y Comer Despacio (son 5: falta que el dueño elija cuál no entra).
+- Pregunta "¿lo soltás?" aceptada para hábitos con 4 semanas sin hechos. El dueño la quiere porque agrega presión útil. Se lleva la cuenta de cuántas veces se responde: cada respuesta se guarda con fecha, hábito y respuesta (Sí, lo suelto; Todavía no). La revisión mensual muestra el total.
+- Prueba con el historial (30 días, tope 2 focos y 3 extras): con extras Reading, Bread, Yoga Flow, White Noise: 4★ 10%, 3★ 46%, buen día 56%. Con Comer Despacio en lugar de White Noise: 4★ 6%, buen día 53%.
