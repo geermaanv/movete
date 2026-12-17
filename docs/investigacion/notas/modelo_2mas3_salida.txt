@@ -4,3 +4,9 @@ Mapeo 2 (30 días desde 2026-11-16): Completo 10 (33%), Verde 4 (13%), Amarillo 
   Anclas: ['Sentadillas', 'Daily Steps'] | Chicas: ['No Bread', 'Daily Reading', 'Malasana']
 Mapeo 3 (30 días desde 2026-11-16): Completo 11 (36%), Verde 3 (10%), Amarillo 10 (33%), Rojo 6 (20%)
   Anclas: ['Malasana', 'Bici Fija'] | Chicas: ['No Bread', 'Daily Steps', 'Sentadillas']
+
+== Pool de 4 focos candidatos; cuenta lo que se haga ==
+Pool (30 días, 1 foco+1 extra=Rojo): Completo 10 (33%), Verde 9 (30%), Amarillo 4 (13%), Rojo 7 (23%)
+  días hechos por foco: {'Sentadillas': 18, 'Bici Fija': 13, 'Daily Steps': 23, 'Malasana': 14}
+Pool (30 días, 1 foco+1 extra=Amarillo): Completo 10 (33%), Verde 9 (30%), Amarillo 9 (30%), Rojo 2 (6%)
+  días hechos por foco: {'Sentadillas': 18, 'Bici Fija': 13, 'Daily Steps': 23, 'Malasana': 14}

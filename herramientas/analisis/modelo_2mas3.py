@@ -25,3 +25,25 @@ d0 = D.date(2026, 11, 16)
 correr("Mapeo 1", ['Sentadillas','Bici Fija'], ['Daily Reading','No Bread','Daily Steps'], d0)
 correr("Mapeo 2", ['Sentadillas','Daily Steps'], ['No Bread','Daily Reading','Malasana'], d0)
 correr("Mapeo 3", ['Malasana','Bici Fija'], ['No Bread','Daily Steps','Sentadillas'], d0)
+
+# --- Variante: pool de focos candidatos, cuenta lo que se haga (sin elegir antes) ---
+def estado2(a, m, regla_amarillo_1foco):
+    if a >= 2 and m >= 2: return 'Completo'
+    if a >= 2 or (a == 1 and m >= 3): return 'Verde'
+    if m >= 2 or (regla_amarillo_1foco and a >= 1 and m >= 1): return 'Amarillo'
+    return 'Rojo'
+def pool(nombre, focos, extras, desde, ay):
+    d = desde; cnt = C.Counter(); n = 0; porh = C.Counter()
+    while d <= END:
+        a = sum(1 for x in focos if d in done[H[x]]); m = sum(1 for x in extras if d in done[H[x]])
+        cnt[estado2(a, m, ay)] += 1; n += 1
+        for x in focos:
+            if d in done[H[x]]: porh[x] += 1
+        d += D.timedelta(days=1)
+    print(f"{nombre} ({n} días, 1 foco+1 extra={'Amarillo' if ay else 'Rojo'}): " + ", ".join(f"{k} {cnt[k]} ({100*cnt[k]//n}%)" for k in ['Completo','Verde','Amarillo','Rojo']))
+    print("  días hechos por foco:", dict(porh))
+F4 = ['Sentadillas','Bici Fija','Daily Steps','Malasana']
+E3 = ['Daily Reading','No Bread','White Noise']
+print("\n== Pool de 4 focos candidatos; cuenta lo que se haga ==")
+pool("Pool", F4, E3, d0, False)
+pool("Pool", F4, E3, d0, True)

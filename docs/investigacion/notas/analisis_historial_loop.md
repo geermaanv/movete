@@ -34,3 +34,16 @@ Lectura:
 - Hueco en las reglas: una Ancla hecha con menos de 2 chicas, o 1 Ancla con 2 chicas, no llega a Verde. Un día con 1 Ancla y 0 o 1 chicas es Rojo. En los mapeos probados fueron 2 a 5 días de 30 (Rojo con al menos una Ancla hecha).
 - Falta resolver qué cuenta la versión chica: si una Ancla pasada a su versión chica cuenta como chica o como Ancla.
 - Sigue sin medirse si Verde o Completo coincide con un día que se sintió bueno (falta el cierre del día).
+
+## Pool de focos candidatos (decisión del dueño, 2026-12-17)
+
+El dueño propone que Sentadillas, Bici Fija, Daily Steps y Malasana puedan ser focos, y que un hábito sea foco un día y otro día no. Prueba con "cuenta lo que se haga" (cualquier 2 de los 4 hechos son 2 focos; extras: Daily Reading, No Bread, White Noise). 30 días desde el 16-nov, poca muestra:
+
+| Regla de 1 foco + 1 extra | Completo | Verde | Amarillo | Rojo |
+|---|---|---|---|---|
+| Rojo (reglas originales) | 33% | 30% | 13% | 23% |
+| Amarillo (regla corregida) | 33% | 30% | 30% | 6% |
+
+Días hechos por cada foco en los 30 días: Daily Steps 23, Sentadillas 18, Malasana 14, Bici Fija 13.
+
+Lectura: con 4 candidatos entre Verde y Completo suman 63%. Es alcanzable, pero puede ser demasiado fácil frente a "difícil pero no imposible". Se puede subir la vara (por ejemplo, Verde pide 2 focos y al menos 1 extra). Sin cierre del día no se sabe cuál nivel se corresponde con un día bueno.
