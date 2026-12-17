@@ -41,8 +41,8 @@ ok(mv.monthTitle === 'Enero 2026', 'no pasa de enero 2026');
 mv.thisMonth(); mv = mt.renderVals(); ok(mv.monthTitle === 'Diciembre 2026', 'volver al mes actual');
 mv.nextMonth(); mv = mt.renderVals(); ok(mv.monthTitle === 'Diciembre 2026', 'no pasa del mes actual');
 // 6. Hábitos: preguntas "¿lo soltás?" y cuenta de respuestas
-const h = mk({ escenario: '3 estrellas (buen día)', pantalla: 'Hábitos' }); let hv = h.renderVals();
-ok(hv.asks.length === 2 && hv.answers === '', '2 preguntas y sin respuestas todavía');
+const h = mk({ escenario: '3 estrellas (buen día)', pantalla: 'Hoy' }); let hv = h.renderVals();
+ok(hv.asks.length === 2 && hv.answers === '' && hv.showPending, '2 preguntas en Hoy y sin respuestas todavía');
 hv.asks[0].no(); hv = h.renderVals(); ok(hv.asks.length === 1 && hv.answers === 'Respondiste 1 vez a "¿lo soltás?".', '"Todavía no" cuenta una respuesta');
 hv.asks[0].yes(); hv = h.renderVals(); ok(hv.asks[0].choosing === true && hv.answers.startsWith('Respondiste 2 veces'), '"Sí" abre Incorporado o Abandonado y cuenta');
 hv.asks[0].aband(); hv = h.renderVals(); ok(hv.archived.some(x => x.name === 'Tai Chi' && x.why === 'abandonado'), 'queda archivado con el motivo');
@@ -65,27 +65,27 @@ ok(mk({ escenario: 'sin marcar', pantalla: 'Hoy' }).renderVals().monthCells.leng
 const dt2 = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let dv = dt2.renderVals();
 dv.focos[1].open(); dv = dt2.renderVals(); ok(dv.isDetalle && dv.dName === 'Bici Fija' && dv.dRole === 'Foco' && !dv.isHoy, 'detalle de un foco');
 dv.states[3].tap(); dv = dt2.renderVals(); ok(dv.isDetalle && dv.dRole === 'Abandonado', 'abandonar desde el detalle: queda el estado elegido'); dv.back(); dv = dt2.renderVals(); ok(dv.isHoy && dv.focos.length === 3 && dv.archived.some(x => x.name === 'Bici Fija' && x.why === 'abandonado'), 'abandonado sale de Hoy y queda archivado');
-dv.goHabitos(); dv = dt2.renderVals(); ok(dv.isHabitos, 'Editar todos abre Hábitos'); dv.back(); dv = dt2.renderVals(); ok(dv.isHoy, 'volver a Hoy');
+dv.plusF[0].tap(); dv = dt2.renderVals(); ok(dv.isHabitos && dv.slotTitle === 'Lugar libre de foco', 'el lugar libre de foco abre la lista de archivados'); const bici = dv.archived.filter(x => x.name === 'Bici Fija')[0]; bici.back(); dv = dt2.renderVals(); ok(dv.isHoy && dv.focos.length === 4 && dv.plusF.length === 0, 'elegir un archivado ocupa el lugar libre');
 // 9. Estadísticas siempre presentes (también con 7 puntos) y bloque del año
 ['sin marcar', '2 estrellas', '3 estrellas (buen día)', '4 estrellas (excelente)'].forEach(function (k) { const r = mk({ escenario: k, pantalla: 'Hoy' }).renderVals(); ok(r.stats.length === 4 && r.statsYear.length === 4, 'estadísticas del mes y del año con ' + k); });
 const sy = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let sv2 = sy.renderVals(); sv2.prevMonth(); sv2 = sy.renderVals(); ok(sv2.statsYear[0].k.indexOf('año') > 0, 'estadísticas del año no dependen del mes');
-const ed = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let ev = ed.renderVals(); ev.focos[0].open(); ev = ed.renderVals(); ev.goHabitos(); ev = ed.renderVals(); ok(ev.isHabitos, 'desde el detalle: editar todos los hábitos');
+ok(typeof mk({ escenario: 'sin marcar', pantalla: 'Hoy' }).renderVals().goHabitos === 'undefined', 'ya no hay "Editar todos"');
 // 10. Estructura: las etiquetas de la plantilla están balanceadas (un </div> de más saca las tarjetas del contenedor con margen)
 const mk2 = src.slice(src.indexOf('<x-dc>'), src.indexOf('</x-dc>'));
 ['div', 'sc-if', 'sc-for', 'button', 'span'].forEach(function (tg) { const a = (mk2.match(new RegExp('<' + tg + '\\b', 'g')) || []).length, b = (mk2.match(new RegExp('</' + tg + '>', 'g')) || []).length; ok(a === b, 'etiquetas <' + tg + '> balanceadas (' + a + '/' + b + ')'); });
 let prof = 0, minp = 0; (mk2.match(/<div\b|<\/div>/g) || []).forEach(function (x) { prof += x === '<div' ? 1 : -1; minp = Math.min(minp, prof); }); ok(prof === 0 && minp === 0, 'los div nunca cierran de más');
 // 11. Casilla "+" en el lugar libre de extras
-const pl2 = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let pv = pl2.renderVals(); ok(pv.showPlus === true && pv.extras.length === 5, '"+" visible con 5 extras');
-pv.goHabitos(); pv = pl2.renderVals(); ok(pv.isHabitos, '"+" abre Hábitos');
+const pl2 = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let pv = pl2.renderVals(); ok(pv.plusE.length === 1 && pv.extras.length === 5 && pv.plusF.length === 0, 'con 4 focos y 5 extras hay un solo lugar libre');
+ok(pv.plusE.length === 1, 'un lugar libre de extra'); pv.plusE[0].tap(); pv = pl2.renderVals(); ok(pv.isHabitos && pv.slotTitle === 'Lugar libre de extra' && pv.archived.length >= 3, 'el lugar libre de extra abre la lista de archivados');
 // 12. Detalle: rol, registro y reactivar
 const rl = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let rv = rl.renderVals();
 rv.extras[0].open(); rv = rl.renderVals(); ok(rv.dRole === 'Extra' && rv.dLog.length === 30, 'detalle de un extra con registro de 30 días');
 rv.states[0].tap(); rv = rl.renderVals(); ok(rv.dRole === 'Extra' && rv.roleHintOn, 'con 4 focos no deja pasar un extra a foco');
 rv.back(); rv = rl.renderVals(); rv.focos[3].open(); rv = rl.renderVals(); rv.states[1].tap(); rv = rl.renderVals(); ok(rv.dRole === 'Extra', 'un foco pasa a extra');
-rv.back(); rv = rl.renderVals(); ok(rv.focos.length === 3 && rv.extras.length === 6 && rv.showPlus === false, '3 focos, 6 extras y sin "+"');
+rv.back(); rv = rl.renderVals(); ok(rv.focos.length === 3 && rv.extras.length === 6 && rv.plusE.length === 0 && rv.plusF.length === 1, '3 focos, 6 extras, sin lugar de extra y un lugar de foco');
 rv.extras[0].open(); rv = rl.renderVals(); rv.states[0].tap(); rv = rl.renderVals(); ok(rv.dRole === 'Foco', 'un extra pasa a foco cuando hay lugar');
-rv.states[3].tap(); rv = rl.renderVals(); ok(rv.dRole === 'Abandonado' && rv.states[3].on, 'abandonar deja marcado Abandonado'); rv.states[2].tap(); rv = rl.renderVals(); ok(rv.dRole === 'Incorporado', 'se puede cambiar a Incorporado'); rv.back(); rv = rl.renderVals(); const ar = rv.archived.filter(x => x.canBack)[0]; ok(!!ar, 'el archivado desde la app se puede abrir');
-ar.back(); rv = rl.renderVals(); ok(rv.isDetalle && rv.dRole === 'Incorporado', 'abrir un archivado muestra su estado'); rv.states[0].tap(); rv = rl.renderVals(); rv.back(); rv = rl.renderVals(); ok(rv.focos.length + rv.extras.length === 9 && !rv.archived.some(x => x.canBack), 'pasarlo a Foco lo devuelve a Hoy');
+rv.states[3].tap(); rv = rl.renderVals(); ok(rv.dRole === 'Abandonado' && rv.states[3].on, 'abandonar deja marcado Abandonado'); rv.states[2].tap(); rv = rl.renderVals(); ok(rv.dRole === 'Incorporado', 'se puede cambiar a Incorporado'); rv.back(); rv = rl.renderVals(); ok(rv.extras.length === 5 && rv.plusE.length === 1, 'al archivar se libera un lugar');
+rv.plusE[0].tap(); rv = rl.renderVals(); const nz = rv.archived.filter(x => x.name === 'No Azúcar++')[0]; nz.back(); rv = rl.renderVals(); ok(rv.isHoy && rv.extras.length === 6 && rv.extras.some(x => x.name === 'No Azúcar++'), 'un archivado histórico vuelve a ocupar el lugar libre');
 // 13. Ajustes del hábito
 const aj = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let av = aj.renderVals();
 av.focos[0].open(); av = aj.renderVals(); ok(av.isNum && av.steppers.length === 2 && av.catHint, 'sentadillas: cantidad y sube por semana');

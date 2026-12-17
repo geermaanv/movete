@@ -27,6 +27,44 @@ button{font:inherit;cursor:pointer;user-select:none}
       <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 24px; font-weight: 700; line-height: 1.15; flex: 1">{{phrase}}</h1>
     </div>
 
+    <sc-if value="{{showPending}}" hint-placeholder-val="{{true}}">
+    <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; color: #1d1d1b">
+      <sc-if value="{{showMonth}}" hint-placeholder-val="{{true}}">
+    <div style="background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 700">Empieza enero. ¿Seguís con los mismos focos?</h2>
+      <p style="margin: 0; font-size: 15px; color: #3d3c39">Sentadillas, Bici Fija, Daily Steps y Malasana.</p>
+      <div style="display: flex; gap: 8px">
+        <button onClick="{{keepFocos}}" style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #1d1d1b; background: #1d1d1b; color: #fff; font-weight: 600">Sigo con estos</button>
+        <button onClick="{{changeFocos}}" style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #d9d6cc; background: #fff; color: #1d1d1b; font-weight: 600">Cambiar</button>
+      </div>
+    </div>
+    </sc-if>
+    <sc-if value="{{monthDone}}" hint-placeholder-val="{{false}}">
+      <p style="margin: 0; font-size: 12px; color: #5f5e5a">{{monthMsg}}</p>
+    </sc-if>
+
+    <sc-for list="{{asks}}" as="a" hint-placeholder-count="2">
+      <div style="background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 700">{{a.title}}</h2>
+        <p style="margin: 0; font-size: 15px; color: #3d3c39">{{a.sub}}</p>
+        <sc-if value="{{a.choosing}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; gap: 8px">
+            <button onClick="{{a.incorp}}" style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #2f9e6b; background: #2f9e6b; color: #fff; font-weight: 600">Incorporado</button>
+            <button onClick="{{a.aband}}" style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #d9d6cc; background: #fff; color: #1d1d1b; font-weight: 600">Abandonado</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{a.asking}}" hint-placeholder-val="{{true}}">
+          <div style="display: flex; gap: 8px">
+            <button onClick="{{a.yes}}" style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #1d1d1b; background: #1d1d1b; color: #fff; font-weight: 600">Sí, lo suelto</button>
+            <button onClick="{{a.no}}" style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #d9d6cc; background: #fff; color: #1d1d1b; font-weight: 600">Todavía no</button>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+    <p style="margin: 0; font-size: 12px; color: #5f5e5a">{{answers}}</p>
+    </div>
+    </sc-if>
+
     <div style="display: flex; flex-direction: column; gap: 8px">
       <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
         <sc-for list="{{focos}}" as="t" hint-placeholder-count="4">
@@ -37,6 +75,11 @@ button{font:inherit;cursor:pointer;user-select:none}
               <sc-if value="{{t.isSkip}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"></path></svg></sc-if>
             </span>
             <span style="font-size: 12px; opacity: {{t.subOp}}">{{t.sub}}</span>
+          </button>
+        </sc-for>
+        <sc-for list="{{plusF}}" as="q" hint-placeholder-count="0">
+          <button onClick="{{q.tap}}" aria-label="Lugar libre de foco" style="height: 84px; border: 1px dashed #b9b6ab; border-radius: 14px; background: rgba(255,255,255,0.35); color: inherit; display: flex; align-items: center; justify-content: center">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
           </button>
         </sc-for>
       </div>
@@ -54,12 +97,11 @@ button{font:inherit;cursor:pointer;user-select:none}
             <span style="font-size: 12px; opacity: {{t.subOp}}">{{t.sub}}</span>
           </button>
         </sc-for>
-        <sc-if value="{{showPlus}}" hint-placeholder-val="{{true}}">
-          <button onClick="{{goHabitos}}" aria-label="Editar hábitos" style="position: relative; height: 72px; border: 1px dashed #b9b6ab; border-radius: 14px; background: rgba(255,255,255,0.35); color: inherit; display: flex; align-items: center; justify-content: center">
+        <sc-for list="{{plusE}}" as="q" hint-placeholder-count="1">
+          <button onClick="{{q.tap}}" aria-label="Lugar libre de extra" style="height: 72px; border: 1px dashed #b9b6ab; border-radius: 14px; background: rgba(255,255,255,0.35); color: inherit; display: flex; align-items: center; justify-content: center">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-            <sc-if value="{{hasAsk}}" hint-placeholder-val="{{false}}"><span style="position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 4px; background: currentColor"></span></sc-if>
           </button>
-        </sc-if>
+        </sc-for>
       </div>
     </div>
 
@@ -107,7 +149,6 @@ button{font:inherit;cursor:pointer;user-select:none}
     <button onClick="{{back}}" aria-label="Volver a Hoy" style="align-self: flex-start; border: 0; background: #ffffff; color: #1d1d1b; border-radius: 12px; padding: 8px 14px; font-size: 15px; font-weight: 600">‹ Volver</button>
     <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
       <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 24px; font-weight: 700">{{dName}}</h1>
-      <button onClick="{{goHabitos}}" aria-label="Editar todos los hábitos" style="flex-shrink: 0; border: 1px solid #d9d6cc; background: #ffffff; color: #1d1d1b; border-radius: 12px; padding: 8px 14px; font-size: 15px; font-weight: 600">Editar todos</button>
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 8px">
@@ -174,60 +215,17 @@ button{font:inherit;cursor:pointer;user-select:none}
 
   <sc-if value="{{isHabitos}}" hint-placeholder-val="{{false}}">
   <div class="sc" style="flex-grow: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px">
-    <button onClick="{{back}}" style="align-self: flex-start; border: 0; background: transparent; padding: 4px 0; font-size: 15px; color: #5f5e5a">‹ Hoy</button>
-    <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 24px; font-weight: 700">Hábitos</h1>
-
-    <sc-if value="{{showMonth}}" hint-placeholder-val="{{true}}">
-    <div style="background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
-      <h2 style="margin: 0; font-size: 15px; font-weight: 700">Empieza enero. ¿Seguís con los mismos focos?</h2>
-      <p style="margin: 0; font-size: 15px; color: #3d3c39">Sentadillas, Bici Fija, Daily Steps y Malasana.</p>
-      <div style="display: flex; gap: 8px">
-        <button onClick="{{keepFocos}}" style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #1d1d1b; background: #1d1d1b; color: #fff; font-weight: 600">Sigo con estos</button>
-        <button onClick="{{changeFocos}}" style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #d9d6cc; background: #fff; color: #1d1d1b; font-weight: 600">Cambiar</button>
-      </div>
-    </div>
-    </sc-if>
-    <sc-if value="{{monthDone}}" hint-placeholder-val="{{false}}">
-      <p style="margin: 0; font-size: 12px; color: #5f5e5a">{{monthMsg}}</p>
-    </sc-if>
-
-    <sc-for list="{{asks}}" as="a" hint-placeholder-count="2">
-      <div style="background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
-        <h2 style="margin: 0; font-size: 15px; font-weight: 700">{{a.title}}</h2>
-        <p style="margin: 0; font-size: 15px; color: #3d3c39">{{a.sub}}</p>
-        <sc-if value="{{a.choosing}}" hint-placeholder-val="{{false}}">
-          <div style="display: flex; gap: 8px">
-            <button onClick="{{a.incorp}}" style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #2f9e6b; background: #2f9e6b; color: #fff; font-weight: 600">Incorporado</button>
-            <button onClick="{{a.aband}}" style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #d9d6cc; background: #fff; color: #1d1d1b; font-weight: 600">Abandonado</button>
-          </div>
-        </sc-if>
-        <sc-if value="{{a.asking}}" hint-placeholder-val="{{true}}">
-          <div style="display: flex; gap: 8px">
-            <button onClick="{{a.yes}}" style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #1d1d1b; background: #1d1d1b; color: #fff; font-weight: 600">Sí, lo suelto</button>
-            <button onClick="{{a.no}}" style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #d9d6cc; background: #fff; color: #1d1d1b; font-weight: 600">Todavía no</button>
-          </div>
-        </sc-if>
-      </div>
-    </sc-for>
-    <p style="margin: 0; font-size: 12px; color: #5f5e5a">{{answers}}</p>
-
-    <div style="display: flex; flex-direction: column; gap: 6px">
-      <h2 style="margin: 0; font-size: 15px; font-weight: 700">Focos (hasta 4)</h2>
-      <sc-for list="{{roleFocos}}" as="r" hint-placeholder-count="4"><span style="font-size: 15px; padding: 8px 12px; background: #fff; border: 1px solid #e3e1da; border-radius: 10px">{{r}}</span></sc-for>
-      <h2 style="margin: 8px 0 0; font-size: 15px; font-weight: 700">Extras (hasta 6)</h2>
-      <sc-for list="{{roleExtras}}" as="r" hint-placeholder-count="5"><span style="font-size: 15px; padding: 8px 12px; background: #fff; border: 1px solid #e3e1da; border-radius: 10px">{{r}}</span></sc-for>
-      <span style="font-size: 12px; color: #5f5e5a; padding: 8px 12px; border: 1px dashed #d9d6cc; border-radius: 10px">Un lugar libre</span>
-      <h2 style="margin: 8px 0 0; font-size: 15px; font-weight: 700">Archivados</h2>
-      <sc-for list="{{archived}}" as="r" hint-placeholder-count="2"><span style="font-size: 15px; padding: 8px 12px; background: #ece9e1; border-radius: 10px; display: flex; align-items: center; justify-content: space-between"><span>{{r.name}}</span><sc-if value="{{r.canBack}}" hint-placeholder-val="{{false}}"><button onClick="{{r.back}}" style="border: 0; background: #ffffff; color: #1d1d1b; border-radius: 8px; padding: 2px 10px; font-size: 12px; font-weight: 600">Abrir</button></sc-if><span style="color: #5f5e5a">{{r.why}}</span></span></sc-for>
+    <button onClick="{{back}}" aria-label="Volver a Hoy" style="align-self: flex-start; border: 0; background: #ffffff; color: #1d1d1b; border-radius: 12px; padding: 8px 14px; font-size: 15px; font-weight: 600">‹ Volver</button>
+    <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 24px; font-weight: 700">{{slotTitle}}</h1>
+    <span style="font-size: 12px; color: #5f5e5a">{{slotHint}}</span>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{archived}}" as="r" hint-placeholder-count="3">
+        <button onClick="{{r.back}}" style="border: 1px solid #e3e1da; background: #ffffff; color: #1d1d1b; border-radius: 14px; padding: 16px; display: flex; align-items: center; justify-content: space-between; text-align: left; font-size: 15px"><span style="font-weight: 600">{{r.name}}</span><span style="font-size: 12px; color: #5f5e5a">{{r.why}}</span></button>
+      </sc-for>
     </div>
   </div>
   </sc-if>
 
-  <sc-if value="{{party}}" hint-placeholder-val="{{false}}">
-    <div style="position: absolute; left: 0; right: 0; top: 0; height: 300px; pointer-events: none; overflow: hidden" aria-hidden="true">
-      <sc-for list="{{confetti}}" as="k" hint-placeholder-count="16"><span style="position: absolute; top: -12px; left: {{k.x}}; width: {{k.w}}; height: {{k.h}}; background: {{k.c}}; border-radius: 2px; animation: fall {{k.t}} ease-in {{k.dl}} {{k.n}} both"></span></sc-for>
-    </div>
-  </sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"escenario":{"editor":"enum","options":["sin marcar","2 estrellas","3 estrellas (buen día)","4 estrellas (excelente)"],"default":"3 estrellas (buen día)"},"alegría":{"editor":"enum","options":["frase","frase y respiro","frase, respiro y confeti"],"default":"frase, respiro y confeti"},"pantalla":{"editor":"enum","options":["Hoy","Hábitos"],"default":"Hoy"},"$preview":{"width":390,"height":844}}'>
@@ -265,6 +263,9 @@ var NOMBRES = ['sin tracción', 'en marcha', 'bien', 'buen día', 'excelente'];
 var HECHO = { bg: '#bfe3cf', border: '#6fb78f' };
 var MONTHS = __MONTHS__;
 var REG = __REG__;
+var HIST = [{ id: 'nz', name: 'No Azúcar++', sub: '' }, { id: 'ayuno', name: 'Ayuno >12h', sub: '' }, { id: 'kettle', name: 'Kettlebell', sub: '' }];
+var INIT_GONE = ['nz', 'ayuno', 'kettle'];
+var INIT_ARCH = [{ id: 'nz', name: 'No Azúcar++', why: 'incorporado' }, { id: 'ayuno', name: 'Ayuno >12h', why: 'incorporado' }, { id: 'kettle', name: 'Kettlebell', why: 'abandonado' }];
 var CATALOGO = { sentadillas: true, malasana: true };
 var GROUPS = ['físico', 'mente', 'alimentación', 'descanso'];
 var SETT = {
@@ -282,17 +283,17 @@ var DOWS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { key: '', done: [], screen: '', month: false, kept: false, ask: { med: 'ask', chi: 'ask' }, answers: 0, arch: [] };
+    this.state = { key: '', done: [], screen: '', month: false, kept: false, ask: { med: 'ask', chi: 'ask' }, answers: 0 };
   }
   renderVals() {
     var self = this, scen = this.props.escenario ?? '3 estrellas (buen día)', pant = this.props.pantalla ?? 'Hoy';
     var key = scen + '|' + pant;
-    var s = this.state.key === key ? this.state : { key: key, done: (SCEN[scen] || []).slice(), screen: pant, month: false, kept: false, ask: { med: 'ask', chi: 'ask' }, answers: 0, arch: [] };
-    var done = s.done, skip = s.skip || [], gone = s.gone || [], mOff = s.mOff || 0, detail = s.detail || '';
-    var arch = s.arch || [];
+    var s = this.state.key === key ? this.state : { key: key, done: (SCEN[scen] || []).slice(), screen: pant, month: false, kept: false, ask: { med: 'ask', chi: 'ask' }, answers: 0 };
+    var done = s.done, skip = s.skip || [], gone = s.gone || INIT_GONE, mOff = s.mOff || 0, detail = s.detail || '';
+    var arch = s.arch || INIT_ARCH;
     var cfgAll = s.cfg || {};
     var cfgOf = function (id) { return Object.assign({ tipo: 'yn', grupo: 'físico', after: '', unit: 'rep', cant: 10, inc: 1, min: 1 }, SETT[id] || {}, cfgAll[id] || {}); };
-    var roles = s.roles || {}, ALL = FOCOS.concat(EXTRAS);
+    var roles = s.roles || {}, ALL = FOCOS.concat(EXTRAS, HIST);
     var roleOf = function (id) { return roles[id] || (FOCOS.filter(function (x) { return x.id === id; })[0] ? 'foco' : 'extra'); };
     var focosV = ALL.filter(function (f) { return gone.indexOf(f.id) < 0 && roleOf(f.id) === 'foco'; }), extrasV = ALL.filter(function (f) { return gone.indexOf(f.id) < 0 && roleOf(f.id) === 'extra'; });
     var save = function (patch) { self.setState(Object.assign({}, s, patch, { key: key })); };
@@ -359,7 +360,7 @@ class Component extends DCLogic {
     var phrase = ns === 4 ? 'Hoy es un excelente día' : ns === 3 ? 'Hoy es un buen día' : nHechos > 0 ? 'Hoy vamos por ' + nHechos : 'Hoy';
     var CONF = ['#e8624a', '#f0c53d', '#2f9e6b', '#2a8bd6', '#ffffff'], confetti = [];
     var nconf = ns === 4 ? 44 : 18; for (var ci = 0; ci < nconf; ci++) confetti.push({ x: (2 + (ci * 97 / nconf)) + '%', w: (6 + (ci % 3) * 2) + 'px', h: (9 + (ci % 4) * (ns === 4 ? 3 : 2)) + 'px', c: CONF[ci % 5], t: (1.6 + (ci % 5) * 0.25) + 's', dl: ((ci * 37) % 10) / 20 + 's', n: ns === 4 ? 2 : 1 });
-    var dItem = FOCOS.concat(EXTRAS).filter(function (x) { return x.id === detail; })[0], dIsFoco = !!detail && roleOf(detail) === 'foco';
+    var dItem = ALL.filter(function (x) { return x.id === detail; })[0], dIsFoco = !!detail && roleOf(detail) === 'foco';
     var dn = dItem ? (YEAR[dItem.id] || 0) : 0;
     var arched = arch.filter(function (e) { return e.id === detail; })[0];
     var status = !detail ? '' : arched ? arched.why : roleOf(detail);
@@ -396,9 +397,11 @@ class Component extends DCLogic {
     });
     return {
       isHoy: s.screen === 'Hoy' && !detail, isDetalle: !!detail, isHabitos: s.screen === 'Hábitos' && !detail,
-      showPlus: extrasV.length < 6,
-      goHabitos: function () { save({ screen: 'Hábitos', detail: '' }); }, back: function () { save({ screen: 'Hoy', detail: '' }); },
-      hasAsk: asks.length > 0 || (!s.kept && !s.month),
+      back: function () { save({ screen: 'Hoy', detail: '' }); },
+      showPending: !s.kept && !s.month || asks.length > 0 || s.kept || s.month || s.answers > 0,
+      plusF: Array.apply(null, Array(Math.max(0, 4 - focosV.length))).map(function () { return { tap: function () { save({ screen: 'Hábitos', detail: '', slot: 'foco' }); } }; }),
+      plusE: Array.apply(null, Array(Math.max(0, 6 - extrasV.length))).map(function () { return { tap: function () { save({ screen: 'Hábitos', detail: '', slot: 'extra' }); } }; }),
+      slotTitle: s.slot === 'foco' ? 'Lugar libre de foco' : 'Lugar libre de extra', slotHint: 'Elegí un hábito archivado para este lugar.',
       monthTitle: MESES[mm] + ' ' + my, prevMonth: function () { if (mOff > -11) save({ mOff: mOff - 1 }); }, nextMonth: function () { if (mOff < 0) save({ mOff: mOff + 1 }); }, thisMonth: function () { save({ mOff: 0 }); },
       prevColor: mOff > -11 ? '#1d1d1b' : '#c9c6bb', nextColor: mOff < 0 ? '#1d1d1b' : '#c9c6bb',
       dName: dItem ? dItem.name : '', groupChips: chip(GROUPS, 'grupo', dc.grupo),
@@ -414,8 +417,7 @@ class Component extends DCLogic {
       showMonth: !s.kept && !s.month, monthDone: s.kept || s.month, monthMsg: s.kept ? 'Seguís con los mismos focos en enero.' : 'Elegí los focos del mes (en la app, ahí se cambian).',
       keepFocos: function () { save({ kept: true }); }, changeFocos: function () { save({ month: true }); },
       asks: asks, answers: s.answers === 0 ? '' : 'Respondiste ' + s.answers + (s.answers === 1 ? ' vez' : ' veces') + ' a "¿lo soltás?".',
-      roleFocos: focosV.map(function (f) { return f.name; }), roleExtras: extrasV.map(function (f) { return f.name; }),
-      archived: [{ name: 'No Azúcar++', why: 'incorporado' }, { name: 'Ayuno >12h', why: 'incorporado' }, { name: 'Kettlebell', why: 'abandonado' }].concat(arch.map(function (e) { return { name: e.name, why: e.why, canBack: !!e.id, back: function () { save({ detail: e.id }); } }; })),
+      archived: arch.map(function (e) { return { name: e.name, why: e.why, back: function () { if (!e.id) return; var slot = s.slot || 'extra', r2 = Object.assign({}, roles); r2[e.id] = slot; save({ roles: r2, gone: gone.filter(function (x) { return x !== e.id; }), arch: arch.filter(function (x) { return x !== e; }), screen: 'Hoy', detail: '' }); } }; }),
       noop: 0
     };
   }
