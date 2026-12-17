@@ -84,9 +84,11 @@ Se llega con el ícono de ajustes, a la derecha de la frase de Hoy. Lista los fo
 - En un día pasado: sin salteado, sin confeti, el % del año no suma. Las marcas de los días 16-nov a 15-dic salen del historial de Loop (`registro.json`). Limitación del prototipo: las estadísticas no se recalculan al editar un día pasado.
 - Nombres largos: tope de 2 líneas con puntos suspensivos. Meses de 6 filas probados (agosto 2026).
 
-## Hábitos de tipo Valor: peso y cintura (2026-12-17)
-- Un hábito puede marcarse con Sí o No, Cantidad o **Valor**. Valor es un hábito donde lo que se registra es un número (peso, cintura): no hay un cheque aparte ni una sección de medidas. Ocupa un lugar de foco o extra y, con el valor cargado, cuenta como hecho para el color del día.
-- Hoy: la casilla muestra el último valor con su unidad ("82,7 kg"). Al tocarla se abre un panel con − y + (paso 0,1 o 0,5) arrancando del último valor, "Guardar", "Cancelar" y "Quitar el valor de este día". Funciona también en días pasados.
-- Detalle: gráfico de los últimos 26 registros, último valor y cambio en 30 días. Ajustes: "Se marca con" suma la opción Valor, con unidad (kg, cm, %) y paso al cargar.
-- La propiedad `valores` (peso y cintura / sin) del canvas activa el ejemplo. En el ejemplo Peso y Cintura son los dos últimos extras (6 de 6) y Comer Despacio queda archivado. Los valores son de ejemplo, no datos reales. Las pruebas corren con `valores: sin` salvo el grupo 20.
+## Datos: tercer tipo de tarjeta (2026-12-17)
+- Los hábitos tienen tres lugares en Hoy: foco (grande, 2 por fila), extra (3 por fila) y **dato** (3 por fila pero más bajo, 56 px). El dato **no suma puntos, no cambia el color ni la frase del día y no tiene tope**. Pensado para lo que se registra como un valor (peso, cintura), sin tocar los topes de 4 y 6.
+- En el detalle, el selector de estado es: Foco, Extra, Dato, Incorporado, Abandonado. Pasar un hábito a Dato libera su lugar de foco o extra. Se puede volver a foco o extra si hay lugar.
+- Un dato se marca con Valor (o con Sí o No, si se prefiere): la casilla muestra el último valor con su unidad ("82,7 kg"). Al tocarla se abre un panel con − y + (paso 0,1 o 0,5) que arranca del último valor, con Guardar, Cancelar y "Quitar el valor de este día". Funciona también en días pasados. Cargado, queda en verde claro como hecho, pero no suma.
+- Detalle de un dato: gráfico de los últimos 26 registros, último valor y cambio en 30 días. Ajustes: Se marca con Sí o No, Cantidad o Valor, con unidad (kg, cm, %) y paso al cargar.
+- La lista de Hábitos tiene la sección "Datos, no suman al color del día" con "+ Dato nuevo" (un dato nuevo arranca como Valor en kg).
+- La propiedad `valores` (peso y cintura / sin) del canvas activa el ejemplo: Peso y Cintura como datos. Los valores son de ejemplo, no datos reales. Las pruebas corren con `valores: sin` salvo los grupos 20 y 21.
 - Este prototipo todavía no tiene lo que se hizo directo en la app: el menú en lugar del ícono de ajustes, el calendario unido a las estadísticas del mes, el gráfico de 12 meses y el estado "no" del toque.

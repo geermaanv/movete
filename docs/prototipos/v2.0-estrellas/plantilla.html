@@ -104,6 +104,17 @@ button{font:inherit;cursor:pointer;user-select:none}
       </div>
     </div>
 
+    <sc-if value="{{showDatos}}" hint-placeholder-val="{{true}}">
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px">
+      <sc-for list="{{datos}}" as="t" hint-placeholder-count="2">
+        <button onClick="{{t.tap}}" onPointerDown="{{t.down}}" onPointerUp="{{t.up}}" onPointerLeave="{{t.up}}" aria-label="{{t.aria}}" style="height: 56px; border: {{t.border}}; border-radius: 14px; background: {{t.bg}}; color: {{t.fg}}; padding: 6px 10px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left">
+          <span style="font-size: 12px; font-weight: 600; line-height: 1.2; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 100%">{{t.name}}</span>
+          <span style="font-size: 12px; opacity: {{t.subOp}}">{{t.sub}}</span>
+        </button>
+      </sc-for>
+    </div>
+    </sc-if>
+
     <sc-if value="{{entryOn}}" hint-placeholder-val="{{false}}">
     <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 16px; background: #ffffff; color: #1d1d1b; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px">
       <h2 style="margin: 0; font-size: 15px; font-weight: 700">{{entryTitle}}</h2>
@@ -168,8 +179,8 @@ button{font:inherit;cursor:pointer;user-select:none}
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 8px">
-      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: #ece9e1; border-radius: 14px; padding: 4px">
-        <sc-for list="{{states}}" as="o" hint-placeholder-count="4"><button onClick="{{o.tap}}" aria-pressed="{{o.on}}" style="border: 0; border-radius: 10px; padding: 10px; font-size: 15px; font-weight: 600; background: {{o.bg}}; color: {{o.fg}}; opacity: {{o.op}}">{{o.t}}</button></sc-for>
+      <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; background: #ece9e1; border-radius: 14px; padding: 4px">
+        <sc-for list="{{states}}" as="o" hint-placeholder-count="5"><button onClick="{{o.tap}}" aria-pressed="{{o.on}}" style="grid-column: span {{o.span}}; border: 0; border-radius: 10px; padding: 10px; font-size: 15px; font-weight: 600; background: {{o.bg}}; color: {{o.fg}}; opacity: {{o.op}}">{{o.t}}</button></sc-for>
       </div>
       <sc-if value="{{roleHintOn}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: #5f5e5a">{{roleHint}}</span></sc-if>
     </div>
@@ -282,6 +293,14 @@ button{font:inherit;cursor:pointer;user-select:none}
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 12px; color: #5f5e5a">Datos, no suman al color del día</span>
+      <sc-for list="{{listDatos}}" as="r" hint-placeholder-count="2">
+        <button onClick="{{r.open}}" style="border: 1px solid #e3e1da; background: #ffffff; color: #1d1d1b; border-radius: 14px; padding: 16px; display: flex; align-items: center; justify-content: space-between; text-align: left; font-size: 15px"><span style="font-weight: 600">{{r.name}}</span><span style="font-size: 12px; color: #5f5e5a">{{r.meta}}</span></button>
+      </sc-for>
+      <button onClick="{{plusD}}" aria-label="Dato nuevo" style="border: 1px dashed #b9b6ab; background: transparent; color: #5f5e5a; border-radius: 14px; padding: 16px; font-size: 15px; text-align: left">+ Dato nuevo</button>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
       <span style="font-size: 12px; color: #5f5e5a">Archivados</span>
       <sc-for list="{{listArch}}" as="r" hint-placeholder-count="3">
         <button onClick="{{r.open}}" style="border: 1px solid #e3e1da; background: #ece9e1; color: #1d1d1b; border-radius: 14px; padding: 16px; display: flex; align-items: center; justify-content: space-between; text-align: left; font-size: 15px"><span style="font-weight: 600">{{r.name}}</span><span style="font-size: 12px; color: #5f5e5a">{{r.why}}</span></button>
@@ -386,13 +405,14 @@ class Component extends DCLogic {
     var todayDone = s.done, sel = s.sel || HOY, isToday = sel === HOY, past = s.past || {};
     var dayIdx = Math.round((Date.UTC(+sel.slice(0,4), +sel.slice(5,7) - 1, +sel.slice(8,10)) - Date.UTC(2026, 10, 16)) / 86400000);
     var pastOf = function (d) { if (past[d]) return past[d]; var i = Math.round((Date.UTC(+d.slice(0,4), +d.slice(5,7) - 1, +d.slice(8,10)) - Date.UTC(2026, 10, 16)) / 86400000); return Object.keys(REG).filter(function (h) { return REG[h].charAt(i) === '1'; }); };
-    var done = isToday ? todayDone : pastOf(sel), skip = isToday ? (s.skip || []) : [], gone = s.gone || (conV ? INIT_GONE.concat(['despacio']) : INIT_GONE), mOff = s.mOff || 0, detail = s.detail || '';
-    var arch = s.arch || (conV ? INIT_ARCH.concat([{ id: 'despacio', name: 'Comer Despacio', why: 'abandonado' }]) : INIT_ARCH);
+    var done = isToday ? todayDone : pastOf(sel), skip = isToday ? (s.skip || []) : [], gone = s.gone || INIT_GONE, mOff = s.mOff || 0, detail = s.detail || '';
+    var arch = s.arch || INIT_ARCH;
     var cfgAll = s.cfg || {};
     var cfgOf = function (id) { return Object.assign({ tipo: 'yn', grupo: 'físico', after: '', unit: 'rep', cant: 10, inc: 1, min: 1 }, SETT[id] || {}, cfgAll[id] || {}); };
     var roles = s.roles || {}, ALL = FOCOS.concat(EXTRAS, conV ? [{ id: 'peso', name: 'Peso', sub: '' }, { id: 'cintura', name: 'Cintura', sub: '' }] : [], HIST, s.custom || []);
-    var roleOf = function (id) { return roles[id] || (FOCOS.filter(function (x) { return x.id === id; })[0] ? 'foco' : 'extra'); };
+    var roleOf = function (id) { return roles[id] || (FOCOS.filter(function (x) { return x.id === id; })[0] ? 'foco' : (id === 'peso' || id === 'cintura') ? 'dato' : 'extra'); };
     var focosV = ALL.filter(function (f) { return gone.indexOf(f.id) < 0 && roleOf(f.id) === 'foco'; }), extrasV = ALL.filter(function (f) { return gone.indexOf(f.id) < 0 && roleOf(f.id) === 'extra'; });
+    var datosV = ALL.filter(function (f) { return gone.indexOf(f.id) < 0 && roleOf(f.id) === 'dato'; });
     var save = function (patch) { self.setState(Object.assign({}, s, patch, { key: key })); };
     var nF = focosV.filter(function (f) { return done.indexOf(f.id) >= 0; }).length;
     var nE = extrasV.filter(function (f) { return done.indexOf(f.id) >= 0; }).length;
@@ -479,13 +499,13 @@ class Component extends DCLogic {
     var setStatus = function (st) { return function () {
       if (!detail || st === status) return;
       var r2 = Object.assign({}, roles), g2 = gone.slice(), a2 = arch.filter(function (e) { return e.id !== detail; });
-      if (st === 'foco' || st === 'extra') { if ((st === 'foco' ? focosV.length : extrasV.length) >= (st === 'foco' ? 4 : 6)) return; r2[detail] = st; g2 = g2.filter(function (x) { return x !== detail; }); }
+      if (st === 'foco' || st === 'extra' || st === 'dato') { if (st !== 'dato' && (st === 'foco' ? focosV.length : extrasV.length) >= (st === 'foco' ? 4 : 6)) return; r2[detail] = st; g2 = g2.filter(function (x) { return x !== detail; }); }
       else { if (g2.indexOf(detail) < 0) g2.push(detail); a2 = a2.concat([{ id: detail, name: dItem.name, why: st }]); }
       save({ roles: r2, gone: g2, arch: a2 });
     }; };
     var focoFull = focosV.length >= 4 && status !== 'foco', extraFull = extrasV.length >= 6 && status !== 'extra';
-    var states = ['foco', 'extra', 'incorporado', 'abandonado'].map(function (st) { var on = st === status, blocked = (st === 'foco' && focoFull) || (st === 'extra' && extraFull);
-      return { t: st.charAt(0).toUpperCase() + st.slice(1), on: on, bg: on ? '#1d1d1b' : 'transparent', fg: on ? '#ffffff' : '#1d1d1b', op: blocked ? '0.4' : '1', tap: setStatus(st) }; });
+    var states = ['foco', 'extra', 'dato', 'incorporado', 'abandonado'].map(function (st) { var on = st === status, blocked = (st === 'foco' && focoFull) || (st === 'extra' && extraFull);
+      return { t: st.charAt(0).toUpperCase() + st.slice(1), on: on, bg: on ? '#1d1d1b' : 'transparent', fg: on ? '#ffffff' : '#1d1d1b', op: blocked ? '0.4' : '1', span: (st === 'incorporado' || st === 'abandonado') ? '3' : '2', tap: setStatus(st) }; });
     var dc = detail ? cfgOf(detail) : cfgOf(''), isCat = !!CATALOGO[detail];
     var setCfg = function (patch) { return function () { var c2 = Object.assign({}, cfgAll), cur = Object.assign({}, cfgAll[detail] || {}); c2[detail] = Object.assign(cur, patch); save({ cfg: c2 }); }; };
     var chip = function (arr, key, val) { return arr.map(function (x) { var on = val === x; return { t: x || 'ninguno', on: on, bg: on ? '#1d1d1b' : '#ffffff', fg: on ? '#ffffff' : '#1d1d1b', border: on ? '1px solid #1d1d1b' : '1px solid #d9d6cc', tap: (function (v) { var o = {}; o[key] = v; return setCfg(o); })(x) }; }); };
@@ -537,7 +557,7 @@ class Component extends DCLogic {
       back: function () { save({ screen: s.from === 'Lista' ? 'Lista' : 'Hoy', detail: '', from: '' }); }, backHoy: function () { save({ screen: 'Hoy', detail: '', from: '' }); },
       isLista: s.screen === 'Lista' && !detail, openLista: function () { save({ screen: 'Lista', detail: '', from: '' }); },
       focosTitle: 'Focos, ' + focosV.length + ' de 4', extrasTitle: 'Extras, ' + extrasV.length + ' de 6',
-      listFocos: focosV.map(listRow), listExtras: extrasV.map(listRow),
+      listFocos: focosV.map(listRow), listExtras: extrasV.map(listRow), listDatos: datosV.map(function (it) { var cf = cfgOf(it.id), l = cf.tipo === 'val' ? lastBefore(it.id, HOY + '~') : null; return { name: it.name, meta: l ? fmtV(l.v, cf.unit) : '', open: function () { save({ detail: it.id, from: 'Lista' }); } }; }), plusD: function () { save({ screen: 'Hábitos', detail: '', slot: 'dato', from: 'Lista' }); },
       plusFL: Array.apply(null, Array(Math.max(0, 4 - focosV.length))).map(function () { return { tap: function () { save({ screen: 'Hábitos', detail: '', slot: 'foco', from: 'Lista' }); } }; }),
       plusEL: Array.apply(null, Array(Math.max(0, 6 - extrasV.length))).map(function () { return { tap: function () { save({ screen: 'Hábitos', detail: '', slot: 'extra', from: 'Lista' }); } }; }),
       listArch: arch.map(function (e) { return { name: e.name, why: e.why, open: function () { if (e.id) save({ detail: e.id, from: 'Lista' }); } }; }),
@@ -545,8 +565,8 @@ class Component extends DCLogic {
       plusF: Array.apply(null, Array(Math.max(0, 4 - focosV.length))).map(function () { return { tap: function () { save({ screen: 'Hábitos', detail: '', slot: 'foco', from: 'Hoy' }); } }; }),
       plusE: Array.apply(null, Array(Math.max(0, 6 - extrasV.length))).map(function () { return { tap: function () { save({ screen: 'Hábitos', detail: '', slot: 'extra', from: 'Hoy' }); } }; }),
       draft: s.draft || '', onDraft: function (e) { save({ draft: (e && e.target ? e.target.value : '') }); }, createOp: (s.draft || '').trim() ? '1' : '0.4',
-      createHabit: function () { var nm = (s.draft || '').trim(); if (!nm) return; var id = 'n' + ((s.custom || []).length + 1), r2 = Object.assign({}, roles); r2[id] = s.slot || 'extra'; save({ custom: (s.custom || []).concat([{ id: id, name: nm, sub: '' }]), roles: r2, draft: '', screen: 'Hoy', detail: '' }); },
-      slotTitle: s.slot === 'foco' ? 'Lugar libre de foco' : 'Lugar libre de extra', slotHint: 'Creá uno nuevo o elegí un archivado para este lugar.',
+      createHabit: function () { var nm = (s.draft || '').trim(); if (!nm) return; var id = 'n' + ((s.custom || []).length + 1), r2 = Object.assign({}, roles); r2[id] = s.slot || 'extra'; var c3 = Object.assign({}, cfgAll); if (s.slot === 'dato') c3[id] = { tipo: 'val', unit: 'kg', paso: 0.1 }; save({ custom: (s.custom || []).concat([{ id: id, name: nm, sub: '' }]), roles: r2, cfg: c3, draft: '', screen: 'Hoy', detail: '' }); },
+      slotTitle: s.slot === 'foco' ? 'Lugar libre de foco' : s.slot === 'dato' ? 'Dato nuevo' : 'Lugar libre de extra', slotHint: s.slot === 'dato' ? 'Un dato se carga con un valor, no suma al color del día y no tiene tope.' : 'Creá uno nuevo o elegí un archivado para este lugar.',
       monthTitle: MESES[mm] + ' ' + my, prevMonth: function () { if (mOff > -11) save({ mOff: mOff - 1 }); }, nextMonth: function () { if (mOff < 0) save({ mOff: mOff + 1 }); }, thisMonth: function () { save({ mOff: 0 }); },
       prevColor: mOff > -11 ? '#1d1d1b' : '#c9c6bb', nextColor: mOff < 0 ? '#1d1d1b' : '#c9c6bb',
       dName: dItem ? dItem.name : '', groupChips: chip(GROUPS, 'grupo', dc.grupo),
@@ -557,7 +577,7 @@ class Component extends DCLogic {
       roleHintOn: focoFull || extraFull, roleHint: focoFull ? 'Ya hay 4 focos. Pasá uno a extra para hacer lugar.' : 'Ya hay 6 extras. Pasá uno a foco para hacer lugar.', dLog: dLog,
       dStats: isValDetail ? dStatsV : dItem ? [{ v: String(dn), k: 'veces en el año' }, { v: Math.round(100 * dn / YEAR.dias) + '%', k: 'del año' }] : [],
       pts: pts, level: ns, rowBg: 'transparent', rowFg: fgDay, bg: bgDay, fg: fgDay, phrase: phrase, party: isToday && alg.indexOf('confeti') >= 0 && ns >= 3, confetti: confetti, dayAria: (isToday ? 'Hoy' : phrase) + ': ' + NOMBRES[ns], stats: stats, statsYear: statsYear,
-      focos: focosV.map(tile), extras: extrasV.map(tile),
+      focos: focosV.map(tile), extras: extrasV.map(tile), datos: datosV.map(tile), showDatos: datosV.length > 0,
       dows: DOWS, monthCells: monthCells,
       showMonth: !s.kept && !s.month, monthDone: s.kept || s.month, monthMsg: s.kept ? 'Seguís con los mismos focos en enero.' : 'Elegí los focos del mes (en la app, ahí se cambian).',
       keepFocos: function () { save({ kept: true }); }, changeFocos: function () { save({ month: true, screen: 'Lista', detail: '', from: '' }); },

@@ -64,7 +64,7 @@ ok(mk({ escenario: 'sin marcar', pantalla: 'Hoy' }).renderVals().monthCells.leng
 // 8. Detalle y archivo desde Hoy
 const dt2 = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let dv = dt2.renderVals();
 dv.focos[1].open(); dv = dt2.renderVals(); ok(dv.isDetalle && dv.dName === 'Bici Fija' && dv.dRole === 'Foco' && !dv.isHoy, 'detalle de un foco');
-dv.states[3].tap(); dv = dt2.renderVals(); ok(dv.isDetalle && dv.dRole === 'Abandonado', 'abandonar desde el detalle: queda el estado elegido'); dv.back(); dv = dt2.renderVals(); ok(dv.isHoy && dv.focos.length === 3 && dv.archived.some(x => x.name === 'Bici Fija' && x.why === 'abandonado'), 'abandonado sale de Hoy y queda archivado');
+dv.states[4].tap(); dv = dt2.renderVals(); ok(dv.isDetalle && dv.dRole === 'Abandonado', 'abandonar desde el detalle: queda el estado elegido'); dv.back(); dv = dt2.renderVals(); ok(dv.isHoy && dv.focos.length === 3 && dv.archived.some(x => x.name === 'Bici Fija' && x.why === 'abandonado'), 'abandonado sale de Hoy y queda archivado');
 dv.plusF[0].tap(); dv = dt2.renderVals(); ok(dv.isHabitos && dv.slotTitle === 'Lugar libre de foco', 'el lugar libre de foco abre la lista de archivados'); const bici = dv.archived.filter(x => x.name === 'Bici Fija')[0]; bici.back(); dv = dt2.renderVals(); ok(dv.isHoy && dv.focos.length === 4 && dv.plusF.length === 0, 'elegir un archivado ocupa el lugar libre');
 // 9. Estadísticas siempre presentes (también con 7 puntos) y bloque del año
 ['sin marcar', '2 estrellas', '3 estrellas (buen día)', '4 estrellas (excelente)'].forEach(function (k) { const r = mk({ escenario: k, pantalla: 'Hoy' }).renderVals(); ok(r.stats.length === 4 && r.statsYear.length === 4, 'estadísticas del mes y del año con ' + k); });
@@ -84,7 +84,7 @@ rv.states[0].tap(); rv = rl.renderVals(); ok(rv.dRole === 'Extra' && rv.roleHint
 rv.back(); rv = rl.renderVals(); rv.focos[3].open(); rv = rl.renderVals(); rv.states[1].tap(); rv = rl.renderVals(); ok(rv.dRole === 'Extra', 'un foco pasa a extra');
 rv.back(); rv = rl.renderVals(); ok(rv.focos.length === 3 && rv.extras.length === 6 && rv.plusE.length === 0 && rv.plusF.length === 1, '3 focos, 6 extras, sin lugar de extra y un lugar de foco');
 rv.extras[0].open(); rv = rl.renderVals(); rv.states[0].tap(); rv = rl.renderVals(); ok(rv.dRole === 'Foco', 'un extra pasa a foco cuando hay lugar');
-rv.states[3].tap(); rv = rl.renderVals(); ok(rv.dRole === 'Abandonado' && rv.states[3].on, 'abandonar deja marcado Abandonado'); rv.states[2].tap(); rv = rl.renderVals(); ok(rv.dRole === 'Incorporado', 'se puede cambiar a Incorporado'); rv.back(); rv = rl.renderVals(); ok(rv.extras.length === 5 && rv.plusE.length === 1, 'al archivar se libera un lugar');
+rv.states[4].tap(); rv = rl.renderVals(); ok(rv.dRole === 'Abandonado' && rv.states[4].on, 'abandonar deja marcado Abandonado'); rv.states[3].tap(); rv = rl.renderVals(); ok(rv.dRole === 'Incorporado', 'se puede cambiar a Incorporado'); rv.back(); rv = rl.renderVals(); ok(rv.extras.length === 5 && rv.plusE.length === 1, 'al archivar se libera un lugar');
 rv.plusE[0].tap(); rv = rl.renderVals(); const nz = rv.archived.filter(x => x.name === 'No Azúcar++')[0]; nz.back(); rv = rl.renderVals(); ok(rv.isHoy && rv.extras.length === 6 && rv.extras.some(x => x.name === 'No Azúcar++'), 'un archivado histórico vuelve a ocupar el lugar libre');
 // 13. Ajustes del hábito
 const aj = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let av = aj.renderVals();
@@ -143,8 +143,8 @@ ok(cv.isLista && !cv.showMonth, '"Cambiar" abre la lista y el repaso desaparece'
 // 20. Hábito de tipo Valor (peso y cintura): se carga un valor y eso cuenta como hecho
 {
   const d = mk({ escenario: 'sin marcar', pantalla: 'Hoy', valores: 'peso y cintura' }); let x = d.renderVals();
-  const peso = x.extras.filter(t => t.name === 'Peso')[0], cint = x.extras.filter(t => t.name === 'Cintura')[0];
-  ok(x.extras.length === 6 && peso && cint && !x.extras.some(t => t.name === 'Comer Despacio'), 'con valores: Peso y Cintura son extras (6 de 6) y Comer Despacio queda archivado');
+  const peso = x.datos.filter(t => t.name === 'Peso')[0], cint = x.datos.filter(t => t.name === 'Cintura')[0];
+  ok(x.extras.length === 5 && x.datos.length === 2 && peso && cint && x.showDatos, 'con valores: Peso y Cintura son datos (tarjetas chicas aparte), los 5 extras no cambian');
   ok(/kg$/.test(peso.sub) && /cm$/.test(cint.sub), 'la casilla muestra el último valor con su unidad (' + peso.sub + ' / ' + cint.sub + ')');
   ok(!peso.isOk && x.entryOn === false && x.pts === 0, 'sin cargar no cuenta y no hay panel');
   peso.tap(); x = d.renderVals();
@@ -152,21 +152,38 @@ ok(cv.isLista && !cv.showMonth, '"Cambiar" abre la lista y el repaso desaparece'
   const v0 = x.entryValue; x.entryDec(); x = d.renderVals(); ok(x.entryValue !== v0, 'el paso baja el valor');
   x.entryInc(); x.entryInc(); x = d.renderVals(); const v2 = x.entryValue;
   x.entrySave(); x = d.renderVals();
-  const p2 = x.extras.filter(t => t.name === 'Peso')[0];
-  ok(!x.entryOn && p2.isOk && p2.sub === v2 && x.pts === 1, 'guardar cuenta como hecho (1 punto) y la casilla muestra el valor cargado');
+  const p2 = x.datos.filter(t => t.name === 'Peso')[0];
+  ok(!x.entryOn && p2.isOk && p2.sub === v2 && x.pts === 0, 'guardar lo marca hecho pero NO suma puntos, y la casilla muestra el valor cargado');
   p2.tap(); x = d.renderVals(); ok(x.entryOn && x.entryHas && /Anterior/.test(x.entryHint), 'tocar de nuevo permite corregir y muestra el valor anterior');
-  x.entryClear(); x = d.renderVals(); ok(!x.entryOn && !x.extras.filter(t => t.name === 'Peso')[0].isOk && x.pts === 0, 'quitar el valor lo saca de hecho');
+  x.entryClear(); x = d.renderVals(); ok(!x.entryOn && !x.datos.filter(t => t.name === 'Peso')[0].isOk && x.pts === 0, 'quitar el valor lo saca de hecho');
   // detalle: gráfico y ajustes
-  x.extras.filter(t => t.name === 'Peso')[0].open(); x = d.renderVals();
+  x.datos.filter(t => t.name === 'Peso')[0].open(); x = d.renderVals();
   ok(x.isDetalle && x.showChart && !x.showLog && x.chartPoints.split(' ').length === 26, 'el detalle muestra el gráfico de los últimos 26 registros');
   ok(x.dStats.length === 2 && /kg$/.test(x.dStats[0].v), 'último valor y cambio en 30 días');
   ok(x.isVal && !x.isNum && !x.isYesNo && x.unitChips.length === 3 && x.stepChips.length === 3, 'Ajustes: Se marca con Valor, con unidad y paso');
   x.setYesNo(); x = d.renderVals(); ok(x.isYesNo && !x.isVal && x.showLog === true, 'se puede volver a Sí o No');
   x.setVal(); x = d.renderVals(); ok(x.isVal && x.showChart, 'y pasar de nuevo a Valor');
+  ok(x.states.map(o => o.t).join() === 'Foco,Extra,Dato,Incorporado,Abandonado' && x.states.filter(o => o.on)[0].t === 'Dato', 'el selector tiene Dato y el Peso está en Dato');
   // en un día pasado también se carga
   x.back(); x = d.renderVals();
   const c8 = x.monthCells.filter(c => c.d === '8')[0]; c8.go(); x = d.renderVals();
-  x.extras.filter(t => t.name === 'Cintura')[0].tap(); x = d.renderVals();
+  x.datos.filter(t => t.name === 'Cintura')[0].tap(); x = d.renderVals();
   ok(x.entryOn && /martes 8 de diciembre/.test(x.entryTitle), 'en un día pasado el panel dice qué día es (' + x.entryTitle + ')');
+}
+// 21. Datos: tercer tipo de tarjeta, sin tope y sin puntos
+{
+  const d = mk({ escenario: 'sin marcar', pantalla: 'Hoy', valores: 'peso y cintura' }); let x = d.renderVals();
+  ok(x.pts === 0 && x.phrase === 'Hoy', 'sin marcar, los datos no cambian el día');
+  x.datos[0].tap(); x = d.renderVals(); x.entrySave(); x = d.renderVals(); x.datos[1].tap(); x = d.renderVals(); x.entrySave(); x = d.renderVals();
+  ok(x.datos.every(t => t.isOk) && x.pts === 0 && x.phrase === 'Hoy' && x.level === 0, 'con los dos datos cargados el día sigue en 0 puntos y la frase no cuenta (' + x.phrase + ')');
+  // pasar un foco a Dato no usa lugar de dato ni de extra y libera el lugar de foco
+  x.focos[0].open(); x = d.renderVals();
+  x.states.filter(o => o.t === 'Dato')[0].tap(); x = d.renderVals(); x.back(); x = d.renderVals();
+  ok(x.focos.length === 3 && x.plusF.length === 1 && x.datos.length === 3, 'un foco pasado a Dato libera el lugar de foco y suma una tarjeta de dato');
+  // crear un dato nuevo desde la lista: sin tope
+  x.openLista(); x = d.renderVals();
+  ok(x.listDatos.length === 3, 'la lista muestra la sección de datos');
+  for (let i = 0; i < 3; i++) { x.plusD(); x = d.renderVals(); x.onDraft({ target: { value: 'Dato ' + i } }); x = d.renderVals(); x.createHabit(); x = d.renderVals(); x.openLista(); x = d.renderVals(); }
+  ok(x.listDatos.length === 6 && x.datos === undefined || x.listDatos.length === 6, 'se pueden crear más datos: no tienen tope (' + x.listDatos.length + ')');
 }
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);

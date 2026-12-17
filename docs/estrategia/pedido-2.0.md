@@ -38,7 +38,7 @@ Están en `definicion-de-hecho.md` §2, §3 y §6. La lógica pura ya existe en 
 ### Abierto (2026-12-17, el dueño lo planteó después de probar la 2.0.0)
 
 - **Los topes de 4 focos y 6 extras dejan cosas afuera.** Por ahora se dejan como están (decisión del dueño, 2026-12-17). Se retoma más adelante.
-- **Datos numéricos propios (cintura, peso):** el dueño decidió que no van aparte: son hábitos donde se registra un valor, no un cheque, y entran en la estructura actual (ocupan lugar de foco o extra). Prototipo hecho en el canvas (tipo "Valor", ver README del prototipo). Pendiente: que el dueño lo confirme antes de construirlo en la app.
+- **Datos numéricos propios (cintura, peso):** el dueño decidió que no van aparte: son hábitos donde se registra un valor. Propuesta del dueño (2026-12-17): un tercer tipo de tarjeta, **dato**, del ancho de un extra pero más baja, que no cuenta para los puntos ni las estadísticas y no tiene tope, y se elige en el detalle junto a Foco, Extra, Incorporado y Abandonado. Prototipo hecho en el canvas (ver README del prototipo). Pendiente: que el dueño lo confirme antes de construirlo en la app.
 
 ## 6. Plan de construcción (cuando se apruebe)
 
