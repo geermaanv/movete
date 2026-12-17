@@ -103,3 +103,7 @@ Tope 2 focos y 3 extras, 30 días desde el 16-nov (poca muestra):
 | Reading, Bread, Yoga Flow, Comer Despacio | 6% | 46% | 40% | 0% | 6% | 53% |
 
 Yoga Flow se hizo 2 de 60 días (3%) y Comer Despacio 2 de 30 (7%): como extras casi no suman, así que en la práctica los 3 extras que cuentan son Daily Reading, No Bread y White Noise.
+
+## Pool de 4 focos y 6 extras (2026-12-17)
+
+Con los 5 extras candidatos (Reading, Bread, Yoga Flow, White Noise, Comer Despacio), tope diario 2 focos y 3 extras, 30 días: 4★ 13%, 3★ 43%, 2★ 36%, 1★ 0%, 0★ 6%; buen día (3★ o más) 56%.

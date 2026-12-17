@@ -26,3 +26,6 @@ Igual, con Malasana como foco en lugar de Comer Despacio (30 días): 4★ 4 (13%
 == Focos: Sentadillas, Bici, Steps, Malasana; extras con Yoga Flow ==
 Extras: Reading, Bread, Yoga Flow, White Noise (30 días): 4★ 3 (10%), 3★ 14 (46%), 2★ 11 (36%), 1★ 0 (0%), 0★ 2 (6%) | buen día (3★+): 56%
 Extras: Reading, Bread, Yoga Flow, Comer Despacio (30 días): 4★ 2 (6%), 3★ 14 (46%), 2★ 12 (40%), 1★ 0 (0%), 0★ 2 (6%) | buen día (3★+): 53%
+
+== Pool de 4 focos y 6 extras (5 candidatos hoy), tope 2 focos y 3 extras por día ==
+Extras: Reading, Bread, Yoga Flow, White Noise, Comer Despacio (30 días): 4★ 4 (13%), 3★ 13 (43%), 2★ 11 (36%), 1★ 0 (0%), 0★ 2 (6%) | buen día (3★+): 56%

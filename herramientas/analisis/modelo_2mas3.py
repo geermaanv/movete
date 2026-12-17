@@ -95,3 +95,6 @@ print("\n== Focos: Sentadillas, Bici, Steps, Malasana; extras con Yoga Flow ==")
 FM = ['Sentadillas','Bici Fija','Daily Steps','Malasana']
 mensual("Extras: Reading, Bread, Yoga Flow, White Noise", FM, ['Daily Reading','No Bread','Yoga Flow','White Noise'])
 mensual("Extras: Reading, Bread, Yoga Flow, Comer Despacio", FM, ['Daily Reading','No Bread','Yoga Flow','Comer Despacio'])
+
+print("\n== Pool de 4 focos y 6 extras (5 candidatos hoy), tope 2 focos y 3 extras por día ==")
+mensual("Extras: Reading, Bread, Yoga Flow, White Noise, Comer Despacio", FM, ['Daily Reading','No Bread','Yoga Flow','White Noise','Comer Despacio'])

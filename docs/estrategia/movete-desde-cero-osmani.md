@@ -138,3 +138,7 @@ Cómo funciona (propuesta mía, a confirmar):
 - Yoga Flow sigue. Extras: máximo 4. Candidatos: Daily Reading, No Bread, Yoga Flow, White Noise y Comer Despacio (son 5: falta que el dueño elija cuál no entra).
 - Pregunta "¿lo soltás?" aceptada para hábitos con 4 semanas sin hechos. El dueño la quiere porque agrega presión útil. Se lleva la cuenta de cuántas veces se responde: cada respuesta se guarda con fecha, hábito y respuesta (Sí, lo suelto; Todavía no). La revisión mensual muestra el total.
 - Prueba con el historial (30 días, tope 2 focos y 3 extras): con extras Reading, Bread, Yoga Flow, White Noise: 4★ 10%, 3★ 46%, buen día 56%. Con Comer Despacio en lugar de White Noise: 4★ 6%, buen día 53%.
+
+## 15. Topes de hábitos activos cambiados (2026-12-17)
+
+Decisión del dueño: hasta 4 focos y 6 extras activos (antes 4 y 4). Hoy hay 5 extras candidatos (Daily Reading, No Bread, Yoga Flow, White Noise, Comer Despacio), así que entran todos y queda un lugar libre. El tope diario del puntaje no cambia (2 focos y 3 extras, máximo 7 puntos); a confirmar si se quiere cambiar. Prueba con el historial: 4★ 13%, 3★ 43%, buen día 56%.
