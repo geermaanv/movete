@@ -56,3 +56,10 @@ Tres tamaños: 12 (etiquetas, subtítulos, extras, días), 15 (texto, nombres de
 
 ## Acceso a edición (2026-12-17)
 Se quitó el botón "Editar hábitos" del final. Entradas: casilla punteada "+" en el lugar libre de extras (con punto si hay algo para responder; desaparece con 6 extras) y clic largo en un hábito, que abre el detalle con "Editar todos los hábitos".
+
+## Detalle del hábito (2026-12-17)
+- "‹ Volver" como botón; "Editar todos" a la derecha del nombre.
+- Foco / Extra es un selector de dos opciones; respeta los topes (4 focos, 6 extras) y avisa cuando no hay lugar.
+- Registro de los últimos 30 días (`registro.json`, de `loop.db`).
+- En Hábitos, los archivados desde la app tienen "Reactivar".
+- Generar el tablero: además reemplazar `__REG__` por `registro.json`.

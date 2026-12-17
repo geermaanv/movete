@@ -77,4 +77,13 @@ let prof = 0, minp = 0; (mk2.match(/<div\b|<\/div>/g) || []).forEach(function (x
 // 11. Casilla "+" en el lugar libre de extras
 const pl2 = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let pv = pl2.renderVals(); ok(pv.showPlus === true && pv.extras.length === 5, '"+" visible con 5 extras');
 pv.goHabitos(); pv = pl2.renderVals(); ok(pv.isHabitos, '"+" abre Hábitos');
+// 12. Detalle: rol, registro y reactivar
+const rl = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let rv = rl.renderVals();
+rv.extras[0].open(); rv = rl.renderVals(); ok(rv.dRole === 'Extra' && rv.dLog.length === 30, 'detalle de un extra con registro de 30 días');
+rv.setFoco(); rv = rl.renderVals(); ok(rv.dRole === 'Extra' && rv.roleHintOn, 'con 4 focos no deja pasar un extra a foco');
+rv.back(); rv = rl.renderVals(); rv.focos[3].open(); rv = rl.renderVals(); rv.setExtra(); rv = rl.renderVals(); ok(rv.dRole === 'Extra', 'un foco pasa a extra');
+rv.back(); rv = rl.renderVals(); ok(rv.focos.length === 3 && rv.extras.length === 6 && rv.showPlus === false, '3 focos, 6 extras y sin "+"');
+rv.extras[0].open(); rv = rl.renderVals(); rv.setFoco(); rv = rl.renderVals(); ok(rv.dRole === 'Foco', 'un extra pasa a foco cuando hay lugar');
+rv.archAband(); rv = rl.renderVals(); const ar = rv.archived.filter(x => x.canBack)[0]; ok(!!ar, 'archivado en esta sesión se puede reactivar');
+ar.back(); rv = rl.renderVals(); ok(rv.focos.length + rv.extras.length === 9 && !rv.archived.some(x => x.canBack), 'reactivar lo devuelve a Hoy');
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);

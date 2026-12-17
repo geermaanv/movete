@@ -46,3 +46,11 @@ for k in meses:
     for i in IDS.values(): meses[k].setdefault(i, 0)
 open(os.path.join(R, 'docs', 'prototipos', 'v2.0-estrellas', 'meses.json'), 'w').write(json.dumps(meses, separators=(',', ':'), sort_keys=True))
 print('meses:', len(meses))
+
+# Registro por hábito: últimos 30 días (16-nov a 15-dic) como texto de 0 y 1, para el detalle del hábito.
+reg = {}
+ini = D.date(2026, 11, 16)
+for nombre, i in IDS.items():
+    reg[i] = ''.join('1' if (ini + D.timedelta(days=k)) in done.get(H[nombre], ()) else '0' for k in range(30))
+open(os.path.join(R, 'docs', 'prototipos', 'v2.0-estrellas', 'registro.json'), 'w').write(json.dumps(reg, separators=(',', ':'), sort_keys=True))
+print('registro:', {k: v.count('1') for k, v in reg.items()})

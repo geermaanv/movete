@@ -104,9 +104,20 @@ button{font:inherit;cursor:pointer;user-select:none}
 
   <sc-if value="{{isDetalle}}" hint-placeholder-val="{{false}}">
   <div class="sc" style="flex-grow: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px">
-    <button onClick="{{back}}" style="align-self: flex-start; border: 0; background: transparent; padding: 4px 0; font-size: 15px; color: #5f5e5a">‹ Hoy</button>
-    <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 24px; font-weight: 700">{{dName}}</h1>
-    <span style="font-size: 12px; color: #5f5e5a">{{dRole}}</span>
+    <button onClick="{{back}}" aria-label="Volver a Hoy" style="align-self: flex-start; border: 0; background: #ffffff; color: #1d1d1b; border-radius: 12px; padding: 8px 14px; font-size: 15px; font-weight: 600">‹ Volver</button>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 24px; font-weight: 700">{{dName}}</h1>
+      <button onClick="{{goHabitos}}" aria-label="Editar todos los hábitos" style="flex-shrink: 0; border: 1px solid #d9d6cc; background: #ffffff; color: #1d1d1b; border-radius: 12px; padding: 8px 14px; font-size: 15px; font-weight: 600">Editar todos</button>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; background: #ece9e1; border-radius: 14px; padding: 4px">
+        <button onClick="{{setFoco}}" aria-pressed="{{isFocoSel}}" style="border: 0; border-radius: 10px; padding: 10px; font-size: 15px; font-weight: 600; background: {{focoBg}}; color: {{focoFg}}; opacity: {{focoOp}}">Foco</button>
+        <button onClick="{{setExtra}}" aria-pressed="{{isExtraSel}}" style="border: 0; border-radius: 10px; padding: 10px; font-size: 15px; font-weight: 600; background: {{extraBg}}; color: {{extraFg}}; opacity: {{extraOp}}">Extra</button>
+      </div>
+      <sc-if value="{{roleHintOn}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: #5f5e5a">{{roleHint}}</span></sc-if>
+    </div>
+
     <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px">
       <sc-for list="{{dStats}}" as="s" hint-placeholder-count="2">
         <div style="display: flex; flex-direction: column; gap: 2px">
@@ -115,7 +126,16 @@ button{font:inherit;cursor:pointer;user-select:none}
         </div>
       </sc-for>
     </div>
-    <button onClick="{{goHabitos}}" style="padding: 12px; border-radius: 12px; border: 1px solid #d9d6cc; background: #fff; color: #1d1d1b; font-weight: 600">Editar todos los hábitos</button>
+
+    <div style="background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+      <span style="font-size: 12px; color: #5f5e5a">Últimos 30 días, hasta el 15 de diciembre</span>
+      <div style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px">
+        <sc-for list="{{dLog}}" as="c" hint-placeholder-count="30">
+          <div style="height: 22px; border-radius: 6px; background: {{c.bg}}; border: {{c.border}}"></div>
+        </sc-for>
+      </div>
+    </div>
+
     <div style="background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
       <h2 style="margin: 0; font-size: 15px; font-weight: 700">Archivar</h2>
       <div style="display: flex; gap: 8px">
@@ -172,7 +192,7 @@ button{font:inherit;cursor:pointer;user-select:none}
       <sc-for list="{{roleExtras}}" as="r" hint-placeholder-count="5"><span style="font-size: 15px; padding: 8px 12px; background: #fff; border: 1px solid #e3e1da; border-radius: 10px">{{r}}</span></sc-for>
       <span style="font-size: 12px; color: #5f5e5a; padding: 8px 12px; border: 1px dashed #d9d6cc; border-radius: 10px">Un lugar libre</span>
       <h2 style="margin: 8px 0 0; font-size: 15px; font-weight: 700">Archivados</h2>
-      <sc-for list="{{archived}}" as="r" hint-placeholder-count="2"><span style="font-size: 15px; padding: 8px 12px; background: #ece9e1; border-radius: 10px; display: flex; justify-content: space-between"><span>{{r.name}}</span><span style="color: #5f5e5a">{{r.why}}</span></span></sc-for>
+      <sc-for list="{{archived}}" as="r" hint-placeholder-count="2"><span style="font-size: 15px; padding: 8px 12px; background: #ece9e1; border-radius: 10px; display: flex; align-items: center; justify-content: space-between"><span>{{r.name}}</span><sc-if value="{{r.canBack}}" hint-placeholder-val="{{false}}"><button onClick="{{r.back}}" style="border: 0; background: #ffffff; color: #1d1d1b; border-radius: 8px; padding: 2px 10px; font-size: 12px; font-weight: 600">Reactivar</button></sc-if><span style="color: #5f5e5a">{{r.why}}</span></span></sc-for>
     </div>
   </div>
   </sc-if>
@@ -218,6 +238,7 @@ var LV = [
 var NOMBRES = ['sin tracción', 'en marcha', 'bien', 'buen día', 'excelente'];
 var HECHO = { bg: '#bfe3cf', border: '#6fb78f' };
 var MONTHS = {"2026-01":{"bici":0,"despacio":0,"dias":31,"lectura":22,"malasana":8,"pasos":30,"ruido":0,"sentadillas":0,"sinpan":19,"yoga":1},"2026-02":{"bici":0,"despacio":0,"dias":28,"lectura":24,"malasana":1,"pasos":8,"ruido":0,"sentadillas":0,"sinpan":16,"yoga":2},"2026-03":{"bici":0,"despacio":0,"dias":31,"lectura":16,"malasana":3,"pasos":21,"ruido":0,"sentadillas":0,"sinpan":25,"yoga":4},"2026-04":{"bici":0,"despacio":0,"dias":30,"lectura":20,"malasana":12,"pasos":17,"ruido":0,"sentadillas":0,"sinpan":24,"yoga":0},"2026-05":{"bici":0,"despacio":0,"dias":31,"lectura":28,"malasana":2,"pasos":19,"ruido":0,"sentadillas":0,"sinpan":26,"yoga":2},"2026-06":{"bici":0,"despacio":0,"dias":30,"lectura":27,"malasana":6,"pasos":22,"ruido":0,"sentadillas":0,"sinpan":21,"yoga":0},"2026-07":{"bici":0,"despacio":0,"dias":31,"lectura":7,"malasana":1,"pasos":25,"ruido":0,"sentadillas":0,"sinpan":22,"yoga":17},"2026-08":{"bici":0,"despacio":0,"dias":31,"lectura":14,"malasana":2,"pasos":24,"ruido":0,"sentadillas":0,"sinpan":26,"yoga":3},"2026-09":{"bici":0,"despacio":0,"dias":30,"lectura":20,"malasana":1,"pasos":27,"ruido":10,"sentadillas":7,"sinpan":25,"yoga":0},"2026-10":{"bici":0,"despacio":0,"dias":31,"lectura":11,"malasana":2,"pasos":23,"ruido":8,"sentadillas":9,"sinpan":21,"yoga":1},"2026-11":{"bici":21,"despacio":2,"dias":30,"lectura":14,"malasana":21,"pasos":18,"ruido":11,"sentadillas":25,"sinpan":28,"yoga":0},"2026-12":{"bici":2,"despacio":0,"dias":15,"lectura":11,"malasana":5,"pasos":14,"ruido":0,"sentadillas":6,"sinpan":7,"yoga":1}};
+var REG = {"bici":"111111011111000110000000000000","despacio":"100010000000000000000000000000","lectura":"110110000000001100011111111110","malasana":"001111011111000111100000010000","pasos":"110010101111001111111111111110","ruido":"010111001011001000000000000000","sentadillas":"111111011111010111100000101000","sinpan":"111111111111111101010111100000","yoga":"000000000000000001000000000000"};
 var MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 var HOY = '2026-12-16';
 var HABS = ['sentadillas', 'bici', 'pasos', 'malasana', 'lectura', 'sinpan', 'yoga', 'ruido', 'despacio'];
@@ -233,7 +254,9 @@ class Component extends DCLogic {
     var key = scen + '|' + pant;
     var s = this.state.key === key ? this.state : { key: key, done: (SCEN[scen] || []).slice(), screen: pant, month: false, kept: false, ask: { med: 'ask', chi: 'ask' }, answers: 0, arch: [] };
     var done = s.done, skip = s.skip || [], gone = s.gone || [], mOff = s.mOff || 0, detail = s.detail || '';
-    var focosV = FOCOS.filter(function (f) { return gone.indexOf(f.id) < 0; }), extrasV = EXTRAS.filter(function (f) { return gone.indexOf(f.id) < 0; });
+    var roles = s.roles || {}, ALL = FOCOS.concat(EXTRAS);
+    var roleOf = function (id) { return roles[id] || (FOCOS.filter(function (x) { return x.id === id; })[0] ? 'foco' : 'extra'); };
+    var focosV = ALL.filter(function (f) { return gone.indexOf(f.id) < 0 && roleOf(f.id) === 'foco'; }), extrasV = ALL.filter(function (f) { return gone.indexOf(f.id) < 0 && roleOf(f.id) === 'extra'; });
     var save = function (patch) { self.setState(Object.assign({}, s, patch, { key: key })); };
     var nF = focosV.filter(function (f) { return done.indexOf(f.id) >= 0; }).length;
     var nE = extrasV.filter(function (f) { return done.indexOf(f.id) >= 0; }).length;
@@ -297,9 +320,13 @@ class Component extends DCLogic {
     var phrase = ns === 4 ? 'Hoy es un excelente día' : ns === 3 ? 'Hoy es un buen día' : nHechos > 0 ? 'Hoy vamos por ' + nHechos : 'Hoy';
     var CONF = ['#e8624a', '#f0c53d', '#2f9e6b', '#2a8bd6', '#ffffff'], confetti = [];
     var nconf = ns === 4 ? 44 : 18; for (var ci = 0; ci < nconf; ci++) confetti.push({ x: (2 + (ci * 97 / nconf)) + '%', w: (6 + (ci % 3) * 2) + 'px', h: (9 + (ci % 4) * (ns === 4 ? 3 : 2)) + 'px', c: CONF[ci % 5], t: (1.6 + (ci % 5) * 0.25) + 's', dl: ((ci * 37) % 10) / 20 + 's', n: ns === 4 ? 2 : 1 });
-    var dItem = FOCOS.concat(EXTRAS).filter(function (x) { return x.id === detail; })[0], dIsFoco = !!FOCOS.filter(function (x) { return x.id === detail; })[0];
+    var dItem = FOCOS.concat(EXTRAS).filter(function (x) { return x.id === detail; })[0], dIsFoco = !!detail && roleOf(detail) === 'foco';
     var dn = dItem ? (YEAR[dItem.id] || 0) : 0;
-    var archive = function (why) { return function () { save({ gone: gone.concat([detail]), arch: arch.concat([{ name: dItem.name, why: why }]), detail: '' }); }; };
+    var archive = function (why) { return function () { save({ gone: gone.concat([detail]), arch: arch.concat([{ id: detail, name: dItem.name, why: why }]), detail: '' }); }; };
+    var setRole = function (r) { return function () { if (r === 'foco' ? (dIsFoco || focosV.length >= 4) : (!dIsFoco || extrasV.length >= 6)) return; var r2 = Object.assign({}, roles); r2[detail] = r; save({ roles: r2 }); }; };
+    var canFoco = dIsFoco || focosV.length < 4, canExtra = !dIsFoco || extrasV.length < 6;
+    var dLog = ((REG[detail] || '').split('')).map(function (c) { return c === '1' ? { bg: HECHO.bg, border: '1px solid ' + HECHO.border } : { bg: '#ece9e1', border: '1px solid #ece9e1' }; });
+    var restore = function (e) { return function () { var r0 = roleOf(e.id), r = r0; if (r === 'foco' && focosV.length >= 4) r = 'extra'; if (r === 'extra' && extrasV.length >= 6) return; var r2 = Object.assign({}, roles); r2[e.id] = r; save({ gone: gone.filter(function (x) { return x !== e.id; }), arch: arch.filter(function (x) { return x !== e; }), roles: r2 }); }; };
     var arch = s.arch;
     var asks = [
       { id: 'med', name: 'Meditation', n: '8 semanas' },
@@ -319,7 +346,10 @@ class Component extends DCLogic {
       hasAsk: asks.length > 0 || (!s.kept && !s.month),
       monthTitle: MESES[mm] + ' ' + my, prevMonth: function () { if (mOff > -11) save({ mOff: mOff - 1 }); }, nextMonth: function () { if (mOff < 0) save({ mOff: mOff + 1 }); }, thisMonth: function () { save({ mOff: 0 }); },
       prevColor: mOff > -11 ? '#1d1d1b' : '#c9c6bb', nextColor: mOff < 0 ? '#1d1d1b' : '#c9c6bb',
-      dName: dItem ? dItem.name : '', dRole: dIsFoco ? 'Foco' : 'Extra', archIncorp: archive('incorporado'), archAband: archive('abandonado'),
+      dName: dItem ? dItem.name : '', dRole: dIsFoco ? 'Foco' : 'Extra', isFocoSel: dIsFoco, isExtraSel: !dIsFoco, setFoco: setRole('foco'), setExtra: setRole('extra'),
+      focoBg: dIsFoco ? '#1d1d1b' : 'transparent', focoFg: dIsFoco ? '#ffffff' : '#1d1d1b', focoOp: canFoco ? '1' : '0.4',
+      extraBg: !dIsFoco ? '#1d1d1b' : 'transparent', extraFg: !dIsFoco ? '#ffffff' : '#1d1d1b', extraOp: canExtra ? '1' : '0.4',
+      roleHintOn: !canFoco || !canExtra, roleHint: !canFoco ? 'Ya hay 4 focos. Pasá uno a extra para hacer lugar.' : 'Ya hay 6 extras. Pasá uno a foco para hacer lugar.', dLog: dLog, archIncorp: archive('incorporado'), archAband: archive('abandonado'),
       dStats: dItem ? [{ v: String(dn), k: 'veces en el año' }, { v: Math.round(100 * dn / YEAR.dias) + '%', k: 'del año' }] : [],
       pts: pts, level: ns, rowBg: 'transparent', rowFg: fgDay, bg: bgDay, fg: fgDay, phrase: phrase, party: alg.indexOf('confeti') >= 0 && ns >= 3, confetti: confetti, dayAria: 'Hoy: ' + NOMBRES[ns], stats: stats, statsYear: statsYear,
       focos: focosV.map(tile), extras: extrasV.map(tile),
@@ -328,7 +358,7 @@ class Component extends DCLogic {
       keepFocos: function () { save({ kept: true }); }, changeFocos: function () { save({ month: true }); },
       asks: asks, answers: s.answers === 0 ? '' : 'Respondiste ' + s.answers + (s.answers === 1 ? ' vez' : ' veces') + ' a "¿lo soltás?".',
       roleFocos: focosV.map(function (f) { return f.name; }), roleExtras: extrasV.map(function (f) { return f.name; }),
-      archived: [{ name: 'No Azúcar++', why: 'incorporado' }, { name: 'Ayuno >12h', why: 'incorporado' }, { name: 'Kettlebell', why: 'abandonado' }].concat(arch),
+      archived: [{ name: 'No Azúcar++', why: 'incorporado' }, { name: 'Ayuno >12h', why: 'incorporado' }, { name: 'Kettlebell', why: 'abandonado' }].concat(arch.map(function (e) { return { name: e.name, why: e.why, canBack: !!e.id, back: restore(e) }; })),
       noop: 0
     };
   }
