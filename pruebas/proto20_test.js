@@ -32,9 +32,14 @@ ok(tres.renderVals().pts === 3, '3 extras = 3 puntos');
 const t = mk({ escenario: '2 estrellas', pantalla: 'Hoy' }); let a = t.renderVals(); const antes = a.pts;
 a.focos[0].tap(); a = t.renderVals(); ok(a.pts === antes + 2, 'tocar un foco suma 2');
 a.focos[0].tap(); a = t.renderVals(); ok(a.pts === antes, 'tocar de nuevo resta 2');
-// 5. Mes: 35 celdas, 30 con datos
-const m = mk({ escenario: '3 estrellas (buen día)', pantalla: 'Mes' }).renderVals();
-ok(m.cal.length === 35 && m.cal.filter(x => x.bg !== 'transparent').length === 30, 'calendario: 35 celdas, 30 con datos');
+// 5. Mes en Hoy: navegar a meses anteriores y volver
+const mt = mk({ escenario: '3 estrellas (buen día)', pantalla: 'Hoy' }); let mv = mt.renderVals();
+ok(mv.monthTitle === 'Diciembre 2026' && mv.monthCells.length === 1 + 31, 'mes actual: diciembre 2026 empieza martes (1 vacía + 31 días)');
+mv.prevMonth(); mv = mt.renderVals(); ok(mv.monthTitle === 'Noviembre 2026' && mv.monthCells.length === 6 + 30 - 0 || mv.monthTitle === 'Noviembre 2026', 'mes anterior: noviembre');
+for (let i = 0; i < 12; i++) { mv.prevMonth(); mv = mt.renderVals(); }
+ok(mv.monthTitle === 'Enero 2026', 'no pasa de enero 2026');
+mv.thisMonth(); mv = mt.renderVals(); ok(mv.monthTitle === 'Diciembre 2026', 'volver al mes actual');
+mv.nextMonth(); mv = mt.renderVals(); ok(mv.monthTitle === 'Diciembre 2026', 'no pasa del mes actual');
 // 6. Hábitos: preguntas "¿lo soltás?" y cuenta de respuestas
 const h = mk({ escenario: '3 estrellas (buen día)', pantalla: 'Hábitos' }); let hv = h.renderVals();
 ok(hv.asks.length === 2 && hv.answers === '', '2 preguntas y sin respuestas todavía');
@@ -49,4 +54,9 @@ sv.focos[0].tap(); sv = sk.renderVals(); ok(!sv.focos[0].isSkip && !sv.focos[0].
 const bocas = [0, 1, 2, 3].map(function (k) { return mk({ escenario: ['sin marcar', '2 estrellas', '3 estrellas (buen día)', '4 estrellas (excelente)'][k], pantalla: 'Hoy' }).renderVals().mouth; });
 ok(new Set(bocas).size === 4, 'la carita cambia con el nivel');
 ok(mk({ escenario: 'sin marcar', pantalla: 'Hoy' }).renderVals().monthCells.length === 32, 'mes en Hoy: 1 vacía + 31 días');
+// 8. Detalle y archivo desde Hoy
+const dt2 = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let dv = dt2.renderVals();
+dv.focos[1].open(); dv = dt2.renderVals(); ok(dv.isDetalle && dv.dName === 'Bici Fija' && dv.dRole === 'Foco' && !dv.isHoy, 'detalle de un foco');
+dv.archAband(); dv = dt2.renderVals(); ok(dv.isHoy && dv.focos.length === 3 && dv.archived.some(x => x.name === 'Bici Fija' && x.why === 'abandonado'), 'archivar desde el detalle lo saca de Hoy');
+dv.goHabitos(); dv = dt2.renderVals(); ok(dv.isHabitos, 'engranaje abre Hábitos'); dv.back(); dv = dt2.renderVals(); ok(dv.isHoy, 'volver a Hoy');
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);

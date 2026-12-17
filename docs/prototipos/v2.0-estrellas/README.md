@@ -26,3 +26,9 @@ El color del día va solo en el menú inferior. Opción `paleta`: azules (por de
 - Carita a la derecha de "Hoy": cambia de boca con los puntos.
 - Casillas: hecho en tinta, violeta o ciruela (opción `casillas`); salteado = gris con borde punteado y raya. Toque: hecho, salteado, sin marcar.
 - Mes de diciembre en Hoy (hoy con borde).
+
+## Sin menú (2026-12-17)
+- Casillas hechas en verde pálido; el verde fuerte queda para el día.
+- Mes en Hoy con navegación a meses anteriores (hasta enero 2026) y vuelta; datos de todo 2026 desde loop.db.
+- Sin menú inferior: franja de color del día abajo. Se llega a Hábitos con el ícono de ajustes (punto cuando hay algo para responder) y al detalle de un hábito con clic largo.
+- Detalle: rol, veces y % del año, archivar como incorporado o abandonado.

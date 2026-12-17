@@ -21,18 +21,24 @@ button{font:inherit;cursor:pointer;user-select:none}
   <div class="sc" style="flex-grow: 1; overflow-y: auto; padding: 20px 16px 20px; display: flex; flex-direction: column; gap: 12px">
     <div style="background: {{rowBg}}; color: {{rowFg}}; border-radius: 14px; padding: 4px 2px; display: flex; align-items: center; justify-content: space-between" role="img" aria-label="{{dayAria}}">
       <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 28px; font-weight: 700">Hoy</h1>
+      <div style="display: flex; align-items: center; gap: 10px">
+      <button onClick="{{goHabitos}}" aria-label="Hábitos" style="position: relative; width: 40px; height: 40px; border: 0; border-radius: 20px; background: transparent; display: flex; align-items: center; justify-content: center; color: #5f5e5a">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path><circle cx="16" cy="7" r="2"></circle><circle cx="8" cy="17" r="2"></circle></svg>
+        <sc-if value="{{hasAsk}}" hint-placeholder-val="{{false}}"><span style="position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 4px; background: #1d1d1b"></span></sc-if>
+      </button>
       <svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true">
         <circle cx="20" cy="20" r="18" fill="{{faceBg}}" stroke="#1d1d1b" stroke-width="2"></circle>
         <circle cx="14" cy="16" r="2.2" fill="#1d1d1b"></circle>
         <circle cx="26" cy="16" r="2.2" fill="#1d1d1b"></circle>
         <path d="{{mouth}}" fill="{{mouthFill}}" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
       </svg>
+      </div>
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 8px">
       <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
         <sc-for list="{{focos}}" as="t" hint-placeholder-count="4">
-          <button onClick="{{t.tap}}" aria-label="{{t.aria}}" style="height: 84px; border: {{t.border}}; border-radius: 14px; background: {{t.bg}}; color: {{t.fg}}; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left">
+          <button onClick="{{t.tap}}" onPointerDown="{{t.down}}" onPointerUp="{{t.up}}" onPointerLeave="{{t.up}}" aria-label="{{t.aria}}" style="height: 84px; border: {{t.border}}; border-radius: 14px; background: {{t.bg}}; color: {{t.fg}}; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left">
             <span style="width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 4px">
               <span style="font-size: 15px; font-weight: 600; line-height: 1.2">{{t.name}}</span>
               <sc-if value="{{t.isOk}}" hint-placeholder-val="{{false}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg></sc-if>
@@ -47,7 +53,7 @@ button{font:inherit;cursor:pointer;user-select:none}
     <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 14px">
       <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
         <sc-for list="{{extras}}" as="t" hint-placeholder-count="6">
-          <button onClick="{{t.tap}}" aria-label="{{t.aria}}" style="height: 72px; border: {{t.border}}; border-radius: 14px; background: {{t.bg}}; color: {{t.fg}}; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left">
+          <button onClick="{{t.tap}}" onPointerDown="{{t.down}}" onPointerUp="{{t.up}}" onPointerLeave="{{t.up}}" aria-label="{{t.aria}}" style="height: 72px; border: {{t.border}}; border-radius: 14px; background: {{t.bg}}; color: {{t.fg}}; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left">
             <span style="width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 4px">
               <span style="font-size: 13px; font-weight: 600; line-height: 1.2">{{t.name}}</span>
               <sc-if value="{{t.isOk}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg></sc-if>
@@ -60,7 +66,11 @@ button{font:inherit;cursor:pointer;user-select:none}
     </div>
 
     <div style="margin-top: 6px; display: flex; flex-direction: column; gap: 6px">
-      <span style="font-size: 13px; font-weight: 700; color: #5f5e5a">Diciembre</span>
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <button onClick="{{prevMonth}}" aria-label="Mes anterior" style="width: 36px; height: 32px; border: 0; background: transparent; font-size: 20px; color: {{prevColor}}">‹</button>
+        <button onClick="{{thisMonth}}" aria-label="Volver al mes actual" style="border: 0; background: transparent; font-size: 14px; font-weight: 700; color: #1d1d1b">{{monthTitle}}</button>
+        <button onClick="{{nextMonth}}" aria-label="Mes siguiente" style="width: 36px; height: 32px; border: 0; background: transparent; font-size: 20px; color: {{nextColor}}">›</button>
+      </div>
       <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
         <sc-for list="{{dows}}" as="w" hint-placeholder-count="7"><span style="text-align: center; font-size: 10px; color: #8c8a83">{{w}}</span></sc-for>
         <sc-for list="{{monthCells}}" as="c" hint-placeholder-count="35">
@@ -70,7 +80,6 @@ button{font:inherit;cursor:pointer;user-select:none}
     </div>
 
     <div style="background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
-      <span style="font-size: 12px; font-weight: 700; color: #2f7d5b">Tu 2026</span>
       <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
         <sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
           <div style="display: flex; flex-direction: column; gap: 2px">
@@ -83,22 +92,32 @@ button{font:inherit;cursor:pointer;user-select:none}
   </div>
   </sc-if>
 
-  <sc-if value="{{isMes}}" hint-placeholder-val="{{false}}">
+  <sc-if value="{{isDetalle}}" hint-placeholder-val="{{false}}">
   <div class="sc" style="flex-grow: 1; overflow-y: auto; padding: 20px 16px 20px; display: flex; flex-direction: column; gap: 12px">
-    <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 28px; font-weight: 700">Mes</h1>
-    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
-      <sc-for list="{{dows}}" as="w" hint-placeholder-count="7"><span style="text-align: center; font-size: 11px; color: #5f5e5a">{{w}}</span></sc-for>
-      <sc-for list="{{cal}}" as="c" hint-placeholder-count="35">
-        <div style="height: 54px; border-radius: 10px; background: {{c.bg}}; border: {{c.border}}; display: flex; flex-direction: column; align-items: center; justify-content: center">
-          <span style="font-size: 12px; color: {{c.fg}}">{{c.d}}</span>
+    <button onClick="{{back}}" style="align-self: flex-start; border: 0; background: transparent; padding: 4px 0; font-size: 15px; color: #5f5e5a">‹ Hoy</button>
+    <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 28px; font-weight: 700">{{dName}}</h1>
+    <span style="font-size: 13px; color: #5f5e5a">{{dRole}}</span>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 14px">
+      <sc-for list="{{dStats}}" as="s" hint-placeholder-count="2">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 22px; font-weight: 700; font-family: 'Space Grotesk', system-ui, sans-serif">{{s.v}}</span>
+          <span style="font-size: 12px; color: #5f5e5a; line-height: 1.3">{{s.k}}</span>
         </div>
       </sc-for>
+    </div>
+    <div style="background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 700">Archivar</h2>
+      <div style="display: flex; gap: 8px">
+        <button onClick="{{archIncorp}}" style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #1d1d1b; background: #1d1d1b; color: #fff; font-weight: 600">Incorporado</button>
+        <button onClick="{{archAband}}" style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #d9d6cc; background: #fff; color: #1d1d1b; font-weight: 600">Abandonado</button>
+      </div>
     </div>
   </div>
   </sc-if>
 
   <sc-if value="{{isHabitos}}" hint-placeholder-val="{{false}}">
   <div class="sc" style="flex-grow: 1; overflow-y: auto; padding: 20px 16px 20px; display: flex; flex-direction: column; gap: 12px">
+    <button onClick="{{back}}" style="align-self: flex-start; border: 0; background: transparent; padding: 4px 0; font-size: 15px; color: #5f5e5a">‹ Hoy</button>
     <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 28px; font-weight: 700">Hábitos</h1>
 
     <sc-if value="{{showMonth}}" hint-placeholder-val="{{true}}">
@@ -147,13 +166,11 @@ button{font:inherit;cursor:pointer;user-select:none}
   </div>
   </sc-if>
 
-  <nav style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #e3e1da; background: {{navBg}}; flex-shrink: 0">
-    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button onClick="{{t.go}}" style="border: 0; background: transparent; text-align: center; padding: 14px 0; font-size: 13px; color: {{t.c}}; font-weight: {{t.w}}">{{t.k}}</button></sc-for>
-  </nav>
+  <div style="height: 16px; background: {{navBg}}; flex-shrink: 0" aria-hidden="true"></div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"escenario":{"editor":"enum","options":["sin marcar","2 estrellas","3 estrellas (buen día)","4 estrellas (excelente)"],"default":"2 estrellas"},"casillas":{"editor":"enum","options":["tinta","violeta","ciruela"],"default":"tinta"},"pantalla":{"editor":"enum","options":["Hoy","Mes","Hábitos"],"default":"Hoy"},"$preview":{"width":390,"height":844}}'>
-var STARS = {"2026-11-16":[7,4],"2026-11-17":[7,4],"2026-11-18":[5,3],"2026-11-19":[7,4],"2026-11-20":[7,4],"2026-11-21":[6,3],"2026-11-22":[3,2],"2026-11-23":[5,3],"2026-11-24":[6,3],"2026-11-25":[5,3],"2026-11-26":[6,3],"2026-11-27":[6,3],"2026-11-28":[1,0],"2026-11-29":[3,2],"2026-11-30":[5,3],"2026-12-01":[6,3],"2026-12-02":[4,2],"2026-12-03":[6,3],"2026-12-04":[4,2],"2026-12-05":[4,2],"2026-12-06":[3,2],"2026-12-07":[4,2],"2026-12-08":[4,2],"2026-12-09":[4,2],"2026-12-10":[6,3],"2026-12-11":[5,3],"2026-12-12":[5,3],"2026-12-13":[3,2],"2026-12-14":[3,2],"2026-12-15":[0,0]};
+<script type="text/x-dc" data-dc-script data-props='{"escenario":{"editor":"enum","options":["sin marcar","2 estrellas","3 estrellas (buen día)","4 estrellas (excelente)"],"default":"3 estrellas (buen día)"},"pantalla":{"editor":"enum","options":["Hoy","Hábitos"],"default":"Hoy"},"$preview":{"width":390,"height":844}}'>
+var STARS = {"2026-01-01":[3,2],"2026-01-02":[6,3],"2026-01-03":[3,2],"2026-01-04":[3,2],"2026-01-05":[4,2],"2026-01-06":[4,2],"2026-01-07":[6,3],"2026-01-08":[4,2],"2026-01-09":[6,3],"2026-01-10":[4,2],"2026-01-11":[3,2],"2026-01-12":[6,3],"2026-01-13":[4,2],"2026-01-14":[6,3],"2026-01-15":[5,3],"2026-01-16":[6,3],"2026-01-17":[4,2],"2026-01-18":[3,2],"2026-01-19":[3,2],"2026-01-20":[3,2],"2026-01-21":[4,2],"2026-01-22":[4,2],"2026-01-23":[4,2],"2026-01-24":[2,1],"2026-01-25":[3,2],"2026-01-26":[2,1],"2026-01-27":[2,1],"2026-01-28":[2,1],"2026-01-29":[2,1],"2026-01-30":[4,2],"2026-01-31":[3,2],"2026-02-01":[1,0],"2026-02-02":[3,2],"2026-02-03":[1,0],"2026-02-04":[1,0],"2026-02-05":[4,2],"2026-02-06":[2,1],"2026-02-07":[2,1],"2026-02-08":[2,1],"2026-02-09":[2,1],"2026-02-10":[2,1],"2026-02-11":[2,1],"2026-02-12":[1,0],"2026-02-13":[1,0],"2026-02-14":[1,0],"2026-02-15":[1,0],"2026-02-16":[2,1],"2026-02-17":[1,0],"2026-02-18":[1,0],"2026-02-19":[1,0],"2026-02-20":[1,0],"2026-02-21":[0,0],"2026-02-22":[1,0],"2026-02-23":[5,3],"2026-02-24":[4,2],"2026-02-25":[4,2],"2026-02-26":[7,4],"2026-02-27":[4,2],"2026-02-28":[3,2],"2026-03-01":[4,2],"2026-03-02":[2,1],"2026-03-03":[3,2],"2026-03-04":[5,3],"2026-03-05":[3,2],"2026-03-06":[4,2],"2026-03-07":[4,2],"2026-03-08":[2,1],"2026-03-09":[5,3],"2026-03-10":[6,3],"2026-03-11":[5,3],"2026-03-12":[1,0],"2026-03-13":[2,1],"2026-03-14":[1,0],"2026-03-15":[2,1],"2026-03-16":[3,2],"2026-03-17":[3,2],"2026-03-18":[2,1],"2026-03-19":[2,1],"2026-03-20":[2,1],"2026-03-21":[0,0],"2026-03-22":[4,2],"2026-03-23":[3,2],"2026-03-24":[4,2],"2026-03-25":[4,2],"2026-03-26":[3,2],"2026-03-27":[3,2],"2026-03-28":[3,2],"2026-03-29":[1,0],"2026-03-30":[2,1],"2026-03-31":[5,3],"2026-04-01":[3,2],"2026-04-02":[6,3],"2026-04-03":[1,0],"2026-04-04":[1,0],"2026-04-05":[0,0],"2026-04-06":[4,2],"2026-04-07":[3,2],"2026-04-08":[5,3],"2026-04-09":[3,2],"2026-04-10":[5,3],"2026-04-11":[3,2],"2026-04-12":[1,0],"2026-04-13":[3,2],"2026-04-14":[6,3],"2026-04-15":[5,3],"2026-04-16":[1,0],"2026-04-17":[4,2],"2026-04-18":[1,0],"2026-04-19":[4,2],"2026-04-20":[2,1],"2026-04-21":[5,3],"2026-04-22":[6,3],"2026-04-23":[6,3],"2026-04-24":[4,2],"2026-04-25":[2,1],"2026-04-26":[2,1],"2026-04-27":[4,2],"2026-04-28":[4,2],"2026-04-29":[4,2],"2026-04-30":[4,2],"2026-05-01":[4,2],"2026-05-02":[2,1],"2026-05-03":[4,2],"2026-05-04":[4,2],"2026-05-05":[4,2],"2026-05-06":[4,2],"2026-05-07":[4,2],"2026-05-08":[5,3],"2026-05-09":[2,1],"2026-05-10":[1,0],"2026-05-11":[2,1],"2026-05-12":[1,0],"2026-05-13":[5,3],"2026-05-14":[4,2],"2026-05-15":[4,2],"2026-05-16":[2,1],"2026-05-17":[4,2],"2026-05-18":[3,2],"2026-05-19":[2,1],"2026-05-20":[2,1],"2026-05-21":[4,2],"2026-05-22":[4,2],"2026-05-23":[4,2],"2026-05-24":[2,1],"2026-05-25":[2,1],"2026-05-26":[2,1],"2026-05-27":[4,2],"2026-05-28":[4,2],"2026-05-29":[4,2],"2026-05-30":[4,2],"2026-05-31":[1,0],"2026-06-01":[3,2],"2026-06-02":[3,2],"2026-06-03":[5,3],"2026-06-04":[6,3],"2026-06-05":[6,3],"2026-06-06":[6,3],"2026-06-07":[2,1],"2026-06-08":[6,3],"2026-06-09":[2,1],"2026-06-10":[4,2],"2026-06-11":[4,2],"2026-06-12":[4,2],"2026-06-13":[4,2],"2026-06-14":[3,2],"2026-06-15":[4,2],"2026-06-16":[4,2],"2026-06-17":[4,2],"2026-06-18":[2,1],"2026-06-19":[4,2],"2026-06-20":[4,2],"2026-06-21":[4,2],"2026-06-22":[0,0],"2026-06-23":[1,0],"2026-06-24":[2,1],"2026-06-25":[4,2],"2026-06-26":[2,1],"2026-06-27":[3,2],"2026-06-28":[3,2],"2026-06-29":[3,2],"2026-06-30":[2,1],"2026-07-01":[2,1],"2026-07-02":[2,1],"2026-07-03":[2,1],"2026-07-04":[3,2],"2026-07-05":[3,2],"2026-07-06":[6,3],"2026-07-07":[3,2],"2026-07-08":[5,3],"2026-07-09":[2,1],"2026-07-10":[1,0],"2026-07-11":[5,3],"2026-07-12":[4,2],"2026-07-13":[4,2],"2026-07-14":[4,2],"2026-07-15":[3,2],"2026-07-16":[4,2],"2026-07-17":[4,2],"2026-07-18":[1,0],"2026-07-19":[3,2],"2026-07-20":[4,2],"2026-07-21":[4,2],"2026-07-22":[4,2],"2026-07-23":[3,2],"2026-07-24":[3,2],"2026-07-25":[3,2],"2026-07-26":[2,1],"2026-07-27":[2,1],"2026-07-28":[4,2],"2026-07-29":[1,0],"2026-07-30":[4,2],"2026-07-31":[3,2],"2026-08-01":[1,0],"2026-08-02":[3,2],"2026-08-03":[3,2],"2026-08-04":[4,2],"2026-08-05":[5,3],"2026-08-06":[4,2],"2026-08-07":[2,1],"2026-08-08":[2,1],"2026-08-09":[4,2],"2026-08-10":[3,2],"2026-08-11":[3,2],"2026-08-12":[4,2],"2026-08-13":[3,2],"2026-08-14":[3,2],"2026-08-15":[0,0],"2026-08-16":[3,2],"2026-08-17":[3,2],"2026-08-18":[3,2],"2026-08-19":[4,2],"2026-08-20":[4,2],"2026-08-21":[3,2],"2026-08-22":[4,2],"2026-08-23":[4,2],"2026-08-24":[3,2],"2026-08-25":[4,2],"2026-08-26":[3,2],"2026-08-27":[3,2],"2026-08-28":[3,2],"2026-08-29":[0,0],"2026-08-30":[3,2],"2026-08-31":[4,2],"2026-09-01":[3,2],"2026-09-02":[2,1],"2026-09-03":[3,2],"2026-09-04":[4,2],"2026-09-05":[2,1],"2026-09-06":[3,2],"2026-09-07":[4,2],"2026-09-08":[3,2],"2026-09-09":[4,2],"2026-09-10":[4,2],"2026-09-11":[3,2],"2026-09-12":[4,2],"2026-09-13":[3,2],"2026-09-14":[4,2],"2026-09-15":[4,2],"2026-09-16":[4,2],"2026-09-17":[4,2],"2026-09-18":[4,2],"2026-09-19":[1,0],"2026-09-20":[4,2],"2026-09-21":[7,4],"2026-09-22":[4,2],"2026-09-23":[5,3],"2026-09-24":[7,4],"2026-09-25":[7,4],"2026-09-26":[6,3],"2026-09-27":[4,2],"2026-09-28":[7,4],"2026-09-29":[7,4],"2026-09-30":[4,2],"2026-10-01":[7,4],"2026-10-02":[7,4],"2026-10-03":[0,0],"2026-10-04":[3,2],"2026-10-05":[2,1],"2026-10-06":[4,2],"2026-10-07":[1,0],"2026-10-08":[3,2],"2026-10-09":[6,3],"2026-10-10":[1,0],"2026-10-11":[2,1],"2026-10-12":[3,2],"2026-10-13":[4,2],"2026-10-14":[3,2],"2026-10-15":[4,2],"2026-10-16":[3,2],"2026-10-17":[2,1],"2026-10-18":[0,0],"2026-10-19":[3,2],"2026-10-20":[2,1],"2026-10-21":[5,3],"2026-10-22":[4,2],"2026-10-23":[3,2],"2026-10-24":[4,2],"2026-10-25":[2,1],"2026-10-26":[4,2],"2026-10-27":[6,3],"2026-10-28":[6,3],"2026-10-29":[4,2],"2026-10-30":[3,2],"2026-10-31":[6,3],"2026-11-01":[5,3],"2026-11-02":[6,3],"2026-11-03":[6,3],"2026-11-04":[6,3],"2026-11-05":[7,4],"2026-11-06":[6,3],"2026-11-07":[6,3],"2026-11-08":[5,3],"2026-11-09":[4,2],"2026-11-10":[5,3],"2026-11-11":[7,4],"2026-11-12":[6,3],"2026-11-13":[7,4],"2026-11-14":[5,3],"2026-11-15":[0,0],"2026-11-16":[7,4],"2026-11-17":[7,4],"2026-11-18":[5,3],"2026-11-19":[7,4],"2026-11-20":[7,4],"2026-11-21":[6,3],"2026-11-22":[3,2],"2026-11-23":[5,3],"2026-11-24":[6,3],"2026-11-25":[5,3],"2026-11-26":[6,3],"2026-11-27":[6,3],"2026-11-28":[1,0],"2026-11-29":[3,2],"2026-11-30":[5,3],"2026-12-01":[6,3],"2026-12-02":[4,2],"2026-12-03":[6,3],"2026-12-04":[4,2],"2026-12-05":[4,2],"2026-12-06":[3,2],"2026-12-07":[4,2],"2026-12-08":[4,2],"2026-12-09":[4,2],"2026-12-10":[6,3],"2026-12-11":[5,3],"2026-12-12":[5,3],"2026-12-13":[3,2],"2026-12-14":[3,2],"2026-12-15":[0,0]};
 var YEAR = {"dias":349,"sentadillas":47,"bici":23,"pasos":248,"malasana":64,"lectura":214,"sinpan":260,"yoga":31,"ruido":29,"despacio":2};
 var FOCOS = [
   { id: 'sentadillas', name: 'Sentadillas', sub: '21' },
@@ -184,7 +201,9 @@ var LV = [
   { bg: '#2a8bd6', fg: '#ffffff' }
 ];
 var NOMBRES = ['sin tracción', 'en marcha', 'bien', 'buen día', 'excelente'];
-var HECHO = { 'tinta': '#1d1d1b', 'violeta': '#6b4fc4', 'ciruela': '#a8456b' };
+var HECHO = { bg: '#bfe3cf', border: '#8cc9a8' };
+var MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+var HOY = '2026-12-16';
 var MOUTHS = [
   { d: 'M13 27 H27', fill: 'none' },
   { d: 'M13 28 Q20 23 27 28', fill: 'none' },
@@ -204,40 +223,53 @@ class Component extends DCLogic {
     var self = this, scen = this.props.escenario ?? '3 estrellas (buen día)', pant = this.props.pantalla ?? 'Hoy';
     var key = scen + '|' + pant;
     var s = this.state.key === key ? this.state : { key: key, done: (SCEN[scen] || []).slice(), screen: pant, month: false, kept: false, ask: { med: 'ask', chi: 'ask' }, answers: 0, arch: [] };
-    var done = s.done, skip = s.skip || [];
+    var done = s.done, skip = s.skip || [], gone = s.gone || [], mOff = s.mOff || 0, detail = s.detail || '';
+    var focosV = FOCOS.filter(function (f) { return gone.indexOf(f.id) < 0; }), extrasV = EXTRAS.filter(function (f) { return gone.indexOf(f.id) < 0; });
     var save = function (patch) { self.setState(Object.assign({}, s, patch, { key: key })); };
-    var nF = FOCOS.filter(function (f) { return done.indexOf(f.id) >= 0; }).length;
-    var nE = EXTRAS.filter(function (f) { return done.indexOf(f.id) >= 0; }).length;
+    var nF = focosV.filter(function (f) { return done.indexOf(f.id) >= 0; }).length;
+    var nE = extrasV.filter(function (f) { return done.indexOf(f.id) >= 0; }).length;
     var cF = Math.min(2, nF), cE = Math.min(3, nE), pts = 2 * cF + cE, ns = starsOf(pts);
+    var pressed = false;
     var tile = function (it) {
       var on = done.indexOf(it.id) >= 0, sk = skip.indexOf(it.id) >= 0, n = (YEAR[it.id] || 0) + (on ? 1 : 0), dias = YEAR.dias + (on ? 1 : 0);
       var line = [it.sub, Math.round(100 * n / dias) + '% - ' + n].filter(Boolean).join(' / ');
       return { name: it.name, sub: line, subOp: on ? '1' : '0.85', isOk: on, isSkip: sk,
-        bg: on ? hecho : sk ? '#ece9e1' : '#ffffff', fg: on ? '#ffffff' : sk ? '#5f5e5a' : '#1d1d1b',
-        border: on ? '1px solid ' + hecho : sk ? '1px dashed #b9b6ab' : '1px solid #e3e1da',
-        aria: it.name + (on ? ': hecho' : sk ? ': salteado' : ': sin marcar'),
+        bg: on ? HECHO.bg : sk ? '#ece9e1' : '#ffffff', fg: on ? '#1d1d1b' : sk ? '#5f5e5a' : '#1d1d1b',
+        border: on ? '1px solid ' + HECHO.border : sk ? '1px dashed #b9b6ab' : '1px solid #e3e1da',
+        aria: it.name + (on ? ': hecho' : sk ? ': salteado' : ': sin marcar') + '. Mantener apretado para ver el detalle',
+        down: function () { self._lpFired = false; clearTimeout(self._lp); self._lp = setTimeout(function () { self._lpFired = true; save({ detail: it.id }); }, 500); },
+        up: function () { clearTimeout(self._lp); },
+        open: function () { save({ detail: it.id }); },
         tap: function () {
+          if (self._lpFired) { self._lpFired = false; return; }
           var d2 = done.filter(function (x) { return x !== it.id; }), s2 = skip.filter(function (x) { return x !== it.id; });
           if (!on && !sk) d2 = d2.concat([it.id]); else if (on) s2 = s2.concat([it.id]);
           save({ done: d2, skip: s2 });
         } };
     };
-    var hecho = HECHO[this.props.casillas ?? 'tinta'] || HECHO['tinta']; var lv = LV[ns];
+    var lv = LV[ns];
     var total = HABS.reduce(function (a, h) { return a + (YEAR[h] || 0); }, 0);
     var good = 0, cnt = 0; Object.keys(STARS).forEach(function (k) { cnt++; if (STARS[k][1] >= 3) good++; });
+    var DONE_TODAY_GOOD = ns >= 3 ? 1 : 0;
     var best = HABS.slice().sort(function (a, b) { return YEAR[b] - YEAR[a]; })[0];
     var stats = [
       { v: total.toLocaleString('es-AR'), k: 'veces en el año, sumando todos los hábitos' },
       { v: Math.round(100 * total / (HABS.length * YEAR.dias)) + '%', k: 'valor general: promedio de los 9 hábitos' },
-      { v: good + ' de ' + cnt, k: 'días verdes o celestes, últimos 30' },
+      { v: String(good + DONE_TODAY_GOOD), k: 'días verdes o celestes en el año' },
       { v: NAMES[best], k: 'el más constante: ' + Math.round(100 * YEAR[best] / YEAR.dias) + '% del año' }
     ];
-    var monthCells = [{ d: '', bg: 'transparent', border: '1px solid transparent', fg: '#1d1d1b', w: '400' }];
-    for (var md = 1; md <= 31; md++) {
-      if (md < 16) { var mv = STARS['2026-12-' + (md < 10 ? '0' : '') + md] || [0, 0]; monthCells.push({ d: String(md), bg: LV[mv[1]].bg, border: '1px solid ' + LV[mv[1]].bg, fg: LV[mv[1]].fg, w: '400' }); }
-      else if (md === 16) monthCells.push({ d: '16', bg: lv.bg, border: '2px solid #1d1d1b', fg: lv.fg, w: '700' });
+    var mBase = 11 + mOff, my = 2026 + Math.floor(mBase / 12), mm = ((mBase % 12) + 12) % 12;
+    var first = new Date(Date.UTC(my, mm, 1)), ndays = new Date(Date.UTC(my, mm + 1, 0)).getUTCDate(), lead = (first.getUTCDay() + 6) % 7;
+    var monthCells = []; for (var li = 0; li < lead; li++) monthCells.push({ d: '', bg: 'transparent', border: '1px solid transparent', fg: '#1d1d1b', w: '400' });
+    for (var md = 1; md <= ndays; md++) {
+      var iso2 = my + '-' + (mm + 1 < 10 ? '0' : '') + (mm + 1) + '-' + (md < 10 ? '0' : '') + md, mv = STARS[iso2];
+      if (iso2 === HOY) monthCells.push({ d: String(md), bg: lv.bg, border: '2px solid #1d1d1b', fg: lv.fg, w: '700' });
+      else if (mv) monthCells.push({ d: String(md), bg: LV[mv[1]].bg, border: '1px solid ' + LV[mv[1]].bg, fg: LV[mv[1]].fg, w: '400' });
       else monthCells.push({ d: String(md), bg: 'transparent', border: '1px dashed #e3e1da', fg: '#8c8a83', w: '400' });
     }
+    var dItem = FOCOS.concat(EXTRAS).filter(function (x) { return x.id === detail; })[0], dIsFoco = !!FOCOS.filter(function (x) { return x.id === detail; })[0];
+    var dn = dItem ? (YEAR[dItem.id] || 0) : 0;
+    var archive = function (why) { return function () { save({ gone: gone.concat([detail]), arch: arch.concat([{ name: dItem.name, why: why }]), detail: '' }); }; };
     var arch = s.arch;
     var asks = [
       { id: 'med', name: 'Meditation', n: '8 semanas' },
@@ -250,25 +282,23 @@ class Component extends DCLogic {
         incorp: function () { var ask = Object.assign({}, s.ask); ask[a.id] = 'done'; save({ ask: ask, arch: arch.concat([{ name: a.name, why: 'incorporado' }]) }); },
         aband: function () { var ask = Object.assign({}, s.ask); ask[a.id] = 'done'; save({ ask: ask, arch: arch.concat([{ name: a.name, why: 'abandonado' }]) }); } };
     });
-    var cal = []; var d0 = new Date(Date.UTC(2026, 10, 16));
-    for (var i = 0; i < 35; i++) {
-      var dt = new Date(d0.getTime() + i * 864e5), iso = dt.toISOString().slice(0, 10), v = STARS[iso];
-      if (!v) { cal.push({ d: i < 30 ? String(dt.getUTCDate()) : '', bg: 'transparent', border: '1px dashed #e3e1da', fg: '#5f5e5a' }); continue; }
-      var n = v[1];
-      cal.push({ d: String(dt.getUTCDate()), bg: LV[n].bg, border: '1px solid ' + LV[n].bg, fg: LV[n].fg });
-    }
-    var nav = [['Hoy', 'Hoy'], ['Mes', 'Mes'], ['Hábitos', 'Hábitos']].map(function (k) { var on = s.screen === k[0]; return { k: k[1], c: lv.fg, w: on ? '700' : '400', go: function () { save({ screen: k[0] }); } }; });
     return {
-      isHoy: s.screen === 'Hoy', isMes: s.screen === 'Mes', isHabitos: s.screen === 'Hábitos',
+      isHoy: s.screen === 'Hoy' && !detail, isDetalle: !!detail, isHabitos: s.screen === 'Hábitos' && !detail,
+      goHabitos: function () { save({ screen: 'Hábitos' }); }, back: function () { save({ screen: 'Hoy', detail: '' }); },
+      hasAsk: asks.length > 0 || (!s.kept && !s.month),
+      monthTitle: MESES[mm] + ' ' + my, prevMonth: function () { if (mOff > -11) save({ mOff: mOff - 1 }); }, nextMonth: function () { if (mOff < 0) save({ mOff: mOff + 1 }); }, thisMonth: function () { save({ mOff: 0 }); },
+      prevColor: mOff > -11 ? '#1d1d1b' : '#c9c6bb', nextColor: mOff < 0 ? '#1d1d1b' : '#c9c6bb',
+      dName: dItem ? dItem.name : '', dRole: dIsFoco ? 'Foco' : 'Extra', archIncorp: archive('incorporado'), archAband: archive('abandonado'),
+      dStats: dItem ? [{ v: String(dn), k: 'veces en el año' }, { v: Math.round(100 * dn / YEAR.dias) + '%', k: 'del año' }] : [],
       pts: pts, level: ns, rowBg: 'transparent', rowFg: '#1d1d1b', navBg: lv.bg, dayAria: 'Hoy: ' + NOMBRES[ns], stats: stats,
-      focos: FOCOS.map(tile), extras: EXTRAS.map(tile),
-      dows: DOWS, cal: cal, monthCells: monthCells, faceBg: lv.bg, mouth: MOUTHS[ns].d, mouthFill: MOUTHS[ns].fill,
+      focos: focosV.map(tile), extras: extrasV.map(tile),
+      dows: DOWS, monthCells: monthCells, faceBg: lv.bg, mouth: MOUTHS[ns].d, mouthFill: MOUTHS[ns].fill,
       showMonth: !s.kept && !s.month, monthDone: s.kept || s.month, monthMsg: s.kept ? 'Seguís con los mismos focos en enero.' : 'Elegí los focos del mes (en la app, ahí se cambian).',
       keepFocos: function () { save({ kept: true }); }, changeFocos: function () { save({ month: true }); },
       asks: asks, answers: s.answers === 0 ? '' : 'Respondiste ' + s.answers + (s.answers === 1 ? ' vez' : ' veces') + ' a "¿lo soltás?".',
-      roleFocos: FOCOS.map(function (f) { return f.name; }), roleExtras: EXTRAS.map(function (f) { return f.name; }),
+      roleFocos: focosV.map(function (f) { return f.name; }), roleExtras: extrasV.map(function (f) { return f.name; }),
       archived: [{ name: 'No Azúcar++', why: 'incorporado' }, { name: 'Ayuno >12h', why: 'incorporado' }, { name: 'Kettlebell', why: 'abandonado' }].concat(arch),
-      tabs: nav
+      noop: 0
     };
   }
 }
