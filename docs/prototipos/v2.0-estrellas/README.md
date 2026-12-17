@@ -105,7 +105,7 @@ La tarjeta "Últimos 12 meses" muestra una columna por mes (meses en el eje hori
 
 ## Plan del día, avisos y sorpresa (propuesta, 2026-12-17)
 - **Plan:** tarjeta "Propuesta para llegar a verde hoy" arriba de los focos; no aparece si el día ya está en verde. Propone 2 focos y 3 extras, los de mayor tasa ese día de la semana según el historial de Loop (21-sep a 14-dic, `plan.json`). Los domingos (días buenos por debajo de 40%) propone algo suave que apunta a amarillo. Los hábitos hechos se tiñen de verde y el check va a la derecha del nombre. No es una lista de tareas: dice "cualquier combinación de 5 puntos sirve".
-- **Avisarme:** interruptor apagado por defecto, con su explicación siempre visible. Hasta 2 avisos por día (9:00 y 18:00); se apagan solos si se ignoran 3 veces seguidas.
+- **Avisarme:** interruptor apagado por defecto, con su explicación siempre visible. Texto: "Hasta 2 avisos por día, a las 9:00 y a las 18:00." (la regla de apagarse solos tras 3 ignorados queda en la lógica, sin texto).
 - **Sorpresa:** se sacó por ahora (decisión del dueño, 2026-12-17).
 - **Tweaks:** plan (con/sin) y día del plan (para ver jueves o domingo).
 - **Límite:** el día de la semana describe pero no predice mejor que el promedio (acierta 40 de 85 contra 44 de "siempre lo mismo"). Por eso el plan se presenta como camino probable, no como pronóstico. Se medirá con semanas alternadas (con plan, sin plan).
