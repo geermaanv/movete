@@ -202,7 +202,7 @@ export function applyText(state: AppState, text: string, today: string, now: Dat
       const cur = state.exercises[e.id]?.dailyTarget ?? e.initialDailyTarget;
       // El objetivo de un ejercicio del catálogo solo se baja o se mantiene a mano; sube por la progresión semanal
       // (si no, guardando varias veces se podría subir sin límite).
-      if (p.target !== undefined && p.target > cur) errors.push({ line: p.line, msg: `${e.short} sube solo, de a poco, si pudiste hablar y la técnica fue limpia. A mano se puede bajar (ahora está en ${cur}).` });
+      if (p.target !== undefined && p.target > cur) errors.push({ line: p.line, msg: `${e.short} sube solo, de a poco, si la técnica fue limpia y no costó. A mano se puede bajar (ahora está en ${cur}).` });
     } else if (p.id.startsWith('h:')) {
       if (!state.habits.some((h) => habitItemId(h.id) === p.id)) errors.push({ line: p.line, msg: `No existe [${p.id}]. Para uno nuevo, escribilo sin corchetes.` });
     } else errors.push({ line: p.line, msg: `No reconozco [${p.id}].` });

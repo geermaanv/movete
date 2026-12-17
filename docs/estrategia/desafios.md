@@ -22,16 +22,13 @@ Revisión crítica de `movete-como-startup.md` y de las decisiones de la app, es
 
 1. **Retención antes que todo.** Si 4 de 10 no siguen a las 4 semanas, ningún modelo de negocio importa.
 2. **Distribución en Android por APK** es una barrera para cualquier persona que no sea el dueño. Las tiendas tienen requisitos propios [verificar].
-3. **Capacidad de una sola persona:** soporte, entrevistas, privacidad, revisión médica. "Dos semanas" ignora el costo de conseguir y entrevistar usuarios.
+3. **Capacidad de una sola persona:** soporte, entrevistas, privacidad. "Dos semanas" ignora el costo de conseguir y entrevistar usuarios.
 4. **Monetización sin evidencia:** ninguna hipótesis de pago fue probada.
 5. **Competencia:** no se comparó con alternativas en detalle fuera de la investigación de mecánicas de curiosidad (`docs/investigacion/`). Falta una comparación por segmento B.
 
-## 4. Desafíos a la parte médica y legal
+## 4. (Sección retirada)
 
-1. **Catálogo sin revisión profesional**, incluso para el usuario 0. Para terceros, el riesgo es mayor.
-2. **Qué cuenta como consejo médico** depende del país y de lo que se prometa [verificar con un profesional].
-3. **Los topes del editor** (incremento máximo, objetivo sin saltos) protegen contra errores de tipeo, pero no sustituyen una revisión clínica.
-4. **Poder hablar mientras te movés** es una regla práctica; no está validada por el equipo médico del usuario.
+El dueño decidió que la condición médica solo sirve para elegir ejercicios y no entra en el diseño ni en la estrategia.
 
 ## 5. Qué la falsificaría (escribir antes de empezar)
 
@@ -46,7 +43,7 @@ Completar con números antes de la primera prueba con usuarios:
 
 1. Retención típica de apps de hábitos y de salud a 4 semanas, y qué funciona para sostenerla.
 2. Evidencia sobre rachas: cuándo ayudan, cuándo perjudican, y qué pasa al romperlas.
-3. Requisitos de Google Play para publicar una app nueva (pruebas cerradas, políticas de salud).
+3. Requisitos de Google Play para publicar una app nueva (pruebas cerradas).
 4. Regulación de apps de ejercicio para personas con condiciones cardíacas en Argentina y, si se amplía, en EE. UU. y la Unión Europea.
 5. Comparación de alternativas para el segmento B (pausas activas, micro-ejercicio, postura).
 6. Evidencia de micro-ejercicio ("exercise snacks") en mayores de 45 (ya hay una base en `docs/investigacion/`).
@@ -65,5 +62,3 @@ Detalle y límites en `docs/investigacion/notas/verificacion_estrategia.md`.
 2. **La evidencia de micro-ejercicio es de bloques cortos repetidos en el día, y la app los dejó de empujar.** Hoy hay un tablero diario y un aviso a la noche. Si el valor real está en varios bloques por día, el producto debería ayudar a que ocurran, no solo a registrarlos. Hay que decidir si movete es un registro de hábitos (mercado saturado) o un coach de micro-movimiento (la evidencia lo respalda). La estrategia actual mezcla las dos cosas.
 3. **La meta de retención era poco realista y mal comparada.** El mercado retiene 3 a 8% a los 30 días (medida de instalaciones masivas). Para un grupo reclutado, la señal útil es otra: cuántos siguen usándola a la semana 4 sin que se les insista. Fijar el umbral después de las primeras entrevistas, no antes, y no compararlo con el mercado.
 4. **Publicar en Google Play exige 12 personas durante 14 días seguidos** (cuentas personales nuevas). Es un obstáculo, pero también es el primer grupo de usuarios: conviene reclutar 15 a 20 para no quedar debajo de 12.
-5. **La parte regulatoria sigue abierta.** Con lo leído no se puede afirmar ni descartar que una app para personas con una condición cardíaca caiga bajo normas de software médico. Hasta tener una opinión profesional: no apuntar al segmento A, no afirmar beneficios sobre ninguna enfermedad, y usar el segmento B con lenguaje de bienestar general.
-6. **Ninguna evidencia cubre una aorta dilatada.** Los estudios incluyen subir escaleras y otras tareas que no son aptas para el usuario 0. Lo que la app dice de seguridad viene de las guías médicas citadas en `DISEÑO.md`, no de estos estudios.

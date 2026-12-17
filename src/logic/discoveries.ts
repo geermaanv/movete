@@ -106,12 +106,11 @@ export function computeDiscoveries(state: AppState, now: Date): Discovery[] {
   // 6. Técnica
   if (state.logs.length >= 5) {
     const clean = state.logs.filter((l) => l.technique === 'limpia').length;
-    const talk = state.logs.filter((l) => l.canTalk).length;
     out.push({
       id: 'tecnica',
       teaser: 'Cómo te movés',
       title: 'Técnica',
-      text: `${pct(clean, state.logs.length)}% de tus snacks con técnica limpia y ${pct(talk, state.logs.length)}% pudiendo hablar.`,
+      text: `${pct(clean, state.logs.length)}% de tus snacks con técnica limpia.`,
       weight: 1,
     });
   }

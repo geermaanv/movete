@@ -320,13 +320,13 @@ export function habitStrength(days: Set<string>, now: Date, lookback = 120): num
 export const MIN_DAYS_MET = 4;
 
 /**
- * +incremento: ≥4 días con el objetivo cumplido, siempre "pude hablar", técnica limpia y nada "costó".
- * −2 incrementos: 2 o más series sin poder hablar o que costaron. Si no, se mantiene.
+ * +incremento: ≥4 días con el objetivo cumplido, técnica limpia y nada "costó".
+ * −2 incrementos: 2 o más series que costaron. Si no, se mantiene.
  */
 export function evaluateExercise(logs: SnackLog[], exerciseId: string, target: number, weekStart: Date, inc = EXERCISE_BY_ID[exerciseId].weeklyIncrement): { to: number; reason: string } {
   const keys = weekDays(weekStart);
   const weekLogs = logs.filter((l) => keys.includes(l.date) && l.sets.some((s) => s.exerciseId === exerciseId));
-  const bad = weekLogs.filter((l) => !l.canTalk || l.effort === 'costo').length;
+  const bad = weekLogs.filter((l) => l.effort === 'costo').length;
   const regular = weekLogs.filter((l) => l.technique === 'regular').length;
   const daysMet = keys.filter((k) => {
     let sum = 0;
@@ -335,7 +335,7 @@ export function evaluateExercise(logs: SnackLog[], exerciseId: string, target: n
   }).length;
 
   if (bad >= 2) {
-    return { to: Math.max(Math.max(1, inc), target - 2 * inc), reason: `${bad} series costaron o sin poder hablar: retrocede` };
+    return { to: Math.max(Math.max(1, inc), target - 2 * inc), reason: `${bad} series costaron: retrocede` };
   }
   if (bad === 0 && regular === 0 && daysMet >= MIN_DAYS_MET) {
     return { to: target + inc, reason: `${daysMet} días cumplidos con técnica limpia` };

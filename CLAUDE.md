@@ -4,7 +4,7 @@ App Android personal de movimiento y hábitos (Expo / React Native). Estado y ho
 
 ## Restricciones que no se negocian
 
-- **Médica (aorta dilatada):** sin carga externa, sin aguantar el aire ni pujar, sin HIIT, sin isométricos exigentes. Hay que poder hablar mientras se hace. El catálogo está pendiente de revisión por el cardiólogo. Los ejercicios no se hacen más difíciles con peso: progresan por técnica y repeticiones.
+- **Catálogo:** los ejercicios no usan equipamiento ni peso, se hacen con ropa de calle y progresan por técnica y repeticiones. Es un criterio para elegir qué ejercicios entran; no condiciona el funcionamiento de la app.
 - **Tono:** sin "pendiente", "te falta" ni obligación. Sin mensajes de reentrada ("¡Volviste!"). Sin rachas. El incentivo es ver todo verde.
 - **Datos y fuentes:** solo datos con fuente verificada (`docs/investigacion/`). Lo observacional se dice "se asocia con". Lo no verificado no entra.
 - **Privacidad:** todo se guarda en el teléfono. Nada personal sale sin consentimiento.
@@ -30,7 +30,7 @@ App Android personal de movimiento y hábitos (Expo / React Native). Estado y ho
 - Citar solo fuentes leídas en la sesión; marcar incertidumbre.
 - Sin "——" como separador.
 
-## Límites de seguridad en el código
+## Límites en el código
 
-- Los ejercicios son solo los del catálogo (`src/data/exercises.ts`). El editor de texto (`src/logic/catalogo.ts`) no permite cambiar unidad, respiración ni técnica, limita el incremento a 2 veces el del catálogo y no deja subir el objetivo a mano (solo bajar).
-- La progresión semanal solo sube si se pudo hablar y la técnica fue limpia.
+- Los ejercicios son solo los del catálogo (`src/data/exercises.ts`). El editor de texto (`src/logic/catalogo.ts`) no permite cambiar unidad ni técnica, limita el incremento a 2 veces el del catálogo y no deja subir el objetivo a mano (solo bajar).
+- La progresión semanal solo sube si la técnica fue limpia y no costó.

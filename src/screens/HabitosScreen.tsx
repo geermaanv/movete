@@ -97,7 +97,7 @@ export function HabitosScreen({ now }: { now: Date }) {
         <Button title="Compartir texto" onPress={() => shareFile('habitos', 'txt', text).catch(() => {})} />
       </View>
       <Text style={[s.muted, { marginTop: 10 }]}>
-        Los ejercicios del catálogo suben solos si pudiste hablar y la técnica fue limpia: a mano solo se pueden bajar. Un hábito nuevo con cantidad no es del catálogo y no tiene revisión de seguridad: cuidá lo que escribís. Para pegar un texto editado en la Mac: copialo y pegalo acá.
+        Los ejercicios del catálogo suben solos si la técnica fue limpia y no costó: a mano solo se pueden bajar. Un hábito nuevo con cantidad no es del catálogo y no tiene revisión de seguridad: cuidá lo que escribís. Para pegar un texto editado en la Mac: copialo y pegalo acá.
       </Text>
     </ScrollView>
   );

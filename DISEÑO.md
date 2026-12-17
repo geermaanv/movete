@@ -4,7 +4,7 @@ App personal (Android) de movimiento diario en "snacks" de 2–4 minutos dispara
 
 ## Restricciones
 
-- **Médicas (aorta dilatada).** Sin carga externa. Nada de aguantar el aire ni pujar (Valsalva), nada de HIIT ni de sostenidas isométricas exigentes. Hay que poder hablar durante el ejercicio. Fuentes: UW Medicine *Living with an Aortic Aneurysm or Dissection* (07-2024); John Ritter Foundation *Safe weight limits*. El catálogo está pendiente de revisión por el cardiólogo y la app permite bloquear ejercicios.
+- **Catálogo.** Los ejercicios no usan equipamiento ni peso y se hacen con ropa de calle. Es un criterio para elegir ejercicios, no una regla de funcionamiento de la app.
 - **Prácticas.** Sin equipamiento y con ropa de calle: solo pared, silla, marco de puerta o escalón.
 - **Objetivos.** Malasana, postura (hombros adelantados), glúteos y sentadillas, y mantener pecho, dorsales y bíceps.
 
@@ -12,7 +12,7 @@ App personal (Android) de movimiento diario en "snacks" de 2–4 minutos dispara
 
 - Hoy es un **tablero de 3 columnas** con una casilla por ejercicio activo y por hábito (3×3, 3×4 o 3×5 según la lista). Ejercicios primero.
 - Cada casilla es binaria, como en Loop. Tocar cicla: **vacío → hecho (verde) → no → salteado → vacío**. Salteado no cuenta en contra (no entra en "N de M" ni en el puntaje).
-- Sin contar repeticiones: un ejercicio "hecho" guarda un snack con el objetivo del día (21 sentadillas), así la progresión semanal sigue funcionando. En el detalle se puede indicar, opcional, si costó, si no pudiste hablar o si la técnica fue regular: con eso el objetivo no sube.
+- Sin contar repeticiones: un ejercicio "hecho" guarda un snack con el objetivo del día (21 sentadillas), así la progresión semanal sigue funcionando. En el detalle se puede indicar, opcional, si costó o si la técnica fue regular: con eso el objetivo no sube.
 - **Incentivo: ver todo verde.** Arriba solo el contador "N de M" (desde la v1.4, sin barra). Sin rachas: un día malo no rompe nada. Si no queda nada vacío pero hay algún "no": "Día cerrado".
 - Sin textos de reentrada ni "pendiente".
 - **Mantener apretado** abre el detalle: estado del día, cómo se hace (3 líneas), qué tener en cuenta, dato tuyo (día de la semana que mejor te sale), puntaje estilo Loop (m = 0,5^(1/13)), últimos 30 días, total, calendario de 18 semanas (tocar un día lo corrige) y progresión.
@@ -35,7 +35,7 @@ Sin pan: sí/no, alimentación                       [h:…]
 - Hacer o evitar lo dice el nombre ("Sin pan", "Con yogur"): verde = cumplí lo que dice el nombre.
 - `[id]` lo pone la app: renombrar no pierde historia. Línea sin `[ ]` = hábito nuevo. `#` adelante o línea borrada = archivado (hábito) o desactivado (ejercicio); nunca se borra historia. Sacar el `#` de un ejercicio lo activa (como el interruptor que había en Ajustes).
 - Al guardar se valida todo; con un error no se guarda nada y se indica la línea.
-- Seguridad (aorta): los ejercicios son solo los del catálogo, con respiración y técnica fijas (el "cómo se hace" se puede reescribir). Unidad fija del catálogo. Incremento como mucho 2× el del catálogo; el objetivo de un ejercicio no se puede subir a mano (solo bajar): sube por la progresión. Un hábito nuevo con cantidad no pasa por el catálogo y no tiene revisión de seguridad. La progresión sigue exigiendo poder hablar y técnica limpia. Sin incremento escrito, no sube.
+- Límites del editor: los ejercicios son solo los del catálogo, con técnica fija (el "cómo se hace" se puede reescribir). Unidad fija del catálogo. Incremento como mucho 2× el del catálogo; el objetivo de un ejercicio no se puede subir a mano (solo bajar): sube por la progresión. Un hábito nuevo con cantidad no pasa por el catálogo. La progresión exige técnica limpia y que no haya costado. Sin incremento escrito, no sube.
 - Hábitos numéricos con incremento: suben si la semana anterior se cumplió al menos 4 días (`MIN_DAYS_MET`).
 - La casilla muestra la cantidad del hábito numérico ("8000 pasos").
 
@@ -68,9 +68,9 @@ Lógica en `src/logic/motivacion.ts`; datos con fuente en `src/data/motivacion.t
 
 ## Progresión: técnica y repeticiones, nunca peso
 
-- Cada ejercicio tiene niveles de técnica (rango, control, alineación, respiración) que se autoevalúan con un toque.
-- +1 repetición por semana (o +5–10 s) si la semana anterior cumple tres condiciones: al menos 4 días con el objetivo cumplido, siempre "pude hablar" y técnica limpia.
-- Si 2 o más series costaron o no pudiste hablar, retrocede 2 incrementos.
+- Cada ejercicio tiene niveles de técnica (rango, control, alineación) que se autoevalúan con un toque.
+- +1 repetición por semana (o +5–10 s) si la semana anterior cumple tres condiciones: al menos 4 días con el objetivo cumplido, técnica limpia y nada que haya costado.
+- Si 2 o más series costaron, retrocede 2 incrementos.
 - Techo por serie: al llegarlo, el objetivo se reparte en más snacks. Nunca se pasa a una variante con más carga.
 
 ## Motivación (según el análisis del historial de Loop Habits)
@@ -125,7 +125,7 @@ Mecanismos:
 
 Basado en el informe `Hábitos por curiosidad para movete`: la curiosidad sirve como gancho pero se gasta en semanas, y nadie midió la dosis de avisos ni el efecto de posponer. En vez de adivinar, la app prueba con vos.
 
-**Regla de seguridad:** los experimentos solo tocan la motivación (avisos, intervalo, mosaico). Nunca la carga, las repeticiones máximas ni la progresión.
+**Regla:** los experimentos solo tocan la motivación (avisos, intervalo, mosaico). Nunca la carga, las repeticiones máximas ni la progresión.
 
 ### Log completo local
 - SQLite, una fila por evento, nunca se edita (una corrección es un evento nuevo). Cada evento lleva hora UTC, diferencia horaria, día local, versión de la app y experimentos activos.

@@ -228,9 +228,9 @@ export function snacksCsv(logs: SnackLog[]): string {
   const rows = logs.map((l) => [
     l.id, l.date, l.slot, l.startTs ? new Date(l.startTs).toISOString() : '', new Date(l.ts).toISOString(),
     l.startTs ? Math.round((l.ts - l.startTs) / 1000) : '', l.source ?? '', l.context ?? '', l.block,
-    l.sets.map((s) => `${s.exerciseId}:${s.amount}`).join(' '), l.canTalk ? 1 : 0, l.technique, l.effort,
+    l.sets.map((s) => `${s.exerciseId}:${s.amount}`).join(' '), '', l.technique, l.effort,
   ]);
-  return toCsv(['id', 'dia', 'slot', 'inicio_utc', 'fin_utc', 'duracion_seg', 'origen', 'contexto', 'bloque', 'series', 'pudo_hablar', 'tecnica', 'esfuerzo'], rows);
+  return toCsv(['id', 'dia', 'slot', 'inicio_utc', 'fin_utc', 'duracion_seg', 'origen', 'contexto', 'bloque', 'series', 'reservado', 'tecnica', 'esfuerzo'], rows);
 }
 
 export function eventsJsonl(events: LogEvent[]): string {

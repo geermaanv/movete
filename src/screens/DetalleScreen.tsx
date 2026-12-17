@@ -72,7 +72,7 @@ export function DetalleScreen({ itemId, now, close }: { itemId: string; now: Dat
   // Cómo te fue (solo ejercicios hechos): ajusta la progresión semanal.
   const dayLogs: SnackLog[] = ex ? state.logs.filter((l) => l.date === day && l.sets.some((x) => x.exerciseId === ex.id)) : [];
   const fb = dayLogs[dayLogs.length - 1];
-  const setFeedback = (patch: Partial<Pick<SnackLog, 'canTalk' | 'technique' | 'effort'>>) => {
+  const setFeedback = (patch: Partial<Pick<SnackLog, 'technique' | 'effort'>>) => {
     if (!ex) return;
     update((st) => ({ ...st, logs: st.logs.map((l) => (l.date === day && l.sets.some((x) => x.exerciseId === ex.id) ? { ...l, ...patch } : l)) }));
     logEvent('casilla_marcada', { item: item.id, dia: day, ...patch, desde: 'detalle_como_fue' });
@@ -128,12 +128,7 @@ export function DetalleScreen({ itemId, now, close }: { itemId: string; now: Dat
 
       {ex && mark === 'ok' && fb && (
         <View style={[s.card, { marginTop: 10 }]}>
-          <Text style={[s.muted, { marginBottom: 6 }]}>Opcional. Si costó o no pudiste hablar, el objetivo no sube.</Text>
-          <View style={[s.row, { marginBottom: 6 }]}>
-            <Text style={[s.text, { width: 90 }]}>Hablar</Text>
-            <Button title="Pude" selected={fb.canTalk} onPress={() => setFeedback({ canTalk: true })} />
-            <Button title="No pude" selected={!fb.canTalk} onPress={() => setFeedback({ canTalk: false })} />
-          </View>
+          <Text style={[s.muted, { marginBottom: 6 }]}>Opcional. Si costó, el objetivo no sube.</Text>
           <View style={[s.row, { marginBottom: 6 }]}>
             <Text style={[s.text, { width: 90 }]}>Técnica</Text>
             {(['limpia', 'regular'] as Technique[]).map((t) => (
@@ -159,7 +154,6 @@ export function DetalleScreen({ itemId, now, close }: { itemId: string; now: Dat
             {ex.technique.map((t) => (
               <Text key={t} style={[s.text, { marginTop: 4 }]}>· {t}</Text>
             ))}
-            <Text style={[s.muted, { marginTop: 8 }]}>Tenés que poder hablar todo el tiempo. Si no, pará.</Text>
           </View>
         </>
       )}
@@ -189,7 +183,7 @@ export function DetalleScreen({ itemId, now, close }: { itemId: string; now: Dat
                 <Text style={[s.text, { fontWeight: '600' }]}>{minimumOf(state, ex.id)}{unitTxt}</Text>
               </View>
             )}
-            <Text style={[s.muted, { marginTop: 8 }]}>Esta semana: {forecast.reason}. Sube solo si pudiste hablar todo el tiempo y la técnica fue limpia.</Text>
+            <Text style={[s.muted, { marginTop: 8 }]}>Esta semana: {forecast.reason}. Sube solo si la técnica fue limpia y no costó.</Text>
             {progression.map((p) => (
               <View key={p.week + p.exerciseId} style={[s.between, { marginTop: 6 }]}>
                 <Text style={s.text}>{p.week}: {p.from} → {p.to}</Text>

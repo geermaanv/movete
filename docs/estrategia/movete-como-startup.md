@@ -8,7 +8,7 @@ Ambición declarada por el dueño: "la mejor app de hábitos". Este documento la
 
 - El diferencial no es "otro registro de hábitos" (Loop ya existe y es gratis).
 - Lo que diferencia a movete:
-  1. Movimiento seguro con límites médicos incorporados: sin carga, sin aguantar el aire, "tenés que poder hablar".
+  1. Movimiento simple: ejercicios sin equipamiento ni peso, con ropa de calle.
   2. Sin culpa: sin rachas, sin "pendiente", sin mensajes de reentrada. Ver todo verde es el incentivo.
   3. Recompensa por curiosidad con datos verificados y con fuente (dato del día, hitos) y datos propios.
   4. Medición honesta: el Lab prueba si lo que hacés (avisos, intervalos) sirve de verdad.
@@ -18,11 +18,10 @@ Ambición declarada por el dueño: "la mejor app de hábitos". Este documento la
 
 | Segmento | Dolor | Por qué podría recomendarla | Riesgo |
 |---|---|---|---|
-| A. Adultos 50+ con una condición cardiovascular a los que el médico les dijo "movete, pero con cuidado" | No saben qué es seguro; las apps de fitness empujan a más carga | Confianza y seguridad | Alto: responsabilidad médica, regulación [verificar] |
 | B. Adultos 45+ de oficina con dolor de espalda, cuello y postura | Horas sentados; los ejercicios de las apps de fitness son largos | Micro-pausas sin ropa de gimnasio | Medio: hay muchas apps de pausas [verificar] |
 | C. Usuarios de Loop que quieren motivación sin gamificación infantil | Aburrimiento de la planilla | Dato del día, hitos | Bajo, pero son pocos y no pagan |
 
-Recomendación inicial: empezar por B con el cuidado de A incorporado (sin carga, hablar siempre). B no obliga a prometer nada médico. A se suma cuando haya un catálogo revisado por un profesional.
+Recomendación inicial: empezar por B.
 
 ## 3. Propuesta de valor en una frase
 
@@ -41,7 +40,6 @@ Criterio de abandono de una apuesta: se escribe antes de empezar (ver `desafios.
 
 Semana 1: que otra persona la use sin ayuda.
 - Onboarding de 3 pantallas con planes iniciales de 3 a 5 casillas ("postura de escritorio", "piernas y glúteos", "tobillo y cadera").
-- Texto de seguridad claro desde el primer uso: "si no podés hablar mientras lo hacés, pará" y aviso de que no reemplaza al médico.
 - Medición opt-in sin datos personales: días activos por semana, casillas marcadas, versión. Requiere un destino para recibirla y una política de privacidad.
 
 Semana 2: distribución y aprendizaje.
@@ -60,7 +58,6 @@ La estimación de "dos semanas" es optimista: lo que limita es conseguir y entre
 
 ## 7. Riesgos de entrada
 
-- **Responsabilidad médica:** una app que sugiere ejercicios a personas con una condición cardíaca puede tener implicancias legales y regulatorias [sin resolver: ver `desafios.md` sección 8 punto 5]. Mitigación: no prometer beneficios médicos, catálogo con revisión profesional, límites de seguridad fijos, aviso visible.
 - **Privacidad:** hoy todo es local y eso es una ventaja. Medir implica enviar algo: solo con consentimiento y sin datos personales.
 - **Evidencia:** datos e hitos con fuente y nivel de evidencia; lo observacional dice "se asocia con". Mantenerlo.
 
@@ -79,6 +76,6 @@ Candidatos: gratis con planes pagos revisados por profesionales, o venta a profe
 
 1. ¿Es un proyecto personal con más gente invitada, o un producto con intención de negocio? Cambia el nivel de cuidado legal.
 2. ¿Qué segmento (A, B o C) se prueba primero?
-3. ¿Hay un profesional de la salud dispuesto a revisar los planes?
+3. (Retirada.)
 4. ¿Cuánto tiempo por semana hay para hablar con usuarios?
 5. Qué significa "la mejor app de hábitos": ¿más usuarios, mejor retención, mejores resultados de salud, o ser la mejor para un grupo concreto?

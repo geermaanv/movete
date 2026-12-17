@@ -152,7 +152,6 @@ export function setMark(state: AppState, item: BoardItem, date: string, mark: Ma
         slot: -1,
         block: ex.block,
         sets: [{ exerciseId: exId, amount: boardTarget(next, date, exId) }],
-        canTalk: true,
         technique: 'limpia',
         effort: 'justo',
       };

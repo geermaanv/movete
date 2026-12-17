@@ -65,7 +65,7 @@ export interface SnackLog {
   slot: number; // -1 = snack mínimo fuera de horario
   block: Block | 'minimo';
   sets: { exerciseId: string; amount: number }[];
-  canTalk: boolean;
+  canTalk?: boolean; // legado: ya no se usa
   technique: Technique;
   effort: Effort;
 }

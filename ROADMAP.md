@@ -32,15 +32,14 @@ Validado por el usuario e implementado en la app (v1.4.0). Pendiente: que lo pru
 
 Estado: v1.5.0 publicada (editor de texto de hábitos y ejercicios), v1.4.1 con casilla "cantidad / % del año - veces". El usuario instaló la 1.4; la 1.5.0 todavía no la probó.
 
-Hecho mientras estabas en el avión (3 rondas de desafío): ver `docs/estrategia/propuesta-v2.md` (propuesta pulida, decisiones en su sección 8), `docs/estrategia/revisiones/` (rondas 2 y 3) y `docs/investigacion/notas/verificacion_estrategia.md`. Arreglo de seguridad ya en `main` (sin APK): el editor no deja subir a mano el objetivo de un ejercicio del catálogo (solo bajar). Falta compilar 1.5.1 con ese arreglo, si lo aprobás.
+Hecho mientras estabas en el avión (3 rondas de desafío): ver `docs/estrategia/propuesta-v2.md` (decisiones en su sección 8), `docs/estrategia/revisiones/` y `docs/investigacion/notas/verificacion_estrategia.md`. 1.5.1 publicada. Decisión posterior: la condición médica solo elige ejercicios; se sacó del funcionamiento y de los docs (sin "pude hablar" en la progresión).
 
 Pendiente del usuario:
-- Responder las decisiones de `propuesta-v2.md` sección 8 (rachas vivas, congelar funciones, opción A/B/C, pregunta semanal "pude hablar", desbloqueo, quién revisa).
+- Responder las decisiones de `propuesta-v2.md` sección 8 (rachas vivas, congelar funciones, opción A/B/C, qué es "mejor").
 - Probar la 1.5.0 (sobre todo el editor de Hábitos) y decir qué falla.
 - Responder las 4 preguntas del objetivo: horizonte, qué sería "mejor", si registrar cómo termina el día, qué lo haría abandonar.
 - Decidir las preguntas de `docs/estrategia/movete-como-startup.md` sección 10.
 - Frecuencia de hábitos distinta de diaria (decisión aparte).
-- Revisión del catálogo por el cardiólogo.
 
 Pendiente mío, en este orden:
 1. (Hecho) Revisar y desafiar `docs/estrategia/` en 3 rondas.
@@ -68,4 +67,3 @@ Brecha conocida: no se pudo ver la app en pantalla; la lógica está probada, la
 ## Referencias
 
 - Investigación: `docs/investigacion/` (informes y notas con fuentes).
-- Restricción médica: ver `DISEÑO.md` § Restricciones. El catálogo de ejercicios sigue pendiente de revisión médica.
