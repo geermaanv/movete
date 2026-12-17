@@ -64,5 +64,7 @@ Se quitó el botón "Editar hábitos" del final. Entradas: casilla punteada "+" 
 - En Hábitos, los archivados desde la app tienen "Reactivar".
 - Generar el tablero: además reemplazar `__REG__` por `registro.json`.
 
-## Ajustes del hábito (2026-12-17)
-Tarjeta "Ajustes" en el detalle: "Lo hago después de" (opciones), "Se marca con" (sí o no / cantidad), cantidad, sube por semana y mínimo (solo si es cantidad) y grupo. En ejercicios del catálogo la cantidad solo baja a mano y el incremento llega a 2 veces el del catálogo. Valores de Malasana (60 s, +5, mín 30) son de ejemplo. En la app real "después de" es texto libre; aquí son opciones para el prototipo.
+## Estado y ajustes del hábito (2026-12-17)
+- Un solo selector de estado en el detalle: Foco, Extra, Incorporado, Abandonado. Foco y Extra respetan los topes (4 y 6); Incorporado y Abandonado archivan, y desde Hábitos se abre un archivado para volver a Foco o Extra.
+- Tarjeta "Ajustes", más corta: Se marca con (Sí o No / Cantidad), cantidad y sube por semana (solo con cantidad) y grupo. En el catálogo la cantidad solo baja a mano y el incremento llega a 2 veces el del catálogo.
+- Congelado: "Lo hago después de" y "Mínimo" (no se muestran). Valores de Malasana (60 s, +5) de ejemplo.

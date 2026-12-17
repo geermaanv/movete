@@ -111,9 +111,8 @@ button{font:inherit;cursor:pointer;user-select:none}
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 8px">
-      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; background: #ece9e1; border-radius: 14px; padding: 4px">
-        <button onClick="{{setFoco}}" aria-pressed="{{isFocoSel}}" style="border: 0; border-radius: 10px; padding: 10px; font-size: 15px; font-weight: 600; background: {{focoBg}}; color: {{focoFg}}; opacity: {{focoOp}}">Foco</button>
-        <button onClick="{{setExtra}}" aria-pressed="{{isExtraSel}}" style="border: 0; border-radius: 10px; padding: 10px; font-size: 15px; font-weight: 600; background: {{extraBg}}; color: {{extraFg}}; opacity: {{extraOp}}">Extra</button>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: #ece9e1; border-radius: 14px; padding: 4px">
+        <sc-for list="{{states}}" as="o" hint-placeholder-count="4"><button onClick="{{o.tap}}" aria-pressed="{{o.on}}" style="border: 0; border-radius: 10px; padding: 10px; font-size: 15px; font-weight: 600; background: {{o.bg}}; color: {{o.fg}}; opacity: {{o.op}}">{{o.t}}</button></sc-for>
       </div>
       <sc-if value="{{roleHintOn}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: #5f5e5a">{{roleHint}}</span></sc-if>
     </div>
@@ -140,16 +139,9 @@ button{font:inherit;cursor:pointer;user-select:none}
       <h2 style="margin: 0; font-size: 15px; font-weight: 700">Ajustes</h2>
 
       <div style="display: flex; flex-direction: column; gap: 8px">
-        <span style="font-size: 12px; color: #5f5e5a">Lo hago después de</span>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px">
-          <sc-for list="{{afterChips}}" as="c" hint-placeholder-count="5"><button onClick="{{c.tap}}" aria-pressed="{{c.on}}" style="border: {{c.border}}; border-radius: 10px; padding: 8px 12px; font-size: 15px; background: {{c.bg}}; color: {{c.fg}}">{{c.t}}</button></sc-for>
-        </div>
-      </div>
-
-      <div style="display: flex; flex-direction: column; gap: 8px">
         <span style="font-size: 12px; color: #5f5e5a">Se marca con</span>
         <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; background: #ece9e1; border-radius: 14px; padding: 4px">
-          <button onClick="{{setYesNo}}" aria-pressed="{{isYesNo}}" style="border: 0; border-radius: 10px; padding: 10px; font-size: 15px; font-weight: 600; background: {{yesBg}}; color: {{yesFg}}">Sí o no</button>
+          <button onClick="{{setYesNo}}" aria-pressed="{{isYesNo}}" style="border: 0; border-radius: 10px; padding: 10px; font-size: 15px; font-weight: 600; background: {{yesBg}}; color: {{yesFg}}">Sí o No</button>
           <button onClick="{{setNum}}" aria-pressed="{{isNum}}" style="border: 0; border-radius: 10px; padding: 10px; font-size: 15px; font-weight: 600; background: {{numBg}}; color: {{numFg}}">Cantidad</button>
         </div>
       </div>
@@ -175,14 +167,6 @@ button{font:inherit;cursor:pointer;user-select:none}
         <div style="display: flex; flex-wrap: wrap; gap: 8px">
           <sc-for list="{{groupChips}}" as="c" hint-placeholder-count="4"><button onClick="{{c.tap}}" aria-pressed="{{c.on}}" style="border: {{c.border}}; border-radius: 10px; padding: 8px 12px; font-size: 15px; background: {{c.bg}}; color: {{c.fg}}">{{c.t}}</button></sc-for>
         </div>
-      </div>
-    </div>
-
-    <div style="background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
-      <h2 style="margin: 0; font-size: 15px; font-weight: 700">Archivar</h2>
-      <div style="display: flex; gap: 8px">
-        <button onClick="{{archIncorp}}" style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #1d1d1b; background: #1d1d1b; color: #fff; font-weight: 600">Incorporado</button>
-        <button onClick="{{archAband}}" style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #d9d6cc; background: #fff; color: #1d1d1b; font-weight: 600">Abandonado</button>
       </div>
     </div>
   </div>
@@ -234,7 +218,7 @@ button{font:inherit;cursor:pointer;user-select:none}
       <sc-for list="{{roleExtras}}" as="r" hint-placeholder-count="5"><span style="font-size: 15px; padding: 8px 12px; background: #fff; border: 1px solid #e3e1da; border-radius: 10px">{{r}}</span></sc-for>
       <span style="font-size: 12px; color: #5f5e5a; padding: 8px 12px; border: 1px dashed #d9d6cc; border-radius: 10px">Un lugar libre</span>
       <h2 style="margin: 8px 0 0; font-size: 15px; font-weight: 700">Archivados</h2>
-      <sc-for list="{{archived}}" as="r" hint-placeholder-count="2"><span style="font-size: 15px; padding: 8px 12px; background: #ece9e1; border-radius: 10px; display: flex; align-items: center; justify-content: space-between"><span>{{r.name}}</span><sc-if value="{{r.canBack}}" hint-placeholder-val="{{false}}"><button onClick="{{r.back}}" style="border: 0; background: #ffffff; color: #1d1d1b; border-radius: 8px; padding: 2px 10px; font-size: 12px; font-weight: 600">Reactivar</button></sc-if><span style="color: #5f5e5a">{{r.why}}</span></span></sc-for>
+      <sc-for list="{{archived}}" as="r" hint-placeholder-count="2"><span style="font-size: 15px; padding: 8px 12px; background: #ece9e1; border-radius: 10px; display: flex; align-items: center; justify-content: space-between"><span>{{r.name}}</span><sc-if value="{{r.canBack}}" hint-placeholder-val="{{false}}"><button onClick="{{r.back}}" style="border: 0; background: #ffffff; color: #1d1d1b; border-radius: 8px; padding: 2px 10px; font-size: 12px; font-weight: 600">Abrir</button></sc-if><span style="color: #5f5e5a">{{r.why}}</span></span></sc-for>
     </div>
   </div>
   </sc-if>
@@ -282,7 +266,6 @@ var HECHO = { bg: '#bfe3cf', border: '#6fb78f' };
 var MONTHS = __MONTHS__;
 var REG = __REG__;
 var CATALOGO = { sentadillas: true, malasana: true };
-var AFTER = ['', 'el café', 'la ducha', 'el almuerzo', 'cepillarme'];
 var GROUPS = ['físico', 'mente', 'alimentación', 'descanso'];
 var SETT = {
   sentadillas: { tipo: 'num', unit: 'rep', cant: 21, inc: 1, min: 5, grupo: 'físico', after: '' },
@@ -306,6 +289,7 @@ class Component extends DCLogic {
     var key = scen + '|' + pant;
     var s = this.state.key === key ? this.state : { key: key, done: (SCEN[scen] || []).slice(), screen: pant, month: false, kept: false, ask: { med: 'ask', chi: 'ask' }, answers: 0, arch: [] };
     var done = s.done, skip = s.skip || [], gone = s.gone || [], mOff = s.mOff || 0, detail = s.detail || '';
+    var arch = s.arch || [];
     var cfgAll = s.cfg || {};
     var cfgOf = function (id) { return Object.assign({ tipo: 'yn', grupo: 'físico', after: '', unit: 'rep', cant: 10, inc: 1, min: 1 }, SETT[id] || {}, cfgAll[id] || {}); };
     var roles = s.roles || {}, ALL = FOCOS.concat(EXTRAS);
@@ -377,9 +361,18 @@ class Component extends DCLogic {
     var nconf = ns === 4 ? 44 : 18; for (var ci = 0; ci < nconf; ci++) confetti.push({ x: (2 + (ci * 97 / nconf)) + '%', w: (6 + (ci % 3) * 2) + 'px', h: (9 + (ci % 4) * (ns === 4 ? 3 : 2)) + 'px', c: CONF[ci % 5], t: (1.6 + (ci % 5) * 0.25) + 's', dl: ((ci * 37) % 10) / 20 + 's', n: ns === 4 ? 2 : 1 });
     var dItem = FOCOS.concat(EXTRAS).filter(function (x) { return x.id === detail; })[0], dIsFoco = !!detail && roleOf(detail) === 'foco';
     var dn = dItem ? (YEAR[dItem.id] || 0) : 0;
-    var archive = function (why) { return function () { save({ gone: gone.concat([detail]), arch: arch.concat([{ id: detail, name: dItem.name, why: why }]), detail: '' }); }; };
-    var setRole = function (r) { return function () { if (r === 'foco' ? (dIsFoco || focosV.length >= 4) : (!dIsFoco || extrasV.length >= 6)) return; var r2 = Object.assign({}, roles); r2[detail] = r; save({ roles: r2 }); }; };
-    var canFoco = dIsFoco || focosV.length < 4, canExtra = !dIsFoco || extrasV.length < 6;
+    var arched = arch.filter(function (e) { return e.id === detail; })[0];
+    var status = !detail ? '' : arched ? arched.why : roleOf(detail);
+    var setStatus = function (st) { return function () {
+      if (!detail || st === status) return;
+      var r2 = Object.assign({}, roles), g2 = gone.slice(), a2 = arch.filter(function (e) { return e.id !== detail; });
+      if (st === 'foco' || st === 'extra') { if ((st === 'foco' ? focosV.length : extrasV.length) >= (st === 'foco' ? 4 : 6)) return; r2[detail] = st; g2 = g2.filter(function (x) { return x !== detail; }); }
+      else { if (g2.indexOf(detail) < 0) g2.push(detail); a2 = a2.concat([{ id: detail, name: dItem.name, why: st }]); }
+      save({ roles: r2, gone: g2, arch: a2 });
+    }; };
+    var focoFull = focosV.length >= 4 && status !== 'foco', extraFull = extrasV.length >= 6 && status !== 'extra';
+    var states = ['foco', 'extra', 'incorporado', 'abandonado'].map(function (st) { var on = st === status, blocked = (st === 'foco' && focoFull) || (st === 'extra' && extraFull);
+      return { t: st.charAt(0).toUpperCase() + st.slice(1), on: on, bg: on ? '#1d1d1b' : 'transparent', fg: on ? '#ffffff' : '#1d1d1b', op: blocked ? '0.4' : '1', tap: setStatus(st) }; });
     var dc = detail ? cfgOf(detail) : cfgOf(''), isCat = !!CATALOGO[detail];
     var setCfg = function (patch) { return function () { var c2 = Object.assign({}, cfgAll), cur = Object.assign({}, cfgAll[detail] || {}); c2[detail] = Object.assign(cur, patch); save({ cfg: c2 }); }; };
     var chip = function (arr, key, val) { return arr.map(function (x) { var on = val === x; return { t: x || 'ninguno', on: on, bg: on ? '#1d1d1b' : '#ffffff', fg: on ? '#ffffff' : '#1d1d1b', border: on ? '1px solid #1d1d1b' : '1px solid #d9d6cc', tap: (function (v) { var o = {}; o[key] = v; return setCfg(o); })(x) }; }); };
@@ -390,8 +383,6 @@ class Component extends DCLogic {
     };
     var us = dc.unit === 's' ? ' s' : '', stepStep = dc.unit === 's' ? 5 : 1;
     var dLog = ((REG[detail] || '').split('')).map(function (c) { return c === '1' ? { bg: HECHO.bg, border: '1px solid ' + HECHO.border } : { bg: '#ece9e1', border: '1px solid #ece9e1' }; });
-    var restore = function (e) { return function () { var r0 = roleOf(e.id), r = r0; if (r === 'foco' && focosV.length >= 4) r = 'extra'; if (r === 'extra' && extrasV.length >= 6) return; var r2 = Object.assign({}, roles); r2[e.id] = r; save({ gone: gone.filter(function (x) { return x !== e.id; }), arch: arch.filter(function (x) { return x !== e; }), roles: r2 }); }; };
-    var arch = s.arch;
     var asks = [
       { id: 'med', name: 'Meditation', n: '8 semanas' },
       { id: 'chi', name: 'Tai Chi', n: '8 semanas' }
@@ -410,14 +401,12 @@ class Component extends DCLogic {
       hasAsk: asks.length > 0 || (!s.kept && !s.month),
       monthTitle: MESES[mm] + ' ' + my, prevMonth: function () { if (mOff > -11) save({ mOff: mOff - 1 }); }, nextMonth: function () { if (mOff < 0) save({ mOff: mOff + 1 }); }, thisMonth: function () { save({ mOff: 0 }); },
       prevColor: mOff > -11 ? '#1d1d1b' : '#c9c6bb', nextColor: mOff < 0 ? '#1d1d1b' : '#c9c6bb',
-      dName: dItem ? dItem.name : '', afterChips: chip(AFTER, 'after', dc.after), groupChips: chip(GROUPS, 'grupo', dc.grupo),
+      dName: dItem ? dItem.name : '', groupChips: chip(GROUPS, 'grupo', dc.grupo),
       isYesNo: dc.tipo !== 'num', isNum: dc.tipo === 'num', setYesNo: setCfg({ tipo: 'yn' }), setNum: setCfg({ tipo: 'num' }),
       yesBg: dc.tipo !== 'num' ? '#1d1d1b' : 'transparent', yesFg: dc.tipo !== 'num' ? '#ffffff' : '#1d1d1b', numBg: dc.tipo === 'num' ? '#1d1d1b' : 'transparent', numFg: dc.tipo === 'num' ? '#ffffff' : '#1d1d1b',
-      steppers: dc.tipo === 'num' ? [stepper('Cantidad', 'cant', stepStep, dc.min, isCat ? (SETT[detail] || {}).cant : 999, us, false), stepper('Sube por semana', 'inc', stepStep, 0, isCat ? 2 * (SETT[detail] || {}).inc : 5 * stepStep, us, false), stepper('Mínimo', 'min', stepStep, 1, dc.cant, us, false)] : [], catHint: isCat,
-      dRole: dIsFoco ? 'Foco' : 'Extra', isFocoSel: dIsFoco, isExtraSel: !dIsFoco, setFoco: setRole('foco'), setExtra: setRole('extra'),
-      focoBg: dIsFoco ? '#1d1d1b' : 'transparent', focoFg: dIsFoco ? '#ffffff' : '#1d1d1b', focoOp: canFoco ? '1' : '0.4',
-      extraBg: !dIsFoco ? '#1d1d1b' : 'transparent', extraFg: !dIsFoco ? '#ffffff' : '#1d1d1b', extraOp: canExtra ? '1' : '0.4',
-      roleHintOn: !canFoco || !canExtra, roleHint: !canFoco ? 'Ya hay 4 focos. Pasá uno a extra para hacer lugar.' : 'Ya hay 6 extras. Pasá uno a foco para hacer lugar.', dLog: dLog, archIncorp: archive('incorporado'), archAband: archive('abandonado'),
+      steppers: dc.tipo === 'num' ? [stepper('Cantidad', 'cant', stepStep, 1, isCat ? (SETT[detail] || {}).cant : 999, us, false), stepper('Sube por semana', 'inc', stepStep, 0, isCat ? 2 * (SETT[detail] || {}).inc : 5 * stepStep, us, false)] : [], catHint: isCat,
+      dRole: status.charAt(0).toUpperCase() + status.slice(1), states: states,
+      roleHintOn: focoFull || extraFull, roleHint: focoFull ? 'Ya hay 4 focos. Pasá uno a extra para hacer lugar.' : 'Ya hay 6 extras. Pasá uno a foco para hacer lugar.', dLog: dLog,
       dStats: dItem ? [{ v: String(dn), k: 'veces en el año' }, { v: Math.round(100 * dn / YEAR.dias) + '%', k: 'del año' }] : [],
       pts: pts, level: ns, rowBg: 'transparent', rowFg: fgDay, bg: bgDay, fg: fgDay, phrase: phrase, party: alg.indexOf('confeti') >= 0 && ns >= 3, confetti: confetti, dayAria: 'Hoy: ' + NOMBRES[ns], stats: stats, statsYear: statsYear,
       focos: focosV.map(tile), extras: extrasV.map(tile),
@@ -426,7 +415,7 @@ class Component extends DCLogic {
       keepFocos: function () { save({ kept: true }); }, changeFocos: function () { save({ month: true }); },
       asks: asks, answers: s.answers === 0 ? '' : 'Respondiste ' + s.answers + (s.answers === 1 ? ' vez' : ' veces') + ' a "¿lo soltás?".',
       roleFocos: focosV.map(function (f) { return f.name; }), roleExtras: extrasV.map(function (f) { return f.name; }),
-      archived: [{ name: 'No Azúcar++', why: 'incorporado' }, { name: 'Ayuno >12h', why: 'incorporado' }, { name: 'Kettlebell', why: 'abandonado' }].concat(arch.map(function (e) { return { name: e.name, why: e.why, canBack: !!e.id, back: restore(e) }; })),
+      archived: [{ name: 'No Azúcar++', why: 'incorporado' }, { name: 'Ayuno >12h', why: 'incorporado' }, { name: 'Kettlebell', why: 'abandonado' }].concat(arch.map(function (e) { return { name: e.name, why: e.why, canBack: !!e.id, back: function () { save({ detail: e.id }); } }; })),
       noop: 0
     };
   }

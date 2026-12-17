@@ -64,8 +64,8 @@ ok(mk({ escenario: 'sin marcar', pantalla: 'Hoy' }).renderVals().monthCells.leng
 // 8. Detalle y archivo desde Hoy
 const dt2 = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let dv = dt2.renderVals();
 dv.focos[1].open(); dv = dt2.renderVals(); ok(dv.isDetalle && dv.dName === 'Bici Fija' && dv.dRole === 'Foco' && !dv.isHoy, 'detalle de un foco');
-dv.archAband(); dv = dt2.renderVals(); ok(dv.isHoy && dv.focos.length === 3 && dv.archived.some(x => x.name === 'Bici Fija' && x.why === 'abandonado'), 'archivar desde el detalle lo saca de Hoy');
-dv.goHabitos(); dv = dt2.renderVals(); ok(dv.isHabitos, 'engranaje abre Hábitos'); dv.back(); dv = dt2.renderVals(); ok(dv.isHoy, 'volver a Hoy');
+dv.states[3].tap(); dv = dt2.renderVals(); ok(dv.isDetalle && dv.dRole === 'Abandonado', 'abandonar desde el detalle: queda el estado elegido'); dv.back(); dv = dt2.renderVals(); ok(dv.isHoy && dv.focos.length === 3 && dv.archived.some(x => x.name === 'Bici Fija' && x.why === 'abandonado'), 'abandonado sale de Hoy y queda archivado');
+dv.goHabitos(); dv = dt2.renderVals(); ok(dv.isHabitos, 'Editar todos abre Hábitos'); dv.back(); dv = dt2.renderVals(); ok(dv.isHoy, 'volver a Hoy');
 // 9. Estadísticas siempre presentes (también con 7 puntos) y bloque del año
 ['sin marcar', '2 estrellas', '3 estrellas (buen día)', '4 estrellas (excelente)'].forEach(function (k) { const r = mk({ escenario: k, pantalla: 'Hoy' }).renderVals(); ok(r.stats.length === 4 && r.statsYear.length === 4, 'estadísticas del mes y del año con ' + k); });
 const sy = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let sv2 = sy.renderVals(); sv2.prevMonth(); sv2 = sy.renderVals(); ok(sv2.statsYear[0].k.indexOf('año') > 0, 'estadísticas del año no dependen del mes');
@@ -80,21 +80,21 @@ pv.goHabitos(); pv = pl2.renderVals(); ok(pv.isHabitos, '"+" abre Hábitos');
 // 12. Detalle: rol, registro y reactivar
 const rl = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let rv = rl.renderVals();
 rv.extras[0].open(); rv = rl.renderVals(); ok(rv.dRole === 'Extra' && rv.dLog.length === 30, 'detalle de un extra con registro de 30 días');
-rv.setFoco(); rv = rl.renderVals(); ok(rv.dRole === 'Extra' && rv.roleHintOn, 'con 4 focos no deja pasar un extra a foco');
-rv.back(); rv = rl.renderVals(); rv.focos[3].open(); rv = rl.renderVals(); rv.setExtra(); rv = rl.renderVals(); ok(rv.dRole === 'Extra', 'un foco pasa a extra');
+rv.states[0].tap(); rv = rl.renderVals(); ok(rv.dRole === 'Extra' && rv.roleHintOn, 'con 4 focos no deja pasar un extra a foco');
+rv.back(); rv = rl.renderVals(); rv.focos[3].open(); rv = rl.renderVals(); rv.states[1].tap(); rv = rl.renderVals(); ok(rv.dRole === 'Extra', 'un foco pasa a extra');
 rv.back(); rv = rl.renderVals(); ok(rv.focos.length === 3 && rv.extras.length === 6 && rv.showPlus === false, '3 focos, 6 extras y sin "+"');
-rv.extras[0].open(); rv = rl.renderVals(); rv.setFoco(); rv = rl.renderVals(); ok(rv.dRole === 'Foco', 'un extra pasa a foco cuando hay lugar');
-rv.archAband(); rv = rl.renderVals(); const ar = rv.archived.filter(x => x.canBack)[0]; ok(!!ar, 'archivado en esta sesión se puede reactivar');
-ar.back(); rv = rl.renderVals(); ok(rv.focos.length + rv.extras.length === 9 && !rv.archived.some(x => x.canBack), 'reactivar lo devuelve a Hoy');
+rv.extras[0].open(); rv = rl.renderVals(); rv.states[0].tap(); rv = rl.renderVals(); ok(rv.dRole === 'Foco', 'un extra pasa a foco cuando hay lugar');
+rv.states[3].tap(); rv = rl.renderVals(); ok(rv.dRole === 'Abandonado' && rv.states[3].on, 'abandonar deja marcado Abandonado'); rv.states[2].tap(); rv = rl.renderVals(); ok(rv.dRole === 'Incorporado', 'se puede cambiar a Incorporado'); rv.back(); rv = rl.renderVals(); const ar = rv.archived.filter(x => x.canBack)[0]; ok(!!ar, 'el archivado desde la app se puede abrir');
+ar.back(); rv = rl.renderVals(); ok(rv.isDetalle && rv.dRole === 'Incorporado', 'abrir un archivado muestra su estado'); rv.states[0].tap(); rv = rl.renderVals(); rv.back(); rv = rl.renderVals(); ok(rv.focos.length + rv.extras.length === 9 && !rv.archived.some(x => x.canBack), 'pasarlo a Foco lo devuelve a Hoy');
 // 13. Ajustes del hábito
 const aj = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let av = aj.renderVals();
-av.focos[0].open(); av = aj.renderVals(); ok(av.isNum && av.steppers.length === 3 && av.catHint, 'sentadillas: cantidad, sube por semana y mínimo');
+av.focos[0].open(); av = aj.renderVals(); ok(av.isNum && av.steppers.length === 2 && av.catHint, 'sentadillas: cantidad y sube por semana');
 av.steppers[0].inc(); av = aj.renderVals(); ok(av.steppers[0].v === '21', 'catálogo: la cantidad no sube a mano');
 av.steppers[0].dec(); av = aj.renderVals(); ok(av.steppers[0].v === '20', 'catálogo: la cantidad baja a mano');
 av.steppers[1].inc(); av = aj.renderVals(); av.steppers[1].inc(); av = aj.renderVals(); ok(av.steppers[1].v === '+2', 'el incremento llega a 2 veces el del catálogo, no más');
 av.back(); av = aj.renderVals(); ok(/^20 \//.test(av.focos[0].sub), 'la casilla muestra la cantidad ajustada');
 av.extras[0].open(); av = aj.renderVals(); ok(!av.isNum && av.steppers.length === 0 && !av.catHint, 'hábito de sí o no: sin cantidades');
-av.setNum(); av = aj.renderVals(); ok(av.isNum && av.steppers.length === 3, 'pasar a cantidad');
-av.afterChips[1].tap(); av = aj.renderVals(); ok(av.afterChips[1].on, '"después de" elegido');
+av.setNum(); av = aj.renderVals(); ok(av.isNum && av.steppers.length === 2, 'pasar a cantidad');
+
 av.groupChips[1].tap(); av = aj.renderVals(); ok(av.groupChips[1].on && !av.groupChips[0].on, 'grupo elegido');
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);
