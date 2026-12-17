@@ -95,4 +95,4 @@ Se llega con el ícono de ajustes, a la derecha de la frase de Hoy. Lista los fo
 
 - Frase de avance (2026-12-17): "Hoy vamos 3 hábitos" (sin "por"; "1 hábito" en singular). N es la cantidad de focos y extras hechos; los datos no cuentan.
 - Tarjeta de dato: 48 px de alto, nombre entero arriba y valor abajo (la versión de 36 px en una fila se descartó).
-- Toque con "no" (2026-12-17): hoy recorre sin marcar, hecho, no (gris con ✕, no suma), salteado y sin marcar; en un día pasado no hay salteado. Igual que la app en `main`.
+- Toque con "no" (2026-12-17): hoy recorre sin marcar, hecho, no (gris, con una cruz roja arriba a la derecha, en el mismo lugar que el check; no suma), salteado y sin marcar; en un día pasado no hay salteado. Igual que la app en `main`.

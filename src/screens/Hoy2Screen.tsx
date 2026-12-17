@@ -69,9 +69,14 @@ function Tile({ item, mark, sub, grande, onPress, onLong }: { item: BoardItem; m
           opacity: pressed ? 0.85 : 1,
         })}
       >
-        <Text numberOfLines={2} style={{ fontSize: grande ? 15 : 12, fontWeight: '600', color: skip || no ? '#5f5e5a' : INK }}>
-          {no ? '✕ ' : ''}{item.label}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 4 }}>
+          <Text numberOfLines={2} style={{ flex: 1, fontSize: grande ? 15 : 12, fontWeight: '600', color: skip || no ? '#5f5e5a' : INK }}>
+            {item.label}
+          </Text>
+          {(ok || no || skip) && (
+            <Text style={{ fontSize: grande ? 22 : 16, lineHeight: grande ? 22 : 16, fontWeight: '700', color: no ? '#c2412c' : skip ? '#5f5e5a' : INK }}>{ok ? '✓' : no ? '✕' : '–'}</Text>
+          )}
+        </View>
         {!!sub && (
           <Text numberOfLines={1} style={{ fontSize: 12, color: skip ? '#5f5e5a' : INK, opacity: ok ? 1 : 0.85, fontVariant: ['tabular-nums'] }}>
             {sub}
