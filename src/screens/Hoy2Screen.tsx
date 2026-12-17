@@ -17,8 +17,9 @@ import type { AppState, Mark } from '../logic/types';
 
 const HECHO = { bg: '#bfe3cf', border: '#6fb78f' };
 const INK = '#1d1d1b';
-const NEXT_HOY: Record<string, Mark> = { '': 'ok', ok: 'skip', skip: '' };
-const NEXT_PASADO: Record<string, Mark> = { '': 'ok', ok: '', skip: '' };
+// Hoy: sin marcar, hecho, no, salteado. En un día pasado no hay salteado.
+const NEXT_HOY: Record<string, Mark> = { '': 'ok', ok: 'no', no: 'skip', skip: '' };
+const NEXT_PASADO: Record<string, Mark> = { '': 'ok', ok: 'no', no: '', skip: '' };
 const MESES_CAP = MONTH.map((m) => m[0].toUpperCase() + m.slice(1));
 const DIAS_CAP = WEEKDAY.map((m) => m[0].toUpperCase() + m.slice(1));
 const PRIMER_MES = { anio: 2026, mes: 0 };
@@ -36,6 +37,7 @@ function fechaLarga(k: string): string {
 function Tile({ item, mark, sub, grande, onPress, onLong }: { item: BoardItem; mark: Mark; sub: string; grande: boolean; onPress: () => void; onLong: () => void }) {
   const ok = mark === 'ok';
   const skip = mark === 'skip';
+  const no = mark === 'no';
   // Alegría: el check "salta" un instante al marcar (una vez por marca).
   const [escala] = useState(() => new Animated.Value(1));
   const antes = useRef(mark);
@@ -53,22 +55,22 @@ function Tile({ item, mark, sub, grande, onPress, onLong }: { item: BoardItem; m
         onPress={onPress}
         onLongPress={onLong}
         delayLongPress={500}
-        accessibilityLabel={`${item.label}: ${ok ? 'hecho' : skip ? 'salteado' : 'sin marcar'}. Mantener apretado para ver el detalle`}
+        accessibilityLabel={`${item.label}: ${ok ? 'hecho' : no ? 'no' : skip ? 'salteado' : 'sin marcar'}. Mantener apretado para ver el detalle`}
         style={({ pressed }) => ({
           flex: 1,
           minHeight: grande ? 88 : 72,
           borderRadius: 12,
           borderWidth: skip ? 1.5 : 1,
           borderStyle: skip ? 'dashed' : 'solid',
-          borderColor: ok ? HECHO.border : skip ? '#b9b6ab' : '#e3e1da',
-          backgroundColor: ok ? HECHO.bg : skip ? '#ece9e1' : '#ffffff',
+          borderColor: ok ? HECHO.border : skip ? '#b9b6ab' : no ? '#c9c6bb' : '#e3e1da',
+          backgroundColor: ok ? HECHO.bg : skip || no ? '#ece9e1' : '#ffffff',
           padding: 8,
           justifyContent: 'space-between',
           opacity: pressed ? 0.85 : 1,
         })}
       >
-        <Text numberOfLines={2} style={{ fontSize: grande ? 15 : 12, fontWeight: '600', color: skip ? '#5f5e5a' : INK }}>
-          {item.label}
+        <Text numberOfLines={2} style={{ fontSize: grande ? 15 : 12, fontWeight: '600', color: skip || no ? '#5f5e5a' : INK }}>
+          {no ? '✕ ' : ''}{item.label}
         </Text>
         {!!sub && (
           <Text numberOfLines={1} style={{ fontSize: 12, color: skip ? '#5f5e5a' : INK, opacity: ok ? 1 : 0.85, fontVariant: ['tabular-nums'] }}>

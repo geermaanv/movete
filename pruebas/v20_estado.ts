@@ -64,11 +64,12 @@ ok(boardItems(s0).length > 0, 'el tablero sigue leyendo igual');
 // Ciclo del toque de Hoy 2.0: sin marcar -> hecho -> salteado -> sin marcar, con foto de roles del día
 {
   const it = itemById(s0, 'h:loop_26')!, dia = '2026-12-18', ahora = new Date(dia + 'T12:00:00');
-  const sig: Record<string, 'ok' | 'skip' | ''> = { '': 'ok', ok: 'skip', skip: '' };
+  const sig: Record<string, 'ok' | 'no' | 'skip' | ''> = { '': 'ok', ok: 'no', no: 'skip', skip: '' };
   let st = s0;
   const marcas: string[] = [];
-  for (let i = 0; i < 3; i++) { st = setMark(st, it, dia, sig[markOf(st, it, dia)], ahora); marcas.push(markOf(st, it, dia) || 'vacío'); }
-  ok(marcas.join() === 'ok,skip,vacío', 'el toque recorre hecho, salteado y sin marcar (' + marcas.join() + ')');
+  for (let i = 0; i < 4; i++) { st = setMark(st, it, dia, sig[markOf(st, it, dia)], ahora); marcas.push(markOf(st, it, dia) || 'vacío'); }
+  ok(marcas.join() === 'ok,no,skip,vacío', 'el toque recorre hecho, no, salteado y sin marcar (' + marcas.join() + ')');
+  ok(resumenDelDia(setMark(s0, it, dia, 'no', ahora), dia2De(s0, dia), dia).hechos === 0, '"no" no suma puntos');
   const f = tomarFoto(dia2De(st, dia), dia);
   ok(f.fotos[dia]['h:loop_26'] === 'extra' && Object.keys(f.fotos[dia]).length === 9, 'la foto del día guarda los 9 roles');
   ok(tomarFoto(f, dia) === f, 'tomar la foto dos veces no la cambia');
