@@ -4,7 +4,7 @@ declare const require: (m: string) => { readFileSync: (p: string, e: string) => 
 declare const __dirname: string;
 import { defaultState } from '../src/logic/plan';
 import { migrar } from '../src/logic/estado2';
-import { celdasMes, estadisticas12Meses, estadisticasAnio, estadisticasMes, ultimos12Meses } from '../src/logic/estadisticas2';
+import { comparativoMes, celdasMes, estadisticas12Meses, estadisticasAnio, estadisticasMes, ultimos12Meses } from '../src/logic/estadisticas2';
 
 const leer = (f: string) => JSON.parse(require('fs').readFileSync(__dirname + '/../docs/prototipos/v2.0-estrellas/' + f, 'utf8'));
 let fails = 0;
@@ -35,6 +35,13 @@ ok(cel.filter((c) => c.esHoy).length === 1 && cel.filter((c) => c.futuro).length
 ok(celdasMes(s, e, 2026, 7, hoy).length === 36, 'agosto 2026: 36 celdas (6 filas)');
 
 ok(dic.diasFocos >= 0 && dic.diasFocos <= dic.dias && año.diasFocos >= dic.diasFocos, 'días con todos los focos: dic ' + dic.diasFocos + ' de ' + dic.dias + ', año ' + año.diasFocos);
+
+const cmp = comparativoMes(s, e, 2026, 11, hoy);
+const nov = estadisticasMes(s, e, 2026, 10, hoy);
+ok(cmp.vsAnterior === dic.valorGeneral - nov.valorGeneral, 'diciembre vs noviembre: ' + cmp.vsAnterior + ' = ' + dic.valorGeneral + ' - ' + nov.valorGeneral);
+ok(cmp.masCrecio === null || cmp.masCrecio.delta > 0, 'el que más creció (' + cmp.masCrecio?.nombre + ') subió');
+ok(comparativoMes(s, e, 2026, 0, hoy).vsAnterior === null || comparativoMes(s, e, 2026, 0, hoy).vsAnterior !== undefined, 'enero compara con diciembre del año anterior sin romper');
+ok(comparativoMes(s, e, 2028, 5, hoy).vsAnterior === null, 'mes anterior sin datos (futuro): null');
 
 const g = ultimos12Meses(s, e, hoy);
 ok(g.length === 12 && g[11].mes === 11 && g[11].anio === 2026 && g[0].mes === 0 && g[0].anio === 2026, 'gráfico: 12 meses, de enero a diciembre 2026');

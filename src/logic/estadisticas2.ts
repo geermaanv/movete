@@ -19,6 +19,8 @@ export interface Estadisticas {
   valorGeneral: number;
   diasBuenos: number;
   masConstante: { id: string; nombre: string; pct: number } | null;
+  /** % de cada hábito activo en el período (sin redondear). */
+  porHabito: Record<string, { nombre: string; pct: number }>;
 }
 
 export interface CeldaMes {
@@ -62,10 +64,12 @@ export function estadisticas(state: AppState, e: Estado2, desde: string, hasta: 
   };
   const total = habs.reduce((a, h) => a + (veces[h.id] ?? 0), 0);
   const general = habs.length ? habs.reduce((a, h) => a + pct(h.id), 0) / habs.length : 0;
+  const porHabito: Estadisticas['porHabito'] = {};
+  for (const h of habs) porHabito[h.id] = { nombre: h.nombre, pct: pct(h.id) };
   let mejor: Estadisticas['masConstante'] = null;
   for (const h of habs) if (!mejor || pct(h.id) > mejor.pct) mejor = { id: h.id, nombre: h.nombre, pct: pct(h.id) };
   if (mejor) mejor = { ...mejor, pct: Math.round(mejor.pct) };
-  return { dias, veces: total, diasFocos, valorGeneral: Math.round(general), diasBuenos: buenos, masConstante: mejor };
+  return { dias, veces: total, diasFocos, valorGeneral: Math.round(general), diasBuenos: buenos, masConstante: mejor, porHabito };
 }
 
 /** Estadísticas de un mes (anio, mes 0 a 11): del día 1 hasta hoy si es el mes actual. */
@@ -116,4 +120,30 @@ export function celdasMes(state: AppState, e: Estado2, anio: number, mes: number
     celdas.push({ fecha, nivel: futuro ? null : resumenDelDia(state, e, fecha).nivel, esHoy: fecha === hoy, futuro });
   }
   return celdas;
+}
+
+export interface ComparativoMes {
+  /** Diferencia del valor general contra el mes anterior, en %; null si el mes anterior no tiene datos. */
+  vsAnterior: number | null;
+  /** El hábito que más subió su % contra el mes anterior (solo si subió). */
+  masCrecio: { nombre: string; delta: number } | null;
+}
+
+/** Compara un mes con el anterior completo. */
+export function comparativoMes(state: AppState, e: Estado2, anio: number, mes: number, hoy: string): ComparativoMes {
+  const act = estadisticasMes(state, e, anio, mes, hoy);
+  const pa = mes === 0 ? anio - 1 : anio;
+  const pm = mes === 0 ? 11 : mes - 1;
+  const ant = estadisticasMes(state, e, pa, pm, hoy);
+  const sinAnterior = ant.dias === 0 || ant.valorGeneral === 0 || `${pa}-${pad(pm + 1)}-01` > hoy;
+  let mas: ComparativoMes['masCrecio'] = null;
+  if (!sinAnterior) {
+    for (const [id, h] of Object.entries(act.porHabito)) {
+      const a = ant.porHabito[id];
+      if (!a) continue;
+      const delta = Math.round(h.pct - a.pct);
+      if (delta > 0 && (!mas || delta > mas.delta)) mas = { nombre: h.nombre, delta };
+    }
+  }
+  return { vsAnterior: sinAnterior ? null : act.valorGeneral - ant.valorGeneral, masCrecio: mas };
 }

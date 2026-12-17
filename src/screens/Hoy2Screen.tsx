@@ -10,7 +10,7 @@ import { type BoardItem, boardItems, markOf, setMark, tileText } from '../logic/
 import { COLOR_NIVEL, frase, type Habito, type Nivel } from '../logic/dia';
 import { dayKey, MONTH, WEEKDAY } from '../logic/dates';
 import { contestarRepaso, dia2De, hayRepasoDelMes, preguntasSoltar, responder, resumenDelDia, tomarFoto } from '../logic/estado2';
-import { celdasMes, estadisticas12Meses, estadisticasMes, ultimos12Meses } from '../logic/estadisticas2';
+import { type ComparativoMes, celdasMes, comparativoMes, estadisticas12Meses, estadisticasMes, ultimos12Meses } from '../logic/estadisticas2';
 import { ajustesDe } from '../logic/ajustes2';
 import { logEvent } from '../logic/eventlog';
 import { useStore } from '../logic/store';
@@ -214,12 +214,12 @@ function Barras({ meses }: { meses: { anio: number; mes: number; pct: number }[]
   );
 }
 
-function Cuatro({ s }: { s: ReturnType<typeof estadisticasMes> }) {
+function Cuatro({ s, c, anterior }: { s: ReturnType<typeof estadisticasMes>; c: ComparativoMes; anterior: string }) {
   const celdas = [
-    { v: String(s.diasFocos), k: 'días con todos los focos hechos' },
     { v: `${s.valorGeneral}%`, k: 'valor general: promedio de los hábitos' },
-    { v: String(s.diasBuenos), k: 'días verdes o celestes' },
-    { v: s.masConstante?.nombre ?? '-', k: s.masConstante ? `el más constante: ${s.masConstante.pct}%` : '' },
+    { v: c.vsAnterior === null ? '-' : `${c.vsAnterior > 0 ? '+' : ''}${c.vsAnterior}%`, k: `valor general contra ${anterior}` },
+    { v: s.masConstante?.nombre ?? '-', k: s.masConstante ? `el más constante: ${s.masConstante.pct}%` : 'el más constante' },
+    { v: c.masCrecio?.nombre ?? '-', k: c.masCrecio ? `el que más creció: +${c.masCrecio.delta}%` : 'el que más creció' },
   ];
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
@@ -304,6 +304,7 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
   const mes = base % 12;
   const hayAnterior = anio * 12 + mes > PRIMER_MES.anio * 12 + PRIMER_MES.mes;
   const cal = celdasMes(state, e, anio, mes, hoy);
+  const cmpMes = useMemo(() => comparativoMes(state, dia2De(state, hoy), anio, mes, hoy), [state, anio, mes, hoy]);
   const stMes = useMemo(() => estadisticasMes(state, dia2De(state, hoy), anio, mes, hoy), [state, anio, mes, hoy]);
   const st12 = useMemo(() => estadisticas12Meses(state, dia2De(state, hoy), hoy), [state, hoy]);
   const meses12 = useMemo(() => ultimos12Meses(state, dia2De(state, hoy), hoy), [state, hoy]);
@@ -488,7 +489,7 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
               );
             })}
           </View>
-          <Cuatro s={stMes} />
+          <Cuatro s={stMes} c={cmpMes} anterior={MONTH[mes === 0 ? 11 : mes - 1]} />
         </Tarjeta>
 
         <Tarjeta>
