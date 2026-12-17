@@ -1,11 +1,13 @@
 # Compila, firma y publica el APK de movete como Release de GitHub al subir un tag v*.
-# Uso: subir la versión en app.json (version y versionCode), commitear a main, y:
+# Uso: subir la versión en app.json (version y versionCode), commitear a main y lanzar el workflow:
+#   desde la web: Actions > Release APK > Run workflow (crea el tag v<versión> solo), o
 #   git tag v2.0.7 && git push origin v2.0.7
 # La clave de firma está en firma/ (commiteada a propósito: app personal, sin secretos que cargar).
 # Siempre se firma con la MISMA clave (si cambia, Android no deja actualizar).
 name: Release APK
 
 on:
+  workflow_dispatch:
   push:
     tags: ['v*']
 
@@ -32,11 +34,16 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: El tag coincide con la versión de app.json
+      - name: Versión y tag
         run: |
           VERSION=$(node -p "require('./app.json').expo.version")
-          test "v$VERSION" = "$GITHUB_REF_NAME" || { echo "El tag $GITHUB_REF_NAME no coincide con app.json ($VERSION)"; exit 1; }
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            test "v$VERSION" = "$GITHUB_REF_NAME" || { echo "El tag $GITHUB_REF_NAME no coincide con app.json ($VERSION)"; exit 1; }
+          fi
+          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "Ya existe la Release v$VERSION: subí la versión en app.json"; exit 1; fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+        env:
+          GH_TOKEN: ${{ github.token }}
 
       - name: Pruebas de lógica
         run: |
@@ -60,5 +67,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "dist/movete-$VERSION.apk" \
-            --title "movete $VERSION" --generate-notes --verify-tag
+          gh release create "v$VERSION" "dist/movete-$VERSION.apk" \
+            --target "$GITHUB_SHA" --title "movete $VERSION" --generate-notes
