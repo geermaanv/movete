@@ -1,0 +1,19 @@
+hábito                   estado    inicio     último      días tasa 1ª mitad tasa últ. 8 sem
+No Azúcar++              archivado 2024-08-26 2025-12-31   493           48%            100%
+40 Kettlebell Swing      archivado 2025-06-30 2025-11-14   138           10%              5%
+>12h Ayuno               archivado 2025-01-01 2025-12-31   365           68%             98%
+60s Plank                archivado 2025-09-15 2025-11-14    61           23%             12%
+Flexiones                archivado 2026-09-25 2026-10-11    17           78%             53%
+Biceps                   archivado 2026-09-26 2026-10-11    16           56%             38%
+Colgarse                 archivado 2026-09-21 2026-10-11    21           91%             67%
+Daily Reading            activo    2025-01-01 2026-12-14   713           67%             59%
+Daily Steps              activo    2025-07-10 2026-12-14   523           63%             77%
+No Bread                 activo    2025-10-06 2026-12-14   435           75%             79%
+Malasana                 activo    2026-01-01 2026-12-14   348           18%             48%
+Yoga Flow                activo    2026-01-01 2026-12-05   339            5%              4%
+Mediation                activo    2026-01-01 2026-10-20   293           20%              0%
+White Noise              activo    2026-09-21 2026-12-14    85           42%             21%
+Sentadillas              activo    2026-09-20 2026-12-14    86           41%             62%
+Tai Chi                  activo    2026-10-12 2026-10-20     9           40%             22%
+Bici Fija                activo    2026-11-05 2026-12-15    41           90%             56%
+Comer Despacio           activo    2026-11-16 2026-12-14    29           13%              7%

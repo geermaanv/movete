@@ -99,3 +99,23 @@ Veredicto provisional sobre lo existente. No hay datos de uso, así que "cuestio
 - A partir de 3 estrellas es un buen día (interpretación mía de "a partir de verde es bueno o 3 estrellas"; a confirmar).
 - Propuesta de equivalencia, a confirmar: 0 estrellas = 0 a 1 puntos; 1 = 2 puntos; 2 = 3 a 4; 3 = 5 a 6 (buen día); 4 = 7 (día pleno, antes Celeste). Siempre se muestra también el puntaje, por ejemplo 5/7.
 - Pruebas con el historial en `docs/investigacion/notas/analisis_historial_loop.md`.
+
+## 12. Estrellas y ciclo de vida de los hábitos (2026-12-17)
+
+Decisiones del dueño: 3 estrellas es un buen día, 4 es excelente, 0 estrellas es el día sin tracción.
+
+Pregunta del dueño: cómo se define qué es foco y qué no, si los hábitos se incorporan con el tiempo (No Azúcar fue hábito en 2025 y en 2026 ya no está; pasará con Sin Pan). Propuesta mía, a confirmar:
+
+**Roles (los elige el dueño, no se calculan):**
+- Foco: "si lo hago, el día valió". Va al pool de focos; cada mañana se eligen 2 (opción B, con sugerencia de la app).
+- Extra: "suma y sostiene", de 1 a 5 min.
+- Un foco del pool que no fue elegido ese día y se hace cuenta como extra (a confirmar).
+- Tope de hábitos activos: 4 candidatos a foco y 4 extras (a confirmar). Los demás esperan.
+
+**Ciclo de vida:** En prueba (4 semanas, no cuenta para las estrellas ni como falta) → Activo (foco o extra) → Incorporado (sale del puntaje, queda en el historial y se cuenta como logro) o Archivado (se soltó). Todo reversible.
+
+**Cómo detecta la app que un hábito se incorporó:** si se hizo al menos el 95% de los días en las últimas 8 semanas, pregunta "¿ya lo incorporaste?" con Sí, Todavía no o Dejarlo como extra. La decisión es siempre del dueño y también puede marcar "incorporado" a mano. El 95% sale de 2 casos (No Azúcar 100%, Ayuno 98%); es borrador.
+
+Cuando un hábito sale, se libera un lugar y la app pregunta qué entra.
+
+Datos que respaldan "En prueba": los hábitos nuevos empiezan altos y caen en 2 a 3 semanas (`docs/investigacion/notas/analisis_historial_loop.md`).

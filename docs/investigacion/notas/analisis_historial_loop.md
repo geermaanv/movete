@@ -69,3 +69,15 @@ Foco = 2 puntos (máximo 2 focos), Extra = 1 punto (máximo 3 extras), máximo 7
 | Focos Sentadillas y Bici Fija; extras Reading, Bread, Steps | 13% | 33% | 30% | 16% | 6% |
 
 Lectura: Verde más Celeste son 46% a 56%, menos que con "Verde = 2 focos" (59% a 63%), y el Celeste ocurre entre 1 de cada 10 y 1 de cada 8 días. Se acerca más a "difícil pero no imposible". Con el pool de 4, el Naranja no aparece en 30 días. Riesgo de diseño: "verde" pasa a significar dos cosas, la casilla de un hábito y el color del día.
+
+## Ciclo de vida de los hábitos (2026-12-17)
+
+Script: `herramientas/analisis/ciclo_de_vida_habitos.py`; salida en `ciclo_de_vida_habitos_salida.txt`. Tasa de hechos en la primera mitad de la vida de cada hábito y en sus últimas 8 semanas de actividad.
+
+Dos patrones de final distintos:
+- **Incorporados** (según el dueño): No Azúcar++ (493 días) pasó de 48% a 100% en las últimas 8 semanas; Ayuno >12h (365 días) de 68% a 98%. Los dos se archivaron el 2025-12-31. Son 2 casos: es una pista, no una regla.
+- **Soltados:** Kettlebell (10% a 5%), Plank (23% a 12%), y Flexiones, Biceps y Colgarse (16 a 21 días de vida, empezaron en 78%, 56% y 91% y bajaron a 53%, 38% y 67%).
+
+Hábitos nuevos: empiezan altos y caen en 2 o 3 semanas (Bici Fija 90% a 56%, Colgarse 91% a 67%, Flexiones 78% a 53%).
+
+No Bread: 79% en las últimas 8 semanas, constante desde 2025 (75% a 79%); todavía no tiene la firma de un hábito incorporado.
