@@ -161,12 +161,12 @@ button{font:inherit;cursor:pointer;user-select:none}
 
     <div style="background: #ffffff; color: #1d1d1b; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px; margin-top: 16px; display: flex; flex-direction: column; gap: 16px">
       <span style="font-size: 15px; font-weight: 700; font-family: 'Space Grotesk', system-ui, sans-serif">Últimos 12 meses</span>
-      <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: flex-end; gap: 2px; height: 132px">
         <sc-for list="{{bars}}" as="b" hint-placeholder-count="12">
-          <div style="display: flex; align-items: center; gap: 8px">
-            <span style="width: 32px; font-size: 12px; color: #5f5e5a">{{b.m}}</span>
-            <div style="flex: 1; height: 16px; border-radius: 4px; background: #ece9e1; overflow: hidden"><div style="width: {{b.w}}; height: 100%; border-radius: 4px; background: {{b.c}}"></div></div>
-            <span style="width: 40px; text-align: right; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums">{{b.p}}</span>
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0">
+            <span style="font-size: 12px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums">{{b.p}}</span>
+            <div style="width: 70%; height: {{b.h}}; border-radius: 4px; background: {{b.c}}"></div>
+            <span style="font-size: 12px; color: #8c8a83; margin-top: 4px">{{b.m}}</span>
           </div>
         </sc-for>
       </div>
@@ -440,8 +440,10 @@ class Component extends DCLogic {
       var bk = '2026-' + (bi + 1 < 10 ? '0' : '') + (bi + 1), BD = MONTHS[bk] || { dias: 0 }, bLive = bi === 11, bdias = (BD.dias || 0) + (bLive ? 1 : 0);
       var bsum = HABS.reduce(function (a, h) { return a + (BD[h] || 0) + (bLive && todayDone.indexOf(h) >= 0 ? 1 : 0); }, 0);
       var bp = bdias ? Math.round(100 * bsum / (HABS.length * bdias)) : 0;
-      bars.push({ m: MABR[bi], w: Math.max(1, bp) + '%', c: bi === 11 ? '#2f9e6b' : '#6fb78f', p: bp + '%' });
+      bars.push({ m: MABR[bi][0], bp: bp, h: 0, c: bi === 11 ? '#2f9e6b' : '#6fb78f', p: bp + '%' });
     }
+    var bmax = Math.max.apply(null, [1].concat(bars.map(function (x) { return x.bp; })));
+    bars.forEach(function (x) { x.h = Math.max(2, 84 * x.bp / bmax) + 'px'; });
     var statsYear = [
       { v: Math.round(100 * ytotal / (HABS.length * ydias)) + '%', k: 'valor general de los 12 meses' },
       { v: NAMES[ybest], k: 'el más constante: ' + Math.round(100 * ycount(ybest) / ydias) + '%' }

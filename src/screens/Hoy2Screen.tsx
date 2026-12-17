@@ -198,17 +198,16 @@ function Boton({ texto, onPress, lleno }: { texto: string; onPress: () => void; 
   );
 }
 
-/** Últimos 12 meses: una barra horizontal por mes con su valor general (%) escrito al lado. */
+/** Últimos 12 meses: columnas por mes (eje horizontal = meses) con el valor general (%) escrito arriba de cada una. */
 function Barras({ meses }: { meses: { anio: number; mes: number; pct: number }[] }) {
+  const max = Math.max(1, ...meses.map((m) => m.pct));
   return (
-    <View style={{ gap: 8 }} accessibilityLabel={`Valor general por mes: ${meses.map((m) => `${MESES_CAP[m.mes]} ${m.pct}%`).join(', ')}`}>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 2, height: 132 }} accessibilityLabel={`Valor general por mes: ${meses.map((m) => `${MESES_CAP[m.mes]} ${m.pct}%`).join(', ')}`}>
       {meses.map((m, i) => (
-        <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Text style={{ width: 32, fontSize: 12, color: '#5f5e5a' }}>{MESES_CAP[m.mes].slice(0, 3)}</Text>
-          <View style={{ flex: 1, height: 16, borderRadius: 4, backgroundColor: '#ece9e1', overflow: 'hidden' }}>
-            <View style={{ width: `${Math.max(1, m.pct)}%`, height: '100%', borderRadius: 4, backgroundColor: i === meses.length - 1 ? '#2f9e6b' : '#6fb78f' }} />
-          </View>
-          <Text style={{ width: 40, textAlign: 'right', fontSize: 12, fontWeight: '600', color: INK, fontVariant: ['tabular-nums'] }}>{m.pct}%</Text>
+        <View key={i} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' }}>
+          <Text numberOfLines={1} style={{ fontSize: 12, color: INK, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{m.pct}%</Text>
+          <View style={{ width: '70%', height: Math.max(2, (m.pct / max) * 84), borderRadius: 4, backgroundColor: i === meses.length - 1 ? '#2f9e6b' : '#6fb78f' }} />
+          <Text style={{ fontSize: 12, color: '#8c8a83', marginTop: 4 }}>{MESES_CAP[m.mes][0]}</Text>
         </View>
       ))}
     </View>
