@@ -58,3 +58,14 @@ Verde = 2 focos (con o sin extras); Amarillo = al menos 1 foco o al menos 2 extr
 | Verde | 33% | 30% | 30% | 6% |
 
 Lectura: resuelve el hueco anterior (un foco hecho nunca es Rojo). Con 4 candidatos y Verde = 2 focos, Verde más Completo son 59% a 63% de los días. Los extras solo cambian el resultado en Amarillo y Completo.
+
+## Modelo de puntos 2:1 con 5 colores (propuesta del dueño, 2026-12-17)
+
+Foco = 2 puntos (máximo 2 focos), Extra = 1 punto (máximo 3 extras), máximo 7. Celeste 7, Verde 5 a 6, Amarillo 3 a 4, Naranja 2, Rojo 0 a 1. Prueba con 30 días desde el 16-nov (poca muestra):
+
+| Focos y extras | Celeste | Verde | Amarillo | Naranja | Rojo |
+|---|---|---|---|---|---|
+| Pool de 4 focos; extras Reading, Bread, White Noise | 10% | 46% | 36% | 0% | 6% |
+| Focos Sentadillas y Bici Fija; extras Reading, Bread, Steps | 13% | 33% | 30% | 16% | 6% |
+
+Lectura: Verde más Celeste son 46% a 56%, menos que con "Verde = 2 focos" (59% a 63%), y el Celeste ocurre entre 1 de cada 10 y 1 de cada 8 días. Se acerca más a "difícil pero no imposible". Con el pool de 4, el Naranja no aparece en 30 días. Riesgo de diseño: "verde" pasa a significar dos cosas, la casilla de un hábito y el color del día.

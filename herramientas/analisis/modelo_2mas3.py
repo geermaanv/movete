@@ -63,3 +63,17 @@ def tabla(v):
     print(f"Tabla pegada (1 foco + 3 extras = {'Verde' if v else 'Amarillo'}; {n} días): " + ", ".join(f"{k} {cnt[k]} ({100*cnt[k]//n}%)" for k in ['Completo','Verde','Amarillo','Rojo']))
 print("\n== Reglas de la tabla pegada ==")
 tabla(False); tabla(True)
+
+# --- Modelo de puntos 2:1 y 5 colores (pegado por el dueño, 2026-12-17) ---
+# Foco = 2 puntos (máx. 2 focos), Extra = 1 punto (máx. 3 extras). 7 Celeste, 5-6 Verde, 3-4 Amarillo, 2 Naranja, 0-1 Rojo.
+def color(p):
+    return 'Celeste' if p >= 7 else 'Verde' if p >= 5 else 'Amarillo' if p >= 3 else 'Naranja' if p >= 2 else 'Rojo'
+def puntos(nombre, focos, extras):
+    d = d0; cnt = C.Counter(); n = 0
+    while d <= END:
+        a = min(2, sum(1 for x in focos if d in done[H[x]])); m = min(3, sum(1 for x in extras if d in done[H[x]]))
+        cnt[color(2*a + m)] += 1; n += 1; d += D.timedelta(days=1)
+    print(f"{nombre} ({n} días): " + ", ".join(f"{k} {cnt[k]} ({100*cnt[k]//n}%)" for k in ['Celeste','Verde','Amarillo','Naranja','Rojo']))
+print("\n== Puntos 2:1, 5 colores ==")
+puntos("Pool de 4 focos, extras Reading/Bread/White Noise", F4, E3)
+puntos("Focos Sentadillas+Bici, extras Reading/Bread/Steps", ['Sentadillas','Bici Fija'], ['Daily Reading','No Bread','Daily Steps'])

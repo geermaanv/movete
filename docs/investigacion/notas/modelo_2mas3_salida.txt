@@ -14,3 +14,7 @@ Pool (30 días, 1 foco+1 extra=Amarillo): Completo 10 (33%), Verde 9 (30%), Amar
 == Reglas de la tabla pegada ==
 Tabla pegada (1 foco + 3 extras = Amarillo; 30 días): Completo 10 (33%), Verde 8 (26%), Amarillo 10 (33%), Rojo 2 (6%)
 Tabla pegada (1 foco + 3 extras = Verde; 30 días): Completo 10 (33%), Verde 9 (30%), Amarillo 9 (30%), Rojo 2 (6%)
+
+== Puntos 2:1, 5 colores ==
+Pool de 4 focos, extras Reading/Bread/White Noise (30 días): Celeste 3 (10%), Verde 14 (46%), Amarillo 11 (36%), Naranja 0 (0%), Rojo 2 (6%)
+Focos Sentadillas+Bici, extras Reading/Bread/Steps (30 días): Celeste 4 (13%), Verde 10 (33%), Amarillo 9 (30%), Naranja 5 (16%), Rojo 2 (6%)
