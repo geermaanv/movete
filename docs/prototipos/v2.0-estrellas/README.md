@@ -32,3 +32,9 @@ El color del día va solo en el menú inferior. Opción `paleta`: azules (por de
 - Mes en Hoy con navegación a meses anteriores (hasta enero 2026) y vuelta; datos de todo 2026 desde loop.db.
 - Sin menú inferior: franja de color del día abajo. Se llega a Hábitos con el ícono de ajustes (punto cuando hay algo para responder) y al detalle de un hábito con clic largo.
 - Detalle: rol, veces y % del año, archivar como incorporado o abandonado.
+
+## Fondo y alegría (2026-12-17)
+- Sin franja ni carita. El fondo de Hoy toma el color del día (opción `fondo`: suave o pleno), con transición.
+- Alegría (opción `alegría`): el tilde de cada hábito "salta" al marcarse; desde buen día aparece una palabra a la derecha de Hoy y cae confeti una vez.
+- Las estadísticas siguen al mes que se mira (`meses.json`, generado por `herramientas/analisis/estrellas_json.py`).
+- Generar el tablero: reemplazar `__STARS__`, `__YEAR__` y `__MONTHS__` de `plantilla.html` por `estrellas.json`, `anio.json` y `meses.json`.

@@ -51,8 +51,13 @@ const sk = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let sv = sk.renderV
 sv.focos[0].tap(); sv = sk.renderVals(); ok(sv.pts === 2 && sv.focos[0].isOk, 'primer toque: hecho');
 sv.focos[0].tap(); sv = sk.renderVals(); ok(sv.pts === 0 && sv.focos[0].isSkip && !sv.focos[0].isOk, 'segundo toque: salteado, no suma');
 sv.focos[0].tap(); sv = sk.renderVals(); ok(!sv.focos[0].isSkip && !sv.focos[0].isOk, 'tercer toque: sin marcar');
-const bocas = [0, 1, 2, 3].map(function (k) { return mk({ escenario: ['sin marcar', '2 estrellas', '3 estrellas (buen día)', '4 estrellas (excelente)'][k], pantalla: 'Hoy' }).renderVals().mouth; });
-ok(new Set(bocas).size === 4, 'la carita cambia con el nivel');
+const fondos = [0, 1, 2, 3].map(function (k) { return mk({ escenario: ['sin marcar', '2 estrellas', '3 estrellas (buen día)', '4 estrellas (excelente)'][k], pantalla: 'Hoy' }).renderVals().bg; });
+ok(new Set(fondos).size === 4, 'el fondo cambia con el nivel');
+const pl = mk({ escenario: '4 estrellas (excelente)', pantalla: 'Hoy' }).renderVals(); ok(pl.showWord && pl.word === 'Excelente' && pl.party, 'palabra y confeti desde buen día');
+ok(!mk({ escenario: '2 estrellas', pantalla: 'Hoy' }).renderVals().showWord, 'sin palabra por debajo de buen día');
+// estadísticas siguen al mes que se mira
+const ms = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let mq = ms.renderVals(); const dic = mq.stats[0].v; ok(/diciembre/.test(mq.stats[0].k), 'estadísticas de diciembre');
+mq.prevMonth(); mq = ms.renderVals(); ok(/noviembre/.test(mq.stats[0].k) && mq.stats[0].v !== dic, 'al cambiar de mes cambian las estadísticas');
 ok(mk({ escenario: 'sin marcar', pantalla: 'Hoy' }).renderVals().monthCells.length === 32, 'mes en Hoy: 1 vacía + 31 días');
 // 8. Detalle y archivo desde Hoy
 const dt2 = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let dv = dt2.renderVals();

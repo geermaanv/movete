@@ -31,3 +31,18 @@ for nombre, i in IDS.items():
     anio[i] = n
 open(os.path.join(R, 'docs', 'prototipos', 'v2.0-estrellas', 'anio.json'), 'w').write(json.dumps(anio, separators=(',', ':')))
 print('anio:', anio)
+
+# Veces por hábito y por mes (para las estadísticas del mes que se está viendo en Hoy).
+meses = {}
+for nombre, i in IDS.items():
+    for d in done.get(H[nombre], ()):
+        if D.date(2026, 1, 1) <= d <= fin:
+            k = '%d-%02d' % (d.year, d.month)
+            meses.setdefault(k, {'dias': 0}); meses[k][i] = meses[k].get(i, 0) + 1
+d = D.date(2026, 1, 1)
+while d <= fin:
+    k = '%d-%02d' % (d.year, d.month); meses.setdefault(k, {'dias': 0}); meses[k]['dias'] += 1; d += D.timedelta(days=1)
+for k in meses:
+    for i in IDS.values(): meses[k].setdefault(i, 0)
+open(os.path.join(R, 'docs', 'prototipos', 'v2.0-estrellas', 'meses.json'), 'w').write(json.dumps(meses, separators=(',', ':'), sort_keys=True))
+print('meses:', len(meses))
