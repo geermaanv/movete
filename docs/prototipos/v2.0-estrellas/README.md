@@ -42,3 +42,8 @@ El color del día va solo en el menú inferior. Opción `paleta`: azules (por de
 ## Frase y fondo pleno (2026-12-17)
 - Solo fondo pleno. El título de Hoy es una frase: "Hoy", "Hoy vamos por N" (N = hábitos hechos), "Hoy es un buen día", "Hoy es un excelente día". El ícono de ajustes tiene círculo propio para no perderse.
 - Opción `alegría`: frase / frase y respiro (la casilla marcada "respira" una vez) / frase, respiro y confeti (más confeti y dos pasadas en excelente).
+
+## Estadísticas y edición (2026-12-17)
+- Arreglo: con verde o celeste el texto heredaba color blanco y las estadísticas (tarjeta blanca) desaparecían. Ahora las tarjetas fijan texto oscuro.
+- Estadísticas del mes y, debajo, las del año (no dependen del mes que se mira).
+- Sin ícono de ajustes. Clic largo en un hábito abre el detalle, que tiene "Editar todos los hábitos"; además hay un botón discreto "Editar hábitos" al final de Hoy (con punto si hay algo para responder).

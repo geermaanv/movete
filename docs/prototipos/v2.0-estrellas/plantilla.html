@@ -25,12 +25,8 @@ button{font:inherit;cursor:pointer;user-select:none}
   <div class="sc" style="flex-grow: 1; overflow-y: auto; padding: 20px 16px 20px; display: flex; flex-direction: column; gap: 12px">
     <div style="background: {{rowBg}}; color: {{rowFg}}; border-radius: 14px; padding: 4px 2px; display: flex; align-items: center; justify-content: space-between" role="img" aria-label="{{dayAria}}">
       <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 24px; font-weight: 700; line-height: 1.15; flex: 1">{{phrase}}</h1>
-      <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0; margin-left: 10px">
-      <button onClick="{{goHabitos}}" aria-label="Hábitos" style="position: relative; width: 40px; height: 40px; border: 0; border-radius: 20px; background: rgba(255,255,255,0.65); display: flex; align-items: center; justify-content: center; color: #1d1d1b">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path><circle cx="16" cy="7" r="2"></circle><circle cx="8" cy="17" r="2"></circle></svg>
-        <sc-if value="{{hasAsk}}" hint-placeholder-val="{{false}}"><span style="position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 4px; background: #1d1d1b"></span></sc-if>
-      </button>
-      </div>
+    </div>
+
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 8px">
@@ -63,7 +59,7 @@ button{font:inherit;cursor:pointer;user-select:none}
       </div>
     </div>
 
-    <div style="margin-top: 6px; display: flex; flex-direction: column; gap: 6px; background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 10px 12px 12px">
+    <div style="margin-top: 6px; display: flex; flex-direction: column; gap: 6px; background: #ffffff; color: #1d1d1b; border: 1px solid #e3e1da; border-radius: 14px; padding: 10px 12px 12px">
       <div style="display: flex; align-items: center; justify-content: space-between">
         <button onClick="{{prevMonth}}" aria-label="Mes anterior" style="width: 36px; height: 32px; border: 0; background: transparent; font-size: 20px; color: {{prevColor}}">‹</button>
         <button onClick="{{thisMonth}}" aria-label="Volver al mes actual" style="border: 0; background: transparent; font-size: 14px; font-weight: 700; color: #1d1d1b">{{monthTitle}}</button>
@@ -77,7 +73,7 @@ button{font:inherit;cursor:pointer;user-select:none}
       </div>
     </div>
 
-    <div style="background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+    <div style="background: #ffffff; color: #1d1d1b; border: 1px solid #e3e1da; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
       <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
         <sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
           <div style="display: flex; flex-direction: column; gap: 2px">
@@ -87,6 +83,22 @@ button{font:inherit;cursor:pointer;user-select:none}
         </sc-for>
       </div>
     </div>
+
+    <div style="background: #ffffff; color: #1d1d1b; border: 1px solid #e3e1da; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+        <sc-for list="{{statsYear}}" as="s" hint-placeholder-count="4">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 22px; font-weight: 700; font-family: 'Space Grotesk', system-ui, sans-serif">{{s.v}}</span>
+            <span style="font-size: 12px; color: #5f5e5a; line-height: 1.3">{{s.k}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <button onClick="{{goHabitos}}" style="align-self: center; border: 0; background: rgba(255,255,255,0.65); color: #1d1d1b; border-radius: 12px; padding: 10px 18px; font-size: 14px; font-weight: 600; margin-top: 4px; position: relative">
+      Editar hábitos
+      <sc-if value="{{hasAsk}}" hint-placeholder-val="{{false}}"><span style="position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 4px; background: #1d1d1b"></span></sc-if>
+    </button>
   </div>
   </sc-if>
 
@@ -103,6 +115,7 @@ button{font:inherit;cursor:pointer;user-select:none}
         </div>
       </sc-for>
     </div>
+    <button onClick="{{goHabitos}}" style="padding: 12px; border-radius: 12px; border: 1px solid #d9d6cc; background: #fff; color: #1d1d1b; font-weight: 600">Editar todos los hábitos</button>
     <div style="background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
       <h2 style="margin: 0; font-size: 15px; font-weight: 700">Archivar</h2>
       <div style="display: flex; gap: 8px">
@@ -225,6 +238,16 @@ class Component extends DCLogic {
     var nF = focosV.filter(function (f) { return done.indexOf(f.id) >= 0; }).length;
     var nE = extrasV.filter(function (f) { return done.indexOf(f.id) >= 0; }).length;
     var cF = Math.min(2, nF), cE = Math.min(3, nE), pts = 2 * cF + cE, ns = starsOf(pts);
+    var ytotal = HABS.reduce(function (a, h) { return a + (YEAR[h] || 0) + (done.indexOf(h) >= 0 ? 1 : 0); }, 0), ydias = YEAR.dias + 1;
+    var ygood = Object.keys(STARS).filter(function (k) { return STARS[k][1] >= 3; }).length + (ns >= 3 ? 1 : 0);
+    var ycount = function (h) { return (YEAR[h] || 0) + (done.indexOf(h) >= 0 ? 1 : 0); };
+    var ybest = HABS.slice().sort(function (a, b) { return ycount(b) - ycount(a); })[0];
+    var statsYear = [
+      { v: ytotal.toLocaleString('es-AR'), k: 'veces en el año, sumando todos los hábitos' },
+      { v: Math.round(100 * ytotal / (HABS.length * ydias)) + '%', k: 'valor general del año: promedio de los 9 hábitos' },
+      { v: String(ygood), k: 'días verdes o celestes en el año' },
+      { v: NAMES[ybest], k: 'el más constante del año: ' + Math.round(100 * ycount(ybest) / ydias) + '%' }
+    ];
     var alg = this.props['alegría'] ?? 'frase, respiro y confeti';
     var pressed = false;
     var tile = function (it) {
@@ -291,13 +314,13 @@ class Component extends DCLogic {
     });
     return {
       isHoy: s.screen === 'Hoy' && !detail, isDetalle: !!detail, isHabitos: s.screen === 'Hábitos' && !detail,
-      goHabitos: function () { save({ screen: 'Hábitos' }); }, back: function () { save({ screen: 'Hoy', detail: '' }); },
+      goHabitos: function () { save({ screen: 'Hábitos', detail: '' }); }, back: function () { save({ screen: 'Hoy', detail: '' }); },
       hasAsk: asks.length > 0 || (!s.kept && !s.month),
       monthTitle: MESES[mm] + ' ' + my, prevMonth: function () { if (mOff > -11) save({ mOff: mOff - 1 }); }, nextMonth: function () { if (mOff < 0) save({ mOff: mOff + 1 }); }, thisMonth: function () { save({ mOff: 0 }); },
       prevColor: mOff > -11 ? '#1d1d1b' : '#c9c6bb', nextColor: mOff < 0 ? '#1d1d1b' : '#c9c6bb',
       dName: dItem ? dItem.name : '', dRole: dIsFoco ? 'Foco' : 'Extra', archIncorp: archive('incorporado'), archAband: archive('abandonado'),
       dStats: dItem ? [{ v: String(dn), k: 'veces en el año' }, { v: Math.round(100 * dn / YEAR.dias) + '%', k: 'del año' }] : [],
-      pts: pts, level: ns, rowBg: 'transparent', rowFg: fgDay, bg: bgDay, fg: fgDay, phrase: phrase, party: alg.indexOf('confeti') >= 0 && ns >= 3, confetti: confetti, dayAria: 'Hoy: ' + NOMBRES[ns], stats: stats,
+      pts: pts, level: ns, rowBg: 'transparent', rowFg: fgDay, bg: bgDay, fg: fgDay, phrase: phrase, party: alg.indexOf('confeti') >= 0 && ns >= 3, confetti: confetti, dayAria: 'Hoy: ' + NOMBRES[ns], stats: stats, statsYear: statsYear,
       focos: focosV.map(tile), extras: extrasV.map(tile),
       dows: DOWS, monthCells: monthCells,
       showMonth: !s.kept && !s.month, monthDone: s.kept || s.month, monthMsg: s.kept ? 'Seguís con los mismos focos en enero.' : 'Elegí los focos del mes (en la app, ahí se cambian).',

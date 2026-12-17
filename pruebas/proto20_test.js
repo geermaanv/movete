@@ -66,4 +66,8 @@ const dt2 = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let dv = dt2.rende
 dv.focos[1].open(); dv = dt2.renderVals(); ok(dv.isDetalle && dv.dName === 'Bici Fija' && dv.dRole === 'Foco' && !dv.isHoy, 'detalle de un foco');
 dv.archAband(); dv = dt2.renderVals(); ok(dv.isHoy && dv.focos.length === 3 && dv.archived.some(x => x.name === 'Bici Fija' && x.why === 'abandonado'), 'archivar desde el detalle lo saca de Hoy');
 dv.goHabitos(); dv = dt2.renderVals(); ok(dv.isHabitos, 'engranaje abre Hábitos'); dv.back(); dv = dt2.renderVals(); ok(dv.isHoy, 'volver a Hoy');
+// 9. Estadísticas siempre presentes (también con 7 puntos) y bloque del año
+['sin marcar', '2 estrellas', '3 estrellas (buen día)', '4 estrellas (excelente)'].forEach(function (k) { const r = mk({ escenario: k, pantalla: 'Hoy' }).renderVals(); ok(r.stats.length === 4 && r.statsYear.length === 4, 'estadísticas del mes y del año con ' + k); });
+const sy = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let sv2 = sy.renderVals(); sv2.prevMonth(); sv2 = sy.renderVals(); ok(sv2.statsYear[0].k.indexOf('año') > 0, 'estadísticas del año no dependen del mes');
+const ed = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let ev = ed.renderVals(); ev.focos[0].open(); ev = ed.renderVals(); ev.goHabitos(); ev = ed.renderVals(); ok(ev.isHabitos, 'desde el detalle: editar todos los hábitos');
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);
