@@ -75,6 +75,30 @@ export function estadisticasAnio(state: AppState, e: Estado2, anio: number, hoy:
   return estadisticas(state, e, `${anio}-01-01`, hoy);
 }
 
+export interface MesGrafico {
+  anio: number;
+  mes: number;
+  /** Valor general del mes (promedio del % de los hábitos); 0 si el mes no tiene días con datos. */
+  pct: number;
+}
+
+/** Los últimos 12 meses (el actual incluido) con su valor general, del más viejo al actual. */
+export function ultimos12Meses(state: AppState, e: Estado2, hoy: string): MesGrafico[] {
+  const base = +hoy.slice(0, 4) * 12 + (+hoy.slice(5, 7) - 1);
+  return Array.from({ length: 12 }, (_, i) => {
+    const n = base - 11 + i;
+    const anio = Math.floor(n / 12);
+    const mes = n % 12;
+    return { anio, mes, pct: estadisticasMes(state, e, anio, mes, hoy).valorGeneral };
+  });
+}
+
+/** Estadísticas de los últimos 12 meses: desde el día 1 del mes de hace 11 meses hasta hoy. */
+export function estadisticas12Meses(state: AppState, e: Estado2, hoy: string): Estadisticas {
+  const base = +hoy.slice(0, 4) * 12 + (+hoy.slice(5, 7) - 1) - 11;
+  return estadisticas(state, e, `${Math.floor(base / 12)}-${pad((base % 12) + 1)}-01`, hoy);
+}
+
 /** Celdas del calendario de un mes: huecos al inicio (semana de lunes a domingo) y un día por celda. */
 export function celdasMes(state: AppState, e: Estado2, anio: number, mes: number, hoy: string): CeldaMes[] {
   const primero = new Date(Date.UTC(anio, mes, 1));

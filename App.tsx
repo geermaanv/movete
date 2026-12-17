@@ -16,14 +16,9 @@ import { Detalle2Screen } from './src/screens/Detalle2Screen';
 import { Habitos2Screen } from './src/screens/Habitos2Screen';
 import { colorDeHoy, Hoy2Screen } from './src/screens/Hoy2Screen';
 import { C, s } from './src/ui/theme';
+import { Volver } from './src/ui/Volver';
 
 type Tab = 'hoy' | 'habitos' | 'lab' | 'ajustes';
-const TABS: [Tab, string][] = [
-  ['hoy', 'Hoy'],
-  ['habitos', 'Hábitos'],
-  ['lab', 'Lab'],
-  ['ajustes', 'Ajustes'],
-];
 
 function useNow(): Date {
   const [now, setNow] = useState(() => new Date());
@@ -97,15 +92,16 @@ function Main() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, response]);
 
-  // Botón atrás de Android: del detalle vuelve al tablero.
+  // Botón atrás de Android: del detalle vuelve a la pantalla de donde se abrió; de ahí, a Hoy.
   useEffect(() => {
-    if (!detail) return;
+    if (!detail && tab === 'hoy') return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      setDetail(null);
+      if (detail) setDetail(null);
+      else setTab('hoy');
       return true;
     });
     return () => sub.remove();
-  }, [detail]);
+  }, [detail, tab]);
 
   if (!ready) {
     return (
@@ -130,20 +126,24 @@ function Main() {
     <Marco fondo={fondo}>
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1 }}>
-        {tab === 'hoy' && <Hoy2Screen now={now} openDetail={setDetail} openHabitos={() => setTab('habitos')} />}
+        {tab === 'hoy' && <Hoy2Screen now={now} openDetail={setDetail} abrir={setTab} />}
         {tab === 'habitos' && <Habitos2Screen now={now} openDetail={setDetail} volver={() => setTab('hoy')} />}
-        {tab === 'lab' && <LabScreen now={now} />}
-        {tab === 'ajustes' && <AjustesScreen now={now} />}
+        {tab === 'lab' && <ConVolver volver={() => setTab('hoy')}><LabScreen now={now} /></ConVolver>}
+        {tab === 'ajustes' && <ConVolver volver={() => setTab('hoy')}><AjustesScreen now={now} /></ConVolver>}
       </View>
-      {tab !== 'hoy' && <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: C.line, backgroundColor: C.card }}>
-        {TABS.map(([id, label]) => (
-          <Pressable key={id} onPress={() => setTab(id)} style={{ flex: 1, paddingVertical: 12, alignItems: 'center' }}>
-            <Text style={{ fontSize: 12, color: tab === id ? C.accent : C.muted, fontWeight: tab === id ? '700' : '400' }}>{label}</Text>
-          </Pressable>
-        ))}
-      </View>}
     </View>
     </Marco>
+  );
+}
+
+function ConVolver({ volver, children }: { volver: () => void; children: ReactNode }) {
+  return (
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
+      <View style={{ padding: 16, paddingBottom: 0 }}>
+        <Volver onPress={volver} etiqueta="Volver a Hoy" />
+      </View>
+      {children}
+    </View>
   );
 }
 

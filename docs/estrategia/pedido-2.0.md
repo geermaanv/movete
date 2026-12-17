@@ -35,6 +35,11 @@ Están en `definicion-de-hecho.md` §2, §3 y §6. La lógica pura ya existe en 
 6. **Valores:** Malasana en 60 s con +10 por semana (confirmado por el dueño; coincide con el catálogo en `src/data/exercises.ts`). Los grupos de cada hábito siguen de ejemplo: físico (Sentadillas, Malasana, Bici Fija, Daily Steps, Yoga Flow), mente (Daily Reading), alimentación (No Bread, Comer Despacio), descanso (White Noise). Pendiente: que el dueño los confirme.
 7. **Historial antes de instalar:** los días previos se pintan con los roles actuales (aproximación); desde la instalación se guarda el rol de cada día.
 
+### Abierto (2026-12-17, el dueño lo planteó después de probar la 2.0.0)
+
+- **Los topes de 4 focos y 6 extras dejan cosas afuera.** Sin decidir. Opciones en discusión: subir los topes, o una tercera categoría que se marca pero no suma puntos.
+- **Datos numéricos propios (cintura, peso):** el dueño quiere guardarlos en la misma app. No son hábitos (no se hacen o no se hacen): son medidas con valor y fecha. Sin decidir cómo entran (prototipo antes de construir).
+
 ## 6. Plan de construcción (cuando se apruebe)
 
 1. **(Hecho 2026-12-17, `src/logic/estado2.ts`, `pruebas/v20_estado.ts`)** Conectar `src/logic/dia.ts` al estado: estado de cada hábito (foco, extra, incorporado, abandonado), foto de roles por día, respuestas a "¿lo soltás?". Migrar los hábitos actuales (focos: Sentadillas, Bici Fija, Daily Steps, Malasana; extras: Daily Reading, No Bread, Yoga Flow, White Noise, Comer Despacio). Pruebas con `npx tsx`.

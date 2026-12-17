@@ -4,7 +4,7 @@ declare const require: (m: string) => { readFileSync: (p: string, e: string) => 
 declare const __dirname: string;
 import { defaultState } from '../src/logic/plan';
 import { migrar } from '../src/logic/estado2';
-import { celdasMes, estadisticasAnio, estadisticasMes } from '../src/logic/estadisticas2';
+import { celdasMes, estadisticas12Meses, estadisticasAnio, estadisticasMes, ultimos12Meses } from '../src/logic/estadisticas2';
 
 const leer = (f: string) => JSON.parse(require('fs').readFileSync(__dirname + '/../docs/prototipos/v2.0-estrellas/' + f, 'utf8'));
 let fails = 0;
@@ -34,4 +34,11 @@ ok(cel.length === 1 + 31 && cel[0].fecha === null, 'diciembre 2026: 1 hueco + 31
 ok(cel.filter((c) => c.esHoy).length === 1 && cel.filter((c) => c.futuro).length === 15, 'un día de hoy y 15 futuros');
 ok(celdasMes(s, e, 2026, 7, hoy).length === 36, 'agosto 2026: 36 celdas (6 filas)');
 
+const g = ultimos12Meses(s, e, hoy);
+ok(g.length === 12 && g[11].mes === 11 && g[11].anio === 2026 && g[0].mes === 0 && g[0].anio === 2026, 'gráfico: 12 meses, de enero a diciembre 2026');
+ok(g.every((m) => m.pct >= 0 && m.pct <= 100) && g.some((m) => m.pct > 0), 'gráfico: porcentajes entre 0 y 100');
+const a12 = estadisticas12Meses(s, e, hoy);
+ok(a12.veces === año.veces && a12.valorGeneral === año.valorGeneral, 'los 12 meses de diciembre 2026 coinciden con el año 2026');
+const g2 = ultimos12Meses(s, e, '2027-01-10');
+ok(g2[0].mes === 1 && g2[0].anio === 2026 && g2[11].mes === 0 && g2[11].anio === 2027, 'en enero 2027 el gráfico va de febrero 2026 a enero 2027');
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);

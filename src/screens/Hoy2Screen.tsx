@@ -4,13 +4,13 @@
  * Diseño: docs/prototipos/v2.0-estrellas. Reglas: docs/estrategia/definicion-de-hecho.md.
  * Un toque recorre hecho, salteado y sin marcar (en un día pasado solo hecho y sin marcar); mantener apretado abre el detalle.
  */
-import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Easing, Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { type BoardItem, boardItems, markOf, setMark, tileText } from '../logic/board';
 import { COLOR_NIVEL, frase, type Habito, type Nivel } from '../logic/dia';
 import { dayKey, MONTH, WEEKDAY } from '../logic/dates';
 import { contestarRepaso, dia2De, hayRepasoDelMes, preguntasSoltar, responder, resumenDelDia, tomarFoto } from '../logic/estado2';
-import { celdasMes, estadisticasAnio, estadisticasMes } from '../logic/estadisticas2';
+import { celdasMes, estadisticas12Meses, estadisticasMes, ultimos12Meses } from '../logic/estadisticas2';
 import { logEvent } from '../logic/eventlog';
 import { useStore } from '../logic/store';
 import type { AppState, Mark } from '../logic/types';
@@ -164,6 +164,22 @@ function Boton({ texto, onPress, lleno }: { texto: string; onPress: () => void; 
   );
 }
 
+/** Gráfico de barras de los últimos 12 meses: alto proporcional al valor general del mes. */
+function Barras({ meses }: { meses: { anio: number; mes: number; pct: number }[] }) {
+  const max = Math.max(1, ...meses.map((m) => m.pct));
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, height: 120 }} accessibilityLabel={`Valor general por mes: ${meses.map((m) => `${MESES_CAP[m.mes]} ${m.pct}%`).join(', ')}`}>
+      {meses.map((m, i) => (
+        <View key={i} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' }}>
+          <Text style={{ fontSize: 12, color: '#5f5e5a', fontVariant: ['tabular-nums'] }}>{m.pct}</Text>
+          <View style={{ width: '100%', height: Math.max(2, (m.pct / max) * 76), borderRadius: 4, backgroundColor: i === meses.length - 1 ? '#2f9e6b' : '#6fb78f' }} />
+          <Text style={{ fontSize: 12, color: '#8c8a83', marginTop: 4 }}>{MESES_CAP[m.mes][0]}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 function Cuatro({ s }: { s: ReturnType<typeof estadisticasMes> }) {
   const celdas = [
     { v: s.veces.toLocaleString('es-AR'), k: 'veces, sumando todos los hábitos' },
@@ -183,13 +199,17 @@ function Cuatro({ s }: { s: ReturnType<typeof estadisticasMes> }) {
   );
 }
 
-export function Hoy2Screen({ now, openDetail, openHabitos }: { now: Date; openDetail: (itemId: string) => void; openHabitos: () => void }) {
+export type Destino = 'habitos' | 'lab' | 'ajustes';
+
+export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: (itemId: string) => void; abrir: (d: Destino) => void }) {
+  const openHabitos = () => abrir('habitos');
   const { state, update } = useStore();
   const hoy = dayKey(now);
   const [sel, setSel] = useState(hoy);
   const [mOff, setMOff] = useState(0);
   const [eligiendo, setEligiendo] = useState<string | null>(null);
   const [disparo, setDisparo] = useState(0);
+  const [menu, setMenu] = useState(false);
   // Si cambia el día con la app abierta, vuelve a hoy.
   const ultimoHoy = useRef(hoy);
   useEffect(() => {
@@ -248,8 +268,9 @@ export function Hoy2Screen({ now, openDetail, openHabitos }: { now: Date; openDe
   const mes = base % 12;
   const hayAnterior = anio * 12 + mes > PRIMER_MES.anio * 12 + PRIMER_MES.mes;
   const cal = celdasMes(state, e, anio, mes, hoy);
-  const stMes = estadisticasMes(state, e, anio, mes, hoy);
-  const stAnio = estadisticasAnio(state, e, +hoy.slice(0, 4), hoy);
+  const stMes = useMemo(() => estadisticasMes(state, dia2De(state, hoy), anio, mes, hoy), [state, anio, mes, hoy]);
+  const st12 = useMemo(() => estadisticas12Meses(state, dia2De(state, hoy), hoy), [state, hoy]);
+  const meses12 = useMemo(() => ultimos12Meses(state, dia2De(state, hoy), hoy), [state, hoy]);
 
   return (
     <View style={{ flex: 1, backgroundColor: color.bg }}>
@@ -259,8 +280,8 @@ export function Hoy2Screen({ now, openDetail, openHabitos }: { now: Date; openDe
             {esHoy ? frase(resumen.nivel, resumen.hechos) : fechaLarga(sel)}
           </Text>
           <Pressable
-            onPress={openHabitos}
-            accessibilityLabel="Hábitos"
+            onPress={() => setMenu(true)}
+            accessibilityLabel="Menú"
             style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.35)', alignItems: 'center', justifyContent: 'center' }}
           >
             <Text style={{ fontSize: 15, fontWeight: '700', color: color.fg }}>≡</Text>
@@ -350,18 +371,36 @@ export function Hoy2Screen({ now, openDetail, openHabitos }: { now: Date; openDe
               );
             })}
           </View>
+          <Cuatro s={stMes} />
         </Tarjeta>
 
         <Tarjeta>
-          <Text style={{ fontSize: 12, color: '#5f5e5a' }}>{MESES_CAP[mes]}</Text>
-          <Cuatro s={stMes} />
-        </Tarjeta>
-        <Tarjeta>
-          <Text style={{ fontSize: 12, color: '#5f5e5a' }}>{`Año ${hoy.slice(0, 4)} (hasta hoy)`}</Text>
-          <Cuatro s={stAnio} />
+          <Text style={{ fontSize: 15, fontWeight: '700', color: INK }}>Últimos 12 meses</Text>
+          <Barras meses={meses12} />
+          <View style={{ flexDirection: 'row', gap: 16 }}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 24, fontWeight: '700', color: INK }}>{st12.valorGeneral}%</Text>
+              <Text style={{ fontSize: 12, color: '#5f5e5a' }}>valor general: promedio de los hábitos</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 24, fontWeight: '700', color: INK }}>{st12.masConstante?.nombre ?? '-'}</Text>
+              <Text style={{ fontSize: 12, color: '#5f5e5a' }}>{st12.masConstante ? `el más constante: ${st12.masConstante.pct}%` : ''}</Text>
+            </View>
+          </View>
         </Tarjeta>
       </ScrollView>
       <Confeti nivel={resumenHoy.nivel} disparo={disparo} />
+      <Modal visible={menu} transparent animationType="fade" onRequestClose={() => setMenu(false)}>
+        <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.25)' }} onPress={() => setMenu(false)} accessibilityLabel="Cerrar menú">
+          <View style={{ position: 'absolute', top: 64, right: 16, backgroundColor: '#ffffff', borderRadius: 14, padding: 8, minWidth: 200 }}>
+            {([['habitos', 'Hábitos'], ['lab', 'Laboratorio'], ['ajustes', 'Ajustes']] as [Destino, string][]).map(([d, nom]) => (
+              <Pressable key={d} onPress={() => { setMenu(false); abrir(d); }} style={{ paddingVertical: 12, paddingHorizontal: 16 }}>
+                <Text style={{ fontSize: 15, fontWeight: '600', color: INK }}>{nom}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </Pressable>
+      </Modal>
     </View>
   );
 }
