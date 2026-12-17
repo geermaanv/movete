@@ -1,6 +1,6 @@
 # movete — roadmap
 
-Estado al 2026-12-16. Diseño de detalle en `DISEÑO.md`; cómo compilar en `README.md` y `AGENTS.md`.
+Estado al 2026-12-17. Diseño de detalle en `DISEÑO.md`; cómo compilar en `README.md` y `AGENTS.md`.
 
 ## Hecho
 
@@ -28,27 +28,24 @@ Prototipo publicado (versión 1797372011-d09d) y probado: `node pruebas/proto14_
 
 Validado por el usuario e implementado en la app (v1.4.0). Pendiente: que lo pruebe en el teléfono.
 
-## Para retomar (2026-12-16)
+## Para retomar (2026-12-17)
 
-Estado: v1.5.0 publicada (editor de texto de hábitos y ejercicios), v1.4.1 con casilla "cantidad / % del año - veces". El usuario instaló la 1.4; la 1.5.0 todavía no la probó.
+Estado: instalada la 1.5.1 (editor de texto de hábitos y ejercicios). La rama `main` tiene un cambio sin compilar (progresión sin "pude hablar"). La 2.0 está **diseñada pero no construida**: no se compila nada hasta que el dueño apruebe.
 
-Hecho mientras estabas en el avión (3 rondas de desafío): ver `docs/estrategia/propuesta-v2.md` (decisiones en su sección 8), `docs/estrategia/revisiones/` y `docs/investigacion/notas/verificacion_estrategia.md`. 1.5.1 publicada. Decisión posterior: la condición médica solo elige ejercicios; se sacó del funcionamiento y de los docs (sin "pude hablar" en la progresión).
+Dónde está lo de la 2.0:
+- `docs/estrategia/pedido-2.0.md`: el pedido (alcance, qué se retira, decisiones abiertas con propuesta, plan de construcción).
+- `docs/estrategia/definicion-de-hecho.md` (versión 2): puntos, colores, ciclo de vida, criterio de éxito (55% de días verdes o celestes).
+- `docs/prototipos/v2.0-estrellas/`: prototipo del canvas (artifact `771c2f43-f055-492b-ac71-9959186eb63c`, "Estrellas.dc.html"). README con el historial de cambios y cómo regenerarlo (`plantilla.html` más los JSON de `herramientas/analisis/estrellas_json.py`).
+- `src/logic/dia.ts` y `pruebas/v20_dia.ts`: lógica pura del día, sin conectar a la app.
 
 Pendiente del usuario:
-- Responder las decisiones de `propuesta-v2.md` sección 8 (rachas vivas, congelar funciones, opción A/B/C, qué es "mejor").
-- Probar la 1.5.0 (sobre todo el editor de Hábitos) y decir qué falla.
-- Responder las 4 preguntas del objetivo: horizonte, qué sería "mejor", si registrar cómo termina el día, qué lo haría abandonar.
-- Decidir las preguntas de `docs/estrategia/movete-como-startup.md` sección 10.
-- Frecuencia de hábitos distinta de diaria (decisión aparte).
+- Recorrer el prototipo en el canvas (solo se probó con pruebas de lógica, nunca visualmente).
+- Cargar los valores reales de Malasana y los grupos (las decisiones de la sección 5 del pedido ya están respondidas el 2026-12-17; lo no visto en el prototipo queda congelado).
+- Aprobar el pedido y, después, la compilación.
 
-Pendiente mío, en este orden:
-1. (Hecho) Revisar y desafiar `docs/estrategia/` en 3 rondas.
-2. Mirar el log de uso del usuario (Lab, exportar) antes de construir más.
-3. Armar un script `npm run check` (tsc, lint, pruebas) y un script de publicación del APK.
-4. Ver si se puede renderizar la app en web para sacar capturas (falta instalar `react-native-web` y `react-dom`; no se sabe si todas las pantallas funcionan en web).
-5. Con las respuestas del usuario, reescribir esta hoja de ruta como resultados con criterio de "hecho".
+Pendiente mío, en este orden (cuando el dueño apruebe el pedido): pasos 1 a 6 de la sección 6 del pedido.
 
-Brecha conocida: no se pudo ver la app en pantalla; la lógica está probada, las pantallas no.
+Brecha conocida: no se pudo ver la app ni el prototipo en pantalla; la lógica está probada, las pantallas no.
 
 ## Ideas anotadas (sin empezar)
 

@@ -78,3 +78,8 @@ Se quitó el botón "Editar hábitos" del final. Entradas: casilla punteada "+" 
 
 ## Pantalla Hábitos (2026-12-17)
 Se llega con el ícono de ajustes, a la derecha de la frase de Hoy. Lista los focos (n de 4) y extras (n de 6) con " 0el año - veces", los lugares libres ("+ Lugar libre", que abren la lista de archivados y el alta de un hábito nuevo) y los archivados con su motivo. Tocar un hábito abre su detalle y "Volver" regresa a la lista.
+
+## Elegir un día anterior (2026-12-17)
+- Se toca un día del calendario del mes y Hoy muestra ese día: la frase pasa a ser la fecha (p. ej. "Martes 8 de diciembre"), el fondo sigue los puntos de ese día y las casillas se pueden marcar. Tocar el día de hoy vuelve a hoy. Los días futuros no se abren. Sin deslizar.
+- En un día pasado: sin salteado, sin confeti, el % del año no suma. Las marcas de los días 16-nov a 15-dic salen del historial de Loop (`registro.json`). Limitación del prototipo: las estadísticas no se recalculan al editar un día pasado.
+- Nombres largos: tope de 2 líneas con puntos suspensivos. Meses de 6 filas probados (agosto 2026).

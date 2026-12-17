@@ -19,7 +19,7 @@ App Android personal de movimiento y hábitos (Expo / React Native). Estado y ho
 ## Comandos
 
 - Tipos y lint: `npx tsc --noEmit` y `npx expo lint`.
-- Pruebas de lógica: `npx tsx pruebas/v14_motivacion.ts`, `npx tsx pruebas/v15_editor.ts`, `node pruebas/proto14_test.js`, `node pruebas/proto20_test.js`.
+- Pruebas de lógica: `npx tsx pruebas/v14_motivacion.ts`, `npx tsx pruebas/v15_editor.ts`, `node pruebas/proto14_test.js`, `node pruebas/proto20_test.js`, `npx tsx pruebas/v20_dia.ts`.
 - APK: `export ANDROID_HOME=$HOME/android-sdk JAVA_HOME=$(dirname $(dirname $(readlink -f $(which java)))) SIGNING_DIR=$HOME/movete-signing && ./scripts/build-apk.sh`. Subir versión en `app.json` (`version` y `versionCode`) antes. Siempre firmar con la misma clave (certificado SHA-256 `d56b4a07f8e87fef363615734f4adf96bd1e428765b315de0eacf68c6de0c1c0`).
 - Después de compilar: verificar la firma con `apksigner verify --print-certs`, copiar el APK a la rama `apk` y actualizar su README. Enlace: `https://github.com/geermaanv/movete/raw/apk/movete-<versión>.apk`.
 - `/android` se genera (CNG): no se edita a mano.

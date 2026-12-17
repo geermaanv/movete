@@ -69,7 +69,7 @@ button{font:inherit;cursor:pointer;user-select:none}
         <sc-for list="{{focos}}" as="t" hint-placeholder-count="4">
           <button onClick="{{t.tap}}" onPointerDown="{{t.down}}" onPointerUp="{{t.up}}" onPointerLeave="{{t.up}}" aria-label="{{t.aria}}" style="animation: {{t.anim}}; height: 84px; border: {{t.border}}; border-radius: 14px; background: {{t.bg}}; color: {{t.fg}}; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left">
             <span style="width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 4px">
-              <span style="font-size: 15px; font-weight: 600; line-height: 1.2">{{t.name}}</span>
+              <span style="font-size: 15px; font-weight: 600; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word">{{t.name}}</span>
               <sc-if value="{{t.isOk}}" hint-placeholder-val="{{false}}"><svg class="pop" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg></sc-if>
               <sc-if value="{{t.isSkip}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"></path></svg></sc-if>
             </span>
@@ -89,7 +89,7 @@ button{font:inherit;cursor:pointer;user-select:none}
         <sc-for list="{{extras}}" as="t" hint-placeholder-count="6">
           <button onClick="{{t.tap}}" onPointerDown="{{t.down}}" onPointerUp="{{t.up}}" onPointerLeave="{{t.up}}" aria-label="{{t.aria}}" style="animation: {{t.anim}}; height: 72px; border: {{t.border}}; border-radius: 14px; background: {{t.bg}}; color: {{t.fg}}; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left">
             <span style="width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 4px">
-              <span style="font-size: 12px; font-weight: 600; line-height: 1.2">{{t.name}}</span>
+              <span style="font-size: 12px; font-weight: 600; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word">{{t.name}}</span>
               <sc-if value="{{t.isOk}}" hint-placeholder-val="{{false}}"><svg class="pop" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg></sc-if>
               <sc-if value="{{t.isSkip}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"></path></svg></sc-if>
             </span>
@@ -113,7 +113,7 @@ button{font:inherit;cursor:pointer;user-select:none}
       <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
         <sc-for list="{{dows}}" as="w" hint-placeholder-count="7"><span style="text-align: center; font-size: 12px; color: #8c8a83">{{w}}</span></sc-for>
         <sc-for list="{{monthCells}}" as="c" hint-placeholder-count="35">
-          <div style="height: 32px; border-radius: 8px; background: {{c.bg}}; border: {{c.border}}; color: {{c.fg}}; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: {{c.w}}">{{c.d}}</div>
+          <button onClick="{{c.go}}" style="height: 32px; padding: 0; border-radius: 8px; background: {{c.bg}}; border: {{c.border}}; color: {{c.fg}}; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: {{c.w}}">{{c.d}}</button>
         </sc-for>
       </div>
     </div>
@@ -323,7 +323,10 @@ class Component extends DCLogic {
     var self = this, scen = this.props.escenario ?? '3 estrellas (buen día)', pant = this.props.pantalla ?? 'Hoy';
     var key = scen + '|' + pant;
     var s = this.state.key === key ? this.state : { key: key, done: (SCEN[scen] || []).slice(), screen: pant, month: false, kept: false, ask: { med: 'ask', chi: 'ask' }, answers: 0 };
-    var done = s.done, skip = s.skip || [], gone = s.gone || INIT_GONE, mOff = s.mOff || 0, detail = s.detail || '';
+    var todayDone = s.done, sel = s.sel || HOY, isToday = sel === HOY, past = s.past || {};
+    var dayIdx = Math.round((Date.UTC(+sel.slice(0,4), +sel.slice(5,7) - 1, +sel.slice(8,10)) - Date.UTC(2026, 10, 16)) / 86400000);
+    var pastOf = function (d) { if (past[d]) return past[d]; var i = Math.round((Date.UTC(+d.slice(0,4), +d.slice(5,7) - 1, +d.slice(8,10)) - Date.UTC(2026, 10, 16)) / 86400000); return Object.keys(REG).filter(function (h) { return REG[h].charAt(i) === '1'; }); };
+    var done = isToday ? todayDone : pastOf(sel), skip = isToday ? (s.skip || []) : [], gone = s.gone || INIT_GONE, mOff = s.mOff || 0, detail = s.detail || '';
     var arch = s.arch || INIT_ARCH;
     var cfgAll = s.cfg || {};
     var cfgOf = function (id) { return Object.assign({ tipo: 'yn', grupo: 'físico', after: '', unit: 'rep', cant: 10, inc: 1, min: 1 }, SETT[id] || {}, cfgAll[id] || {}); };
@@ -334,9 +337,10 @@ class Component extends DCLogic {
     var nF = focosV.filter(function (f) { return done.indexOf(f.id) >= 0; }).length;
     var nE = extrasV.filter(function (f) { return done.indexOf(f.id) >= 0; }).length;
     var cF = Math.min(2, nF), cE = Math.min(3, nE), pts = 2 * cF + cE, ns = starsOf(pts);
-    var ytotal = HABS.reduce(function (a, h) { return a + (YEAR[h] || 0) + (done.indexOf(h) >= 0 ? 1 : 0); }, 0), ydias = YEAR.dias + 1;
-    var ygood = Object.keys(STARS).filter(function (k) { return STARS[k][1] >= 3; }).length + (ns >= 3 ? 1 : 0);
-    var ycount = function (h) { return (YEAR[h] || 0) + (done.indexOf(h) >= 0 ? 1 : 0); };
+    var tF = focosV.filter(function (f) { return todayDone.indexOf(f.id) >= 0; }).length, tE = extrasV.filter(function (f) { return todayDone.indexOf(f.id) >= 0; }).length, nsT = starsOf(2 * Math.min(2, tF) + Math.min(3, tE));
+    var ytotal = HABS.reduce(function (a, h) { return a + (YEAR[h] || 0) + (todayDone.indexOf(h) >= 0 ? 1 : 0); }, 0), ydias = YEAR.dias + 1;
+    var ygood = Object.keys(STARS).filter(function (k) { return STARS[k][1] >= 3; }).length + (nsT >= 3 ? 1 : 0);
+    var ycount = function (h) { return (YEAR[h] || 0) + (todayDone.indexOf(h) >= 0 ? 1 : 0); };
     var ybest = HABS.slice().sort(function (a, b) { return ycount(b) - ycount(a); })[0];
     var statsYear = [
       { v: ytotal.toLocaleString('es-AR'), k: 'veces en el año, sumando todos los hábitos' },
@@ -347,39 +351,42 @@ class Component extends DCLogic {
     var alg = this.props['alegría'] ?? 'frase, respiro y confeti';
     var pressed = false;
     var tile = function (it) {
-      var on = done.indexOf(it.id) >= 0, sk = skip.indexOf(it.id) >= 0, n = (YEAR[it.id] || 0) + (on ? 1 : 0), dias = YEAR.dias + (on ? 1 : 0);
+      var on = done.indexOf(it.id) >= 0, sk = skip.indexOf(it.id) >= 0, n = (YEAR[it.id] || 0) + (on && isToday ? 1 : 0), dias = YEAR.dias + (isToday ? 1 : 0);
       var cf = cfgOf(it.id), qty = cf.tipo === 'num' ? cf.cant + (cf.unit === 's' ? ' s' : '') : '';
       var line = [qty, Math.round(100 * n / dias) + '% - ' + n].filter(Boolean).join(' / ');
       return { name: it.name, sub: line, subOp: on ? '1' : '0.85', isOk: on, isSkip: sk,
         bg: on ? HECHO.bg : sk ? '#ece9e1' : '#ffffff', fg: on ? '#1d1d1b' : sk ? '#5f5e5a' : '#1d1d1b',
         border: on ? '1px solid ' + HECHO.border : sk ? '1px dashed #b9b6ab' : '1px solid #e3e1da',
         aria: it.name + (on ? ': hecho' : sk ? ': salteado' : ': sin marcar') + '. Mantener apretado para ver el detalle',
-        anim: on && alg.indexOf('respiro') >= 0 ? 'breath 1.4s ease-in-out 1' : 'none',
+        anim: on && isToday && alg.indexOf('respiro') >= 0 ? 'breath 1.4s ease-in-out 1' : 'none',
         down: function () { self._lpFired = false; clearTimeout(self._lp); self._lp = setTimeout(function () { self._lpFired = true; save({ detail: it.id }); }, 500); },
         up: function () { clearTimeout(self._lp); },
         open: function () { save({ detail: it.id, from: 'Hoy' }); },
         tap: function () {
           if (self._lpFired) { self._lpFired = false; return; }
           var d2 = done.filter(function (x) { return x !== it.id; }), s2 = skip.filter(function (x) { return x !== it.id; });
-          if (!on && !sk) d2 = d2.concat([it.id]); else if (on) s2 = s2.concat([it.id]);
-          save({ done: d2, skip: s2 });
+          if (!on && !sk) d2 = d2.concat([it.id]); else if (on && isToday) s2 = s2.concat([it.id]);
+          if (isToday) save({ done: d2, skip: s2 }); else { var p2 = Object.assign({}, past); p2[sel] = d2.filter(function (x) { return skip.indexOf(x) < 0; }); save({ past: p2 }); }
         } };
     };
     var lv = LV[ns];
+    var lvOf = function (ids) { return starsOf(2 * Math.min(2, focosV.filter(function (f) { return ids.indexOf(f.id) >= 0; }).length) + Math.min(3, extrasV.filter(function (f) { return ids.indexOf(f.id) >= 0; }).length)); };
     var mBase = 11 + mOff, my = 2026 + Math.floor(mBase / 12), mm = ((mBase % 12) + 12) % 12;
     var first = new Date(Date.UTC(my, mm, 1)), ndays = new Date(Date.UTC(my, mm + 1, 0)).getUTCDate(), lead = (first.getUTCDay() + 6) % 7;
-    var monthCells = []; for (var li = 0; li < lead; li++) monthCells.push({ d: '', bg: 'transparent', border: '1px solid transparent', fg: '#1d1d1b', w: '400' });
+    var monthCells = []; for (var li = 0; li < lead; li++) monthCells.push({ d: '', bg: 'transparent', border: '1px solid transparent', fg: '#1d1d1b', w: '400', go: function () {}, can: false });
     for (var md = 1; md <= ndays; md++) {
       var iso2 = my + '-' + (mm + 1 < 10 ? '0' : '') + (mm + 1) + '-' + (md < 10 ? '0' : '') + md, mv = STARS[iso2];
-      if (iso2 === HOY) monthCells.push({ d: String(md), bg: lv.bg, border: '2px solid #1d1d1b', fg: lv.fg, w: '700' });
-      else if (mv) monthCells.push({ d: String(md), bg: LV[mv[1]].bg, border: '1px solid ' + LV[mv[1]].bg, fg: LV[mv[1]].fg, w: '400' });
-      else monthCells.push({ d: String(md), bg: 'transparent', border: '1px dashed #e3e1da', fg: '#8c8a83', w: '400' });
+      var isSel = iso2 === sel, lvC = iso2 === HOY ? LV[nsT] : past[iso2] ? LV[lvOf(past[iso2])] : mv ? LV[mv[1]] : null;
+      var goC = (function (d) { return function () { save({ sel: d === HOY ? '' : d }); }; })(iso2);
+      if (iso2 > HOY) monthCells.push({ d: String(md), bg: 'transparent', border: '1px dashed #e3e1da', fg: '#c9c6bb', w: '400', go: function () {}, can: false });
+      else if (lvC) monthCells.push({ d: String(md), bg: lvC.bg, border: (isSel ? '2px solid #1d1d1b' : '1px solid ' + lvC.bg), fg: lvC.fg, w: isSel ? '700' : '400', go: goC, can: true });
+      else monthCells.push({ d: String(md), bg: 'transparent', border: isSel ? '2px solid #1d1d1b' : '1px dashed #e3e1da', fg: '#8c8a83', w: isSel ? '700' : '400', go: goC, can: true });
     }
     var mk2 = my + '-' + (mm + 1 < 10 ? '0' : '') + (mm + 1), MD = MONTHS[mk2] || { dias: 0 }, live = mOff === 0;
     var mdias = (MD.dias || 0) + (live ? 1 : 0);
-    var mcount = function (h) { return (MD[h] || 0) + (live && done.indexOf(h) >= 0 ? 1 : 0); };
+    var mcount = function (h) { return (MD[h] || 0) + (live && todayDone.indexOf(h) >= 0 ? 1 : 0); };
     var mtotal = HABS.reduce(function (a, h) { return a + mcount(h); }, 0);
-    var mgood = Object.keys(STARS).filter(function (k) { return k.indexOf(mk2) === 0 && STARS[k][1] >= 3; }).length + (live && ns >= 3 ? 1 : 0);
+    var mgood = Object.keys(STARS).filter(function (k) { return k.indexOf(mk2) === 0 && STARS[k][1] >= 3; }).length + (live && nsT >= 3 ? 1 : 0);
     var mbest = HABS.slice().sort(function (a, b) { return mcount(b) - mcount(a); })[0];
     var nm = MESES[mm].toLowerCase();
     var stats = mdias ? [
@@ -391,7 +398,9 @@ class Component extends DCLogic {
     var onHoy = s.screen === 'Hoy' && !detail;
     var bgDay = !onHoy ? '#f6f5f1' : lv.bg, fgDay = onHoy ? lv.fg : '#1d1d1b';
     var nHechos = focosV.concat(extrasV).filter(function (f) { return done.indexOf(f.id) >= 0; }).length;
-    var phrase = ns === 4 ? 'Hoy es un excelente día' : ns === 3 ? 'Hoy es un buen día' : nHechos > 0 ? 'Hoy vamos por ' + nHechos : 'Hoy';
+    var DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+    var selD = new Date(Date.UTC(+sel.slice(0,4), +sel.slice(5,7) - 1, +sel.slice(8,10)));
+    var phrase = !isToday ? DIAS[selD.getUTCDay()] + ' ' + selD.getUTCDate() + ' de ' + MESES[selD.getUTCMonth()].toLowerCase() : ns === 4 ? 'Hoy es un excelente día' : ns === 3 ? 'Hoy es un buen día' : nHechos > 0 ? 'Hoy vamos por ' + nHechos : 'Hoy';
     var CONF = ['#e8624a', '#f0c53d', '#2f9e6b', '#2a8bd6', '#ffffff'], confetti = [];
     var nconf = ns === 4 ? 44 : 18; for (var ci = 0; ci < nconf; ci++) confetti.push({ x: (2 + (ci * 97 / nconf)) + '%', w: (6 + (ci % 3) * 2) + 'px', h: (9 + (ci % 4) * (ns === 4 ? 3 : 2)) + 'px', c: CONF[ci % 5], t: (1.6 + (ci % 5) * 0.25) + 's', dl: ((ci * 37) % 10) / 20 + 's', n: ns === 4 ? 2 : 1 });
     var dItem = ALL.filter(function (x) { return x.id === detail; })[0], dIsFoco = !!detail && roleOf(detail) === 'foco';
@@ -417,7 +426,7 @@ class Component extends DCLogic {
         inc: function () { if (!up) return; var o = {}; o[key] = v + step; setCfg(o)(); }, dec: function () { if (!down) return; var o = {}; o[key] = v - step; setCfg(o)(); } };
     };
     var us = dc.unit === 's' ? ' s' : '', stepStep = dc.unit === 's' ? 5 : 1;
-    var listRow = function (it) { var on = done.indexOf(it.id) >= 0, n = (YEAR[it.id] || 0) + (on ? 1 : 0), dias = YEAR.dias + (on ? 1 : 0);
+    var listRow = function (it) { var on = todayDone.indexOf(it.id) >= 0, n = (YEAR[it.id] || 0) + (on ? 1 : 0), dias = YEAR.dias + (on ? 1 : 0);
       return { name: it.name, meta: Math.round(100 * n / dias) + '% - ' + n, open: function () { save({ detail: it.id, from: 'Lista' }); } }; };
     var dLog = ((REG[detail] || '').split('')).map(function (c) { return c === '1' ? { bg: HECHO.bg, border: '1px solid ' + HECHO.border } : { bg: '#ece9e1', border: '1px solid #ece9e1' }; });
     var asks = [
@@ -455,11 +464,11 @@ class Component extends DCLogic {
       dRole: status.charAt(0).toUpperCase() + status.slice(1), states: states,
       roleHintOn: focoFull || extraFull, roleHint: focoFull ? 'Ya hay 4 focos. Pasá uno a extra para hacer lugar.' : 'Ya hay 6 extras. Pasá uno a foco para hacer lugar.', dLog: dLog,
       dStats: dItem ? [{ v: String(dn), k: 'veces en el año' }, { v: Math.round(100 * dn / YEAR.dias) + '%', k: 'del año' }] : [],
-      pts: pts, level: ns, rowBg: 'transparent', rowFg: fgDay, bg: bgDay, fg: fgDay, phrase: phrase, party: alg.indexOf('confeti') >= 0 && ns >= 3, confetti: confetti, dayAria: 'Hoy: ' + NOMBRES[ns], stats: stats, statsYear: statsYear,
+      pts: pts, level: ns, rowBg: 'transparent', rowFg: fgDay, bg: bgDay, fg: fgDay, phrase: phrase, party: isToday && alg.indexOf('confeti') >= 0 && ns >= 3, confetti: confetti, dayAria: (isToday ? 'Hoy' : phrase) + ': ' + NOMBRES[ns], stats: stats, statsYear: statsYear,
       focos: focosV.map(tile), extras: extrasV.map(tile),
       dows: DOWS, monthCells: monthCells,
       showMonth: !s.kept && !s.month, monthDone: s.kept || s.month, monthMsg: s.kept ? 'Seguís con los mismos focos en enero.' : 'Elegí los focos del mes (en la app, ahí se cambian).',
-      keepFocos: function () { save({ kept: true }); }, changeFocos: function () { save({ month: true }); },
+      keepFocos: function () { save({ kept: true }); }, changeFocos: function () { save({ month: true, screen: 'Lista', detail: '', from: '' }); },
       asks: asks, answers: s.answers === 0 ? '' : 'Respondiste ' + s.answers + (s.answers === 1 ? ' vez' : ' veces') + ' a "¿lo soltás?".',
       archived: arch.map(function (e) { return { name: e.name, why: e.why, back: function () { if (!e.id) return; var slot = s.slot || 'extra', r2 = Object.assign({}, roles); r2[e.id] = slot; save({ roles: r2, gone: gone.filter(function (x) { return x !== e.id; }), arch: arch.filter(function (x) { return x !== e; }), screen: 'Hoy', detail: '' }); } }; }),
       noop: 0

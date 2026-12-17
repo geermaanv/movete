@@ -115,4 +115,29 @@ lv2.listArch[0].open(); lv2 = ls.renderVals(); ok(lv2.isDetalle && lv2.dRole ===
 const q2 = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let qv = q2.renderVals();
 qv.keepFocos(); qv = q2.renderVals(); qv.asks[0].no(); qv = q2.renderVals(); qv.asks[0].no(); qv = q2.renderVals();
 ok(qv.showPending === false && qv.answers === 'Respondiste 2 veces a "¿lo soltás?".', 'contestado todo: no queda nada arriba, y la cuenta de respuestas se sigue llevando');
+// 17. "Cambiar" del repaso del mes abre la lista de hábitos
+const cm = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let cv = cm.renderVals(); cv.changeFocos(); cv = cm.renderVals();
+ok(cv.isLista && !cv.showMonth, '"Cambiar" abre la lista y el repaso desaparece');
+// 18. Elegir un día anterior desde el calendario
+{
+  const d = mk({ escenario: '3 estrellas (buen día)', pantalla: 'Hoy' }); let x = d.renderVals();
+  const hoyStats = JSON.stringify(x.stats), hoyPts = x.pts;
+  const cell = (v, n) => v.monthCells.filter(c => c.d === String(n))[0];
+  ok(cell(x, 17).can === false, 'un día futuro no se puede abrir');
+  cell(x, 8).go(); x = d.renderVals();
+  ok(x.phrase === 'Martes 8 de diciembre', 'día pasado: la frase es la fecha (' + x.phrase + ')');
+  ok(!x.party, 'sin confeti en un día pasado');
+  ok(JSON.stringify(x.stats) === hoyStats, 'las estadísticas no cambian al mirar otro día');
+  const antes = x.pts; x.focos[0].tap(); x = d.renderVals();
+  ok(x.pts !== antes && !x.focos[0].isSkip, 'se puede marcar un día pasado y no hay salteado');
+  const t2 = x.focos[0].isOk; x.focos[0].tap(); x = d.renderVals(); ok(x.focos[0].isOk !== t2, 'segundo toque en día pasado alterna hecho/sin marcar');
+  cell(x, 16).go(); x = d.renderVals();
+  ok(x.phrase === 'Hoy es un buen día' && x.pts === hoyPts, 'tocar el día de hoy vuelve a hoy sin perder las marcas');
+}
+// 19. Un mes de 6 filas (agosto 2026: empieza sábado, 5 vacías + 31 días)
+{
+  const d = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let x = d.renderVals();
+  for (let i = 0; i < 4; i++) { x.prevMonth(); x = d.renderVals(); }
+  ok(x.monthTitle === 'Agosto 2026' && x.monthCells.length === 36, 'agosto 2026: 36 casillas (6 filas)');
+}
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);
