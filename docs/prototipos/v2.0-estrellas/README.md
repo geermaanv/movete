@@ -17,3 +17,6 @@ Reglas: `docs/estrategia/definicion-de-hecho.md`. Prueba de la lógica: `node pr
 - Más aire entre focos y extras.
 - Se reemplaza el consejo por el bloque "Tu 2026": veces en el año, valor general (promedio de los 9 hábitos), días con 3 estrellas o más en 30 días y hábito más constante.
 - Semana y Mes se muestran en color.
+
+## Paleta (2026-12-17)
+El color del día va solo en el menú inferior. Opción `paleta`: azules (por defecto), cálida, o verde del día con casillas hechas en negro. Así el color del día no coincide con el verde de las casillas.

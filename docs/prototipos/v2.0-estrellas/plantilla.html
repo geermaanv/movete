@@ -19,7 +19,7 @@ button{font:inherit;cursor:pointer;user-select:none}
 
   <sc-if value="{{isHoy}}" hint-placeholder-val="{{true}}">
   <div class="sc" style="flex-grow: 1; overflow-y: auto; padding: 20px 16px 20px; display: flex; flex-direction: column; gap: 12px">
-    <div style="background: {{rowBg}}; color: {{rowFg}}; border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between" role="img" aria-label="{{dayAria}}">
+    <div style="background: {{rowBg}}; color: {{rowFg}}; border-radius: 14px; padding: 4px 2px; display: flex; align-items: center; justify-content: space-between" role="img" aria-label="{{dayAria}}">
       <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 28px; font-weight: 700">Hoy</h1>
     </div>
 
@@ -142,7 +142,7 @@ button{font:inherit;cursor:pointer;user-select:none}
   </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"escenario":{"editor":"enum","options":["sin marcar","2 estrellas","3 estrellas (buen día)","4 estrellas (excelente)"],"default":"3 estrellas (buen día)"},"color":{"editor":"enum","options":["fila de Hoy","menú inferior","ambos"],"default":"ambos"},"pantalla":{"editor":"enum","options":["Hoy","Mes","Hábitos"],"default":"Hoy"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"escenario":{"editor":"enum","options":["sin marcar","2 estrellas","3 estrellas (buen día)","4 estrellas (excelente)"],"default":"3 estrellas (buen día)"},"paleta":{"editor":"enum","options":["azules","cálida","verde del día y casillas oscuras"],"default":"azules"},"pantalla":{"editor":"enum","options":["Hoy","Mes","Hábitos"],"default":"Hoy"},"$preview":{"width":390,"height":844}}'>
 var STARS = __STARS__;
 var YEAR = __YEAR__;
 var FOCOS = [
@@ -166,13 +166,22 @@ var SCEN = {
 };
 var LEVELS = ['', 'Rescate', 'En ritmo', 'Buen día', 'Excelente'];
 function starsOf(p) { return p >= 7 ? 4 : p >= 5 ? 3 : p >= 3 ? 2 : p >= 2 ? 1 : 0; }
-var LV = [
-  { bg: '#e3e1da', fg: '#1d1d1b', name: 'sin tracción' },
-  { bg: '#e8943a', fg: '#1d1d1b', name: 'en marcha' },
-  { bg: '#f0c53d', fg: '#1d1d1b', name: 'bien' },
-  { bg: '#2f9e6b', fg: '#ffffff', name: 'buen día' },
-  { bg: '#2a8bd6', fg: '#ffffff', name: 'excelente' }
-];
+var PALS = {
+  'azules': [
+    { bg: '#e3e1da', fg: '#1d1d1b' }, { bg: '#cfe3f5', fg: '#1d1d1b' }, { bg: '#8fc1ea', fg: '#1d1d1b' },
+    { bg: '#2373b8', fg: '#ffffff' }, { bg: '#1b4f9c', fg: '#ffffff' }
+  ],
+  'cálida': [
+    { bg: '#e3e1da', fg: '#1d1d1b' }, { bg: '#f6d9b8', fg: '#1d1d1b' }, { bg: '#f0c53d', fg: '#1d1d1b' },
+    { bg: '#f08a3c', fg: '#1d1d1b' }, { bg: '#7a4fc4', fg: '#ffffff' }
+  ],
+  'verde del día y casillas oscuras': [
+    { bg: '#e3e1da', fg: '#1d1d1b' }, { bg: '#e8943a', fg: '#1d1d1b' }, { bg: '#f0c53d', fg: '#1d1d1b' },
+    { bg: '#2f9e6b', fg: '#ffffff' }, { bg: '#2a8bd6', fg: '#ffffff' }
+  ]
+};
+var NOMBRES = ['sin tracción', 'en marcha', 'bien', 'buen día', 'excelente'];
+var LV = PALS['azules'];
 var HABS = ['sentadillas', 'bici', 'pasos', 'malasana', 'lectura', 'sinpan', 'yoga', 'ruido', 'despacio'];
 var NAMES = { sentadillas: 'Sentadillas', bici: 'Bici Fija', pasos: 'Daily Steps', malasana: 'Malasana', lectura: 'Daily Reading', sinpan: 'No Bread', yoga: 'Yoga Flow', ruido: 'White Noise', despacio: 'Comer Despacio' };
 var DOWS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
@@ -193,11 +202,11 @@ class Component extends DCLogic {
     var tile = function (it) {
       var on = done.indexOf(it.id) >= 0, n = (YEAR[it.id] || 0) + (on ? 1 : 0), dias = YEAR.dias + (on ? 1 : 0);
       var line = [it.sub, Math.round(100 * n / dias) + '% - ' + n].filter(Boolean).join(' / ');
-      return { name: it.name, sub: line, subOp: on ? '1' : '0.85', isOk: on, bg: on ? '#2f9e6b' : '#ffffff', fg: on ? '#ffffff' : '#1d1d1b', border: on ? '1px solid #2f9e6b' : '1px solid #e3e1da',
+      return { name: it.name, sub: line, subOp: on ? '1' : '0.85', isOk: on, bg: on ? (oscuras ? '#1d1d1b' : '#2f9e6b') : '#ffffff', fg: on ? '#ffffff' : '#1d1d1b', border: on ? '1px solid ' + (oscuras ? '#1d1d1b' : '#2f9e6b') : '1px solid #e3e1da',
         aria: it.name + (on ? ': hecho' : ': sin marcar'),
         tap: function () { var a = on ? done.filter(function (x) { return x !== it.id; }) : done.concat([it.id]); save({ done: a }); } };
     };
-    var lv = LV[ns], donde = this.props.color ?? 'ambos';
+    var pal = this.props.paleta ?? 'azules', oscuras = pal.indexOf('oscuras') >= 0; LV = PALS[pal] || PALS['azules']; var lv = LV[ns];
     var total = HABS.reduce(function (a, h) { return a + (YEAR[h] || 0); }, 0);
     var good = 0, cnt = 0; Object.keys(STARS).forEach(function (k) { cnt++; if (STARS[k][1] >= 3) good++; });
     var best = HABS.slice().sort(function (a, b) { return YEAR[b] - YEAR[a]; })[0];
@@ -226,10 +235,10 @@ class Component extends DCLogic {
       var n = v[1];
       cal.push({ d: String(dt.getUTCDate()), bg: LV[n].bg, border: '1px solid ' + LV[n].bg, fg: LV[n].fg });
     }
-    var nav = [['Hoy', 'Hoy'], ['Mes', 'Mes'], ['Hábitos', 'Hábitos']].map(function (k) { var on = s.screen === k[0]; return { k: k[1], c: (donde === 'fila de Hoy' ? (on ? '#2f7d5b' : '#5f5e5a') : lv.fg), w: on ? '700' : '400', go: function () { save({ screen: k[0] }); } }; });
+    var nav = [['Hoy', 'Hoy'], ['Mes', 'Mes'], ['Hábitos', 'Hábitos']].map(function (k) { var on = s.screen === k[0]; return { k: k[1], c: lv.fg, w: on ? '700' : '400', go: function () { save({ screen: k[0] }); } }; });
     return {
       isHoy: s.screen === 'Hoy', isMes: s.screen === 'Mes', isHabitos: s.screen === 'Hábitos',
-      pts: pts, level: ns, rowBg: donde === 'menú inferior' ? 'transparent' : lv.bg, rowFg: donde === 'menú inferior' ? '#1d1d1b' : lv.fg, navBg: donde === 'fila de Hoy' ? '#ffffff' : lv.bg, dayAria: 'Hoy: ' + lv.name, stats: stats,
+      pts: pts, level: ns, rowBg: 'transparent', rowFg: '#1d1d1b', navBg: lv.bg, dayAria: 'Hoy: ' + NOMBRES[ns], stats: stats,
       focos: FOCOS.map(tile), extras: EXTRAS.map(tile),
       week: [0, 1, 2, 3, 4, 5, 6].map(function (i) { var dt = new Date(Date.UTC(2026, 11, 9 + i)), v = STARS[dt.toISOString().slice(0, 10)] || [0, 0], n = v[1];
         return { d: DOWS[(dt.getUTCDay() + 6) % 7], bg: LV[n].bg, fg: LV[n].fg }; }),
