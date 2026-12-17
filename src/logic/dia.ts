@@ -86,6 +86,8 @@ export interface Habito {
   archivadoEl?: string;
   /** Todavía hay que preguntar "¿lo soltás?" (viene de la migración): está fuera de la grilla hasta que se conteste. */
   porPreguntar?: boolean;
+  /** Fecha de la última vez que se contestó "todavía no": no se vuelve a preguntar hasta pasadas 4 semanas. */
+  preguntadoEl?: string;
 }
 
 export interface Lugares {

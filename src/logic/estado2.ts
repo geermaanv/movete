@@ -5,8 +5,9 @@
  * Puro: sin React ni almacenamiento.
  */
 import { boardItems, markOf, type BoardItem } from './board';
+import { addDaysKey } from './dates';
 import {
-  cambiarEstado, crearHabito, registrarRespuesta, resumenDia,
+  SEMANAS_SIN_HECHOS_PARA_PREGUNTAR, cambiarEstado, crearHabito, registrarRespuesta, resumenDia,
   type Cambio, type Estado, type Habito, type HabitoDia, type ResumenDia, type RespuestasSoltar, type Rol,
 } from './dia';
 import type { AppState } from './types';
@@ -18,6 +19,8 @@ export interface Estado2 {
   /** Foto de roles por día (YYYY-MM-DD → id → rol). Cambiar roles después no recalcula días pasados. */
   fotos: Record<string, Record<string, Rol>>;
   respuestas: RespuestasSoltar;
+  /** Último mes (YYYY-MM) en que se contestó "¿seguís con los mismos focos?". */
+  repasoMes: string;
 }
 
 /** Roles con los que arranca la 2.0 (decididos por el dueño en el prototipo). */
@@ -38,7 +41,7 @@ export function migrar(state: AppState, hoy: string): Estado2 {
   for (const id of EXTRAS_INICIALES) if (items.has(id)) habitos.push({ id, nombre: nombre(id), estado: 'extra' });
   for (const id of POR_PREGUNTAR_INICIAL)
     if (items.has(id)) habitos.push({ id, nombre: nombre(id), estado: 'abandonado', porPreguntar: true });
-  return { desde: hoy, habitos, fotos: {}, respuestas: { total: 0, porHabito: {} } };
+  return { desde: hoy, habitos, fotos: {}, respuestas: { total: 0, porHabito: {} }, repasoMes: hoy.slice(0, 7) };
 }
 
 /** Estado 2.0 del estado dado; si todavía no existe, lo migra. */
@@ -97,6 +100,45 @@ export function crear(e: Estado2, id: string, nombre: string, rol: Rol) {
 /** Contestar "¿lo soltás?" cuenta la respuesta; "todavía no" deja el hábito por preguntar. */
 export function responder(e: Estado2, id: string, destino: 'incorporado' | 'abandonado' | 'todavia', hoy: string) {
   const e1 = { ...e, respuestas: registrarRespuesta(e.respuestas, id) };
-  if (destino === 'todavia') return { e: e1, ok: true };
+  if (destino === 'todavia') return { e: { ...e1, habitos: e1.habitos.map((h) => (h.id === id ? { ...h, preguntadoEl: hoy } : h)) }, ok: true };
   return cambiar(e1, id, destino, hoy);
+}
+
+// ---------- Tarjetas de arriba de Hoy (solo cuando corresponden) ----------
+
+/** Repaso del mes: al empezar un mes nuevo se pregunta si se sigue con los mismos focos. */
+export function hayRepasoDelMes(e: Estado2, hoy: string): boolean {
+  return (e.repasoMes ?? '') < hoy.slice(0, 7);
+}
+
+export function contestarRepaso(e: Estado2, hoy: string): Estado2 {
+  return { ...e, repasoMes: hoy.slice(0, 7) };
+}
+
+/** Último día con el hábito hecho (hasta 400 días atrás), o null. */
+export function ultimoHecho(state: AppState, id: string, hoy: string, maxDias = 400): string | null {
+  const it = boardItems({ ...state, order: undefined }).find((i) => i.id === id);
+  if (!it) return null;
+  for (let i = 0, d = hoy; i < maxDias; i++, d = addDaysKey(d, -1)) if (markOf(state, it, d) === 'ok') return d;
+  return null;
+}
+
+export interface PreguntaSoltar {
+  id: string;
+  nombre: string;
+  semanas: number;
+}
+
+/** "¿Lo soltás?": hábitos de la grilla (o por preguntar) con 4 semanas o más sin hechos y sin "todavía no" reciente. */
+export function preguntasSoltar(state: AppState, e: Estado2, hoy: string): PreguntaSoltar[] {
+  const out: PreguntaSoltar[] = [];
+  const limite = SEMANAS_SIN_HECHOS_PARA_PREGUNTAR * 7;
+  for (const h of e.habitos) {
+    if (!(h.estado === 'foco' || h.estado === 'extra' || h.porPreguntar)) continue;
+    if (h.preguntadoEl && h.preguntadoEl > addDaysKey(hoy, -limite)) continue;
+    const u = ultimoHecho(state, h.id, hoy);
+    const dias = u ? Math.round((Date.parse(hoy) - Date.parse(u)) / 864e5) : 400;
+    if (dias >= limite) out.push({ id: h.id, nombre: h.nombre, semanas: Math.floor(dias / 7) });
+  }
+  return out;
 }

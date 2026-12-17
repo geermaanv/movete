@@ -1,58 +1,82 @@
 /**
- * Hoy de la 2.0 (paso 2 del pedido): focos y extras, fondo y frase según el día.
+ * Hoy de la 2.0 (pasos 2 y 4 del pedido): focos y extras, fondo y frase según el día, tarjetas de arriba solo
+ * cuando corresponden, calendario del mes (se elige un día para verlo o corregirlo) y estadísticas del mes y del año.
  * Diseño: docs/prototipos/v2.0-estrellas. Reglas: docs/estrategia/definicion-de-hecho.md.
- * Un toque recorre hecho, salteado y sin marcar; mantener apretado abre el detalle.
+ * Un toque recorre hecho, salteado y sin marcar (en un día pasado solo hecho y sin marcar); mantener apretado abre el detalle.
  */
-import type { ReactNode } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { type BoardItem, boardItems, markOf, setMark, tileText } from '../logic/board';
-import { COLOR_NIVEL, frase, type Habito } from '../logic/dia';
-import { dayKey } from '../logic/dates';
-import { dia2De, resumenDelDia, tomarFoto } from '../logic/estado2';
+import { COLOR_NIVEL, frase, type Habito, type Nivel } from '../logic/dia';
+import { dayKey, MONTH, WEEKDAY } from '../logic/dates';
+import { contestarRepaso, dia2De, hayRepasoDelMes, preguntasSoltar, responder, resumenDelDia, tomarFoto } from '../logic/estado2';
+import { celdasMes, estadisticasAnio, estadisticasMes } from '../logic/estadisticas2';
 import { logEvent } from '../logic/eventlog';
 import { useStore } from '../logic/store';
 import type { AppState, Mark } from '../logic/types';
 
 const HECHO = { bg: '#bfe3cf', border: '#6fb78f' };
 const INK = '#1d1d1b';
-const NEXT: Record<string, Mark> = { '': 'ok', ok: 'skip', skip: '' };
+const NEXT_HOY: Record<string, Mark> = { '': 'ok', ok: 'skip', skip: '' };
+const NEXT_PASADO: Record<string, Mark> = { '': 'ok', ok: '', skip: '' };
+const MESES_CAP = MONTH.map((m) => m[0].toUpperCase() + m.slice(1));
+const DIAS_CAP = WEEKDAY.map((m) => m[0].toUpperCase() + m.slice(1));
+const PRIMER_MES = { anio: 2026, mes: 0 };
 
-/** Nivel del día de hoy (para el fondo de toda la app mientras se está en Hoy). */
+/** Color del día de hoy (para el fondo de toda la app mientras se está en Hoy). */
 export function colorDeHoy(state: AppState, hoy: string) {
   return COLOR_NIVEL[resumenDelDia(state, dia2De(state, hoy), hoy).nivel];
+}
+
+function fechaLarga(k: string): string {
+  const d = new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)));
+  return `${DIAS_CAP[d.getUTCDay()]} ${d.getUTCDate()} de ${MONTH[d.getUTCMonth()]}`;
 }
 
 function Tile({ item, mark, sub, grande, onPress, onLong }: { item: BoardItem; mark: Mark; sub: string; grande: boolean; onPress: () => void; onLong: () => void }) {
   const ok = mark === 'ok';
   const skip = mark === 'skip';
+  // Alegría: el check "salta" un instante al marcar (una vez por marca).
+  const [escala] = useState(() => new Animated.Value(1));
+  const antes = useRef(mark);
+  useEffect(() => {
+    if (mark === 'ok' && antes.current !== 'ok')
+      Animated.sequence([
+        Animated.timing(escala, { toValue: 1.06, duration: 120, useNativeDriver: true }),
+        Animated.spring(escala, { toValue: 1, useNativeDriver: true }),
+      ]).start();
+    antes.current = mark;
+  }, [mark, escala]);
   return (
-    <Pressable
-      onPress={onPress}
-      onLongPress={onLong}
-      delayLongPress={500}
-      accessibilityLabel={`${item.label}: ${ok ? 'hecho' : skip ? 'salteado' : 'sin marcar'}. Mantener apretado para ver el detalle`}
-      style={({ pressed }) => ({
-        flex: 1,
-        minHeight: grande ? 88 : 72,
-        borderRadius: 12,
-        borderWidth: skip ? 1.5 : 1,
-        borderStyle: skip ? 'dashed' : 'solid',
-        borderColor: ok ? HECHO.border : skip ? '#b9b6ab' : '#e3e1da',
-        backgroundColor: ok ? HECHO.bg : skip ? '#ece9e1' : '#ffffff',
-        padding: 8,
-        justifyContent: 'space-between',
-        opacity: pressed ? 0.85 : 1,
-      })}
-    >
-      <Text numberOfLines={2} style={{ fontSize: grande ? 15 : 12, fontWeight: '600', color: skip ? '#5f5e5a' : INK }}>
-        {item.label}
-      </Text>
-      {!!sub && (
-        <Text numberOfLines={1} style={{ fontSize: 12, color: skip ? '#5f5e5a' : INK, opacity: ok ? 1 : 0.85, fontVariant: ['tabular-nums'] }}>
-          {sub}
+    <Animated.View style={{ flex: 1, transform: [{ scale: escala }] }}>
+      <Pressable
+        onPress={onPress}
+        onLongPress={onLong}
+        delayLongPress={500}
+        accessibilityLabel={`${item.label}: ${ok ? 'hecho' : skip ? 'salteado' : 'sin marcar'}. Mantener apretado para ver el detalle`}
+        style={({ pressed }) => ({
+          flex: 1,
+          minHeight: grande ? 88 : 72,
+          borderRadius: 12,
+          borderWidth: skip ? 1.5 : 1,
+          borderStyle: skip ? 'dashed' : 'solid',
+          borderColor: ok ? HECHO.border : skip ? '#b9b6ab' : '#e3e1da',
+          backgroundColor: ok ? HECHO.bg : skip ? '#ece9e1' : '#ffffff',
+          padding: 8,
+          justifyContent: 'space-between',
+          opacity: pressed ? 0.85 : 1,
+        })}
+      >
+        <Text numberOfLines={2} style={{ fontSize: grande ? 15 : 12, fontWeight: '600', color: skip ? '#5f5e5a' : INK }}>
+          {item.label}
         </Text>
-      )}
-    </Pressable>
+        {!!sub && (
+          <Text numberOfLines={1} style={{ fontSize: 12, color: skip ? '#5f5e5a' : INK, opacity: ok ? 1 : 0.85, fontVariant: ['tabular-nums'] }}>
+            {sub}
+          </Text>
+        )}
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -85,13 +109,108 @@ function Grilla<T>({ celdas, columnas, render }: { celdas: T[]; columnas: number
   );
 }
 
+const CONFETI = ['#e8624a', '#f0c53d', '#2f9e6b', '#2a8bd6', '#ffffff'];
+
+/** Confeti: 18 piezas una vez en verde; 44 piezas en dos pasadas en celeste. Se muestra al subir de nivel hoy. */
+function Confeti({ nivel, disparo }: { nivel: Nivel; disparo: number }) {
+  const { width, height } = useWindowDimensions();
+  const n = nivel === 4 ? 44 : 18;
+  const pasadas = nivel === 4 ? 2 : 1;
+  const [anim] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (!disparo) return;
+    anim.setValue(0);
+    Animated.sequence(
+      Array.from({ length: pasadas }, () => Animated.timing(anim, { toValue: 1, duration: 1800, easing: Easing.out(Easing.quad), useNativeDriver: true })).flatMap((a, i) => (i ? [Animated.timing(anim, { toValue: 0, duration: 0, useNativeDriver: true }), a] : [a])),
+    ).start();
+  }, [disparo, pasadas, anim]);
+  if (!disparo) return null;
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden' }}>
+      {Array.from({ length: n }, (_, i) => (
+        <Animated.View
+          key={i}
+          style={{
+            position: 'absolute',
+            left: (2 + (i * 97) / n) * (width / 100),
+            top: -20,
+            width: 6 + (i % 3) * 2,
+            height: 9 + (i % 4) * (nivel === 4 ? 3 : 2),
+            borderRadius: 2,
+            backgroundColor: CONFETI[i % 5],
+            opacity: anim.interpolate({ inputRange: [0, 0.1, 0.85, 1], outputRange: [0, 1, 1, 0] }),
+            transform: [
+              { translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [0, height * (0.55 + (i % 5) * 0.08)] }) },
+              { rotate: anim.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${(i % 2 ? 1 : -1) * (180 + i * 13)}deg`] }) },
+            ],
+          }}
+        />
+      ))}
+    </View>
+  );
+}
+
+function Tarjeta({ children }: { children: ReactNode }) {
+  return <View style={{ backgroundColor: '#ffffff', borderWidth: 1, borderColor: '#e3e1da', borderRadius: 14, padding: 16, gap: 16 }}>{children}</View>;
+}
+
+function Boton({ texto, onPress, lleno }: { texto: string; onPress: () => void; lleno?: boolean }) {
+  return (
+    <Pressable onPress={onPress} style={{ flex: 1, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: lleno ? INK : '#d9d6cc', backgroundColor: lleno ? INK : '#ffffff', alignItems: 'center' }}>
+      <Text style={{ fontSize: 15, fontWeight: '600', color: lleno ? '#ffffff' : INK }}>{texto}</Text>
+    </Pressable>
+  );
+}
+
+function Cuatro({ s }: { s: ReturnType<typeof estadisticasMes> }) {
+  const celdas = [
+    { v: s.veces.toLocaleString('es-AR'), k: 'veces, sumando todos los hábitos' },
+    { v: `${s.valorGeneral}%`, k: 'valor general: promedio de los hábitos' },
+    { v: String(s.diasBuenos), k: 'días verdes o celestes' },
+    { v: s.masConstante?.nombre ?? '-', k: s.masConstante ? `el más constante: ${s.masConstante.pct}%` : '' },
+  ];
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
+      {celdas.map((c) => (
+        <View key={c.k} style={{ width: '46%' }}>
+          <Text style={{ fontSize: 24, fontWeight: '700', color: INK }}>{c.v}</Text>
+          <Text style={{ fontSize: 12, color: '#5f5e5a' }}>{c.k}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export function Hoy2Screen({ now, openDetail, openHabitos }: { now: Date; openDetail: (itemId: string) => void; openHabitos: () => void }) {
   const { state, update } = useStore();
   const hoy = dayKey(now);
+  const [sel, setSel] = useState(hoy);
+  const [mOff, setMOff] = useState(0);
+  const [eligiendo, setEligiendo] = useState<string | null>(null);
+  const [disparo, setDisparo] = useState(0);
+  // Si cambia el día con la app abierta, vuelve a hoy.
+  const ultimoHoy = useRef(hoy);
+  useEffect(() => {
+    if (ultimoHoy.current !== hoy) {
+      ultimoHoy.current = hoy;
+      setSel(hoy);
+      setMOff(0);
+    }
+  }, [hoy]);
+
   const e = dia2De(state, hoy);
+  const esHoy = sel === hoy;
   const items = new Map(boardItems({ ...state, order: undefined }).map((i) => [i.id, i]));
-  const resumen = resumenDelDia(state, e, hoy);
+  const resumen = resumenDelDia(state, e, sel);
   const color = COLOR_NIVEL[resumen.nivel];
+  const resumenHoy = esHoy ? resumen : resumenDelDia(state, e, hoy);
+
+  // Confeti solo al subir a verde o celeste en el día de hoy.
+  const nivelAntes = useRef(resumenHoy.nivel);
+  useEffect(() => {
+    if (esHoy && resumenHoy.nivel >= 3 && resumenHoy.nivel > nivelAntes.current) setDisparo((d) => d + 1);
+    nivelAntes.current = resumenHoy.nivel;
+  }, [resumenHoy.nivel, esHoy]);
 
   const celdas = (estado: 'foco' | 'extra', tope: number) => {
     const hs: (Habito | null)[] = e.habitos.filter((h) => h.estado === estado && items.has(h.id));
@@ -100,27 +219,42 @@ export function Hoy2Screen({ now, openDetail, openHabitos }: { now: Date; openDe
   };
 
   const tocar = (it: BoardItem, actual: Mark) => {
-    const a = NEXT[actual] ?? '';
+    const a = (esHoy ? NEXT_HOY : NEXT_PASADO)[actual] ?? '';
     update((st) => {
-      const n = setMark(st, it, hoy, a, new Date());
-      return { ...n, dia2: tomarFoto(dia2De(n, hoy), hoy) };
+      const n = setMark(st, it, sel, a, new Date());
+      return { ...n, dia2: tomarFoto(dia2De(n, hoy), sel) };
     });
-    logEvent('casilla_marcada', { item: it.id, dia: hoy, de: actual, a, desde: 'hoy2' });
+    logEvent('casilla_marcada', { item: it.id, dia: sel, de: actual, a, desde: esHoy ? 'hoy2' : 'hoy2_pasado' });
   };
 
-  const render = (grande: boolean) => function celda(h: Habito | null, i: number) {
-    if (!h) return <Libre key={`l${i}`} grande={grande} onPress={openHabitos} />;
-    const it = items.get(h.id)!;
-    const m = markOf(state, it, hoy);
-    return <Tile key={h.id} item={it} mark={m} sub={tileText(state, it, hoy)} grande={grande} onPress={() => tocar(it, m)} onLong={() => openDetail(it.id)} />;
-  };
+  const render = (grande: boolean) =>
+    function celda(h: Habito | null, i: number) {
+      if (!h) return <Libre key={`l${i}`} grande={grande} onPress={openHabitos} />;
+      const it = items.get(h.id)!;
+      const m = markOf(state, it, sel);
+      return <Tile key={h.id} item={it} mark={m} sub={tileText(state, it, sel)} grande={grande} onPress={() => tocar(it, m)} onLong={() => openDetail(it.id)} />;
+    };
+
+  const guardar = (fn: (d: ReturnType<typeof dia2De>) => ReturnType<typeof dia2De>) => update((st) => ({ ...st, dia2: fn(dia2De(st, hoy)) }));
+  const preguntas = preguntasSoltar(state, e, hoy);
+  const repaso = hayRepasoDelMes(e, hoy);
+  const nombreFocos = e.habitos.filter((h) => h.estado === 'foco').map((h) => h.nombre).join(', ');
+
+  // Calendario del mes que se mira (hasta enero de 2026).
+  const base = +hoy.slice(0, 4) * 12 + (+hoy.slice(5, 7) - 1) + mOff;
+  const anio = Math.floor(base / 12);
+  const mes = base % 12;
+  const hayAnterior = anio * 12 + mes > PRIMER_MES.anio * 12 + PRIMER_MES.mes;
+  const cal = celdasMes(state, e, anio, mes, hoy);
+  const stMes = estadisticasMes(state, e, anio, mes, hoy);
+  const stAnio = estadisticasAnio(state, e, +hoy.slice(0, 4), hoy);
 
   return (
     <View style={{ flex: 1, backgroundColor: color.bg }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 36 }}>
           <Text accessibilityRole="header" style={{ flex: 1, fontSize: 24, fontWeight: '700', color: color.fg }}>
-            {frase(resumen.nivel, resumen.hechos)}
+            {esHoy ? frase(resumen.nivel, resumen.hechos) : fechaLarga(sel)}
           </Text>
           <Pressable
             onPress={openHabitos}
@@ -130,9 +264,102 @@ export function Hoy2Screen({ now, openDetail, openHabitos }: { now: Date; openDe
             <Text style={{ fontSize: 15, fontWeight: '700', color: color.fg }}>≡</Text>
           </Pressable>
         </View>
+
+        {esHoy && repaso && (
+          <Tarjeta>
+            <Text style={{ fontSize: 15, fontWeight: '700', color: INK }}>Empieza {MESES_CAP[+hoy.slice(5, 7) - 1].toLowerCase()}. ¿Seguís con los mismos focos?</Text>
+            <Text style={{ fontSize: 15, color: '#3d3c39' }}>{nombreFocos}.</Text>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Boton lleno texto="Sigo con estos" onPress={() => guardar((d) => contestarRepaso(d, hoy))} />
+              <Boton
+                texto="Cambiar"
+                onPress={() => {
+                  guardar((d) => contestarRepaso(d, hoy));
+                  openHabitos();
+                }}
+              />
+            </View>
+          </Tarjeta>
+        )}
+        {esHoy &&
+          preguntas.map((p) => (
+            <Tarjeta key={p.id}>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: INK }}>
+                {p.nombre}: {p.semanas >= 57 ? 'sin hechos hace mucho' : `${p.semanas} semanas sin hechos`}
+              </Text>
+              <Text style={{ fontSize: 15, color: '#3d3c39' }}>¿Lo soltás?</Text>
+              {eligiendo === p.id ? (
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <Boton lleno texto="Incorporado" onPress={() => { guardar((d) => responder(d, p.id, 'incorporado', hoy).e); setEligiendo(null); }} />
+                  <Boton texto="Abandonado" onPress={() => { guardar((d) => responder(d, p.id, 'abandonado', hoy).e); setEligiendo(null); }} />
+                </View>
+              ) : (
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <Boton lleno texto="Sí, lo suelto" onPress={() => setEligiendo(p.id)} />
+                  <Boton texto="Todavía no" onPress={() => guardar((d) => responder(d, p.id, 'todavia', hoy).e)} />
+                </View>
+              )}
+            </Tarjeta>
+          ))}
+
         <Grilla celdas={celdas('foco', 4)} columnas={2} render={render(true)} />
         <Grilla celdas={celdas('extra', 6)} columnas={3} render={render(false)} />
+
+        <Tarjeta>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Pressable disabled={!hayAnterior} onPress={() => setMOff(mOff - 1)} accessibilityLabel="Mes anterior" style={{ width: 36, height: 32, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontSize: 24, color: hayAnterior ? INK : '#c9c6bb' }}>‹</Text>
+            </Pressable>
+            <Pressable onPress={() => { setMOff(0); setSel(hoy); }} accessibilityLabel="Volver al mes actual">
+              <Text style={{ fontSize: 15, fontWeight: '700', color: INK }}>{MESES_CAP[mes]} {anio}</Text>
+            </Pressable>
+            <Pressable disabled={mOff >= 0} onPress={() => setMOff(mOff + 1)} accessibilityLabel="Mes siguiente" style={{ width: 36, height: 32, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontSize: 24, color: mOff < 0 ? INK : '#c9c6bb' }}>›</Text>
+            </Pressable>
+          </View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
+            {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((w, i) => (
+              <Text key={i} style={{ width: '13.2%', textAlign: 'center', fontSize: 12, color: '#8c8a83' }}>{w}</Text>
+            ))}
+            {cal.map((c, i) => {
+              if (!c.fecha) return <View key={i} style={{ width: '13.2%', height: 32 }} />;
+              const col = c.nivel === null ? null : COLOR_NIVEL[c.nivel];
+              const elegido = c.fecha === sel;
+              return (
+                <Pressable
+                  key={i}
+                  disabled={c.futuro}
+                  onPress={() => setSel(c.fecha === hoy ? hoy : c.fecha!)}
+                  accessibilityLabel={fechaLarga(c.fecha)}
+                  style={{
+                    width: '13.2%',
+                    height: 32,
+                    borderRadius: 8,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: col ? col.bg : 'transparent',
+                    borderWidth: elegido ? 2 : 1,
+                    borderStyle: col || elegido ? 'solid' : 'dashed',
+                    borderColor: elegido ? INK : col ? col.bg : '#e3e1da',
+                  }}
+                >
+                  <Text style={{ fontSize: 12, fontWeight: elegido ? '700' : '400', color: col ? col.fg : c.futuro ? '#c9c6bb' : '#8c8a83' }}>{+c.fecha.slice(8)}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </Tarjeta>
+
+        <Tarjeta>
+          <Text style={{ fontSize: 12, color: '#5f5e5a' }}>{MESES_CAP[mes]}</Text>
+          <Cuatro s={stMes} />
+        </Tarjeta>
+        <Tarjeta>
+          <Text style={{ fontSize: 12, color: '#5f5e5a' }}>{`Año ${hoy.slice(0, 4)} (hasta hoy)`}</Text>
+          <Cuatro s={stAnio} />
+        </Tarjeta>
       </ScrollView>
+      <Confeti nivel={resumenHoy.nivel} disparo={disparo} />
     </View>
   );
 }

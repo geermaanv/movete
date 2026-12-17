@@ -3,7 +3,7 @@
 import { defaultState } from '../src/logic/plan';
 import { boardItems, markOf, setMark, itemById } from '../src/logic/board';
 import { addDaysKey } from '../src/logic/dates';
-import { cambiar, crear, dia2De, habitosDelDia, migrar, resumenDelDia, responder, rolesDelDia, tomarFoto } from '../src/logic/estado2';
+import { cambiar, contestarRepaso, crear, hayRepasoDelMes, preguntasSoltar, dia2De, habitosDelDia, migrar, resumenDelDia, responder, rolesDelDia, tomarFoto } from '../src/logic/estado2';
 import { lugares } from '../src/logic/dia';
 
 let fails = 0;
@@ -73,4 +73,16 @@ ok(boardItems(s0).length > 0, 'el tablero sigue leyendo igual');
   ok(tomarFoto(f, dia) === f, 'tomar la foto dos veces no la cambia');
 }
 
+// Tarjetas de arriba: repaso del mes y "¿lo soltás?"
+{
+  const hoy = '2026-12-16';
+  const e0 = migrar(s0, hoy);
+  ok(!hayRepasoDelMes(e0, hoy) && hayRepasoDelMes(e0, '2027-01-01'), 'el repaso del mes aparece al empezar un mes nuevo');
+  ok(!hayRepasoDelMes(contestarRepaso(e0, '2027-01-01'), '2027-01-20'), 'contestado el repaso, no vuelve en ese mes');
+  const ps = preguntasSoltar(s0, e0, hoy).map((p) => p.nombre).sort().join();
+  ok(ps === 'Meditación,Tai Chi', 'preguntan por Meditación y Tai Chi (' + ps + ')');
+  const t1 = responder(e0, 'h:loop_44', 'todavia', hoy);
+  ok(!preguntasSoltar(s0, t1.e, hoy).some((p) => p.id === 'h:loop_44'), '"todavía no" calla la pregunta por 4 semanas');
+  ok(preguntasSoltar(s0, t1.e, '2027-01-20').some((p) => p.id === 'h:loop_44'), 'y vuelve a aparecer pasadas 4 semanas');
+}
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);
