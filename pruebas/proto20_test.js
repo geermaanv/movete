@@ -53,8 +53,10 @@ sv.focos[0].tap(); sv = sk.renderVals(); ok(sv.pts === 0 && sv.focos[0].isSkip &
 sv.focos[0].tap(); sv = sk.renderVals(); ok(!sv.focos[0].isSkip && !sv.focos[0].isOk, 'tercer toque: sin marcar');
 const fondos = [0, 1, 2, 3].map(function (k) { return mk({ escenario: ['sin marcar', '2 estrellas', '3 estrellas (buen día)', '4 estrellas (excelente)'][k], pantalla: 'Hoy' }).renderVals().bg; });
 ok(new Set(fondos).size === 4, 'el fondo cambia con el nivel');
-const pl = mk({ escenario: '4 estrellas (excelente)', pantalla: 'Hoy' }).renderVals(); ok(pl.showWord && pl.word === 'Excelente' && pl.party, 'palabra y confeti desde buen día');
-ok(!mk({ escenario: '2 estrellas', pantalla: 'Hoy' }).renderVals().showWord, 'sin palabra por debajo de buen día');
+const pl = mk({ escenario: '4 estrellas (excelente)', pantalla: 'Hoy' }).renderVals(); ok(pl.phrase === 'Hoy es un excelente día' && pl.party && pl.confetti.length > 20, 'frase y más confeti en excelente');
+ok(mk({ escenario: '2 estrellas', pantalla: 'Hoy' }).renderVals().phrase === 'Hoy vamos por 3', 'frase de avance con la cuenta de hábitos');
+ok(mk({ escenario: '3 estrellas (buen día)', pantalla: 'Hoy' }).renderVals().phrase === 'Hoy es un buen día', 'frase de buen día');
+ok(mk({ escenario: 'sin marcar', pantalla: 'Hoy' }).renderVals().phrase === 'Hoy', 'sin marcar: Hoy');
 // estadísticas siguen al mes que se mira
 const ms = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let mq = ms.renderVals(); const dic = mq.stats[0].v; ok(/diciembre/.test(mq.stats[0].k), 'estadísticas de diciembre');
 mq.prevMonth(); mq = ms.renderVals(); ok(/noviembre/.test(mq.stats[0].k) && mq.stats[0].v !== dic, 'al cambiar de mes cambian las estadísticas');

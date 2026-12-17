@@ -38,3 +38,7 @@ El color del día va solo en el menú inferior. Opción `paleta`: azules (por de
 - Alegría (opción `alegría`): el tilde de cada hábito "salta" al marcarse; desde buen día aparece una palabra a la derecha de Hoy y cae confeti una vez.
 - Las estadísticas siguen al mes que se mira (`meses.json`, generado por `herramientas/analisis/estrellas_json.py`).
 - Generar el tablero: reemplazar `__STARS__`, `__YEAR__` y `__MONTHS__` de `plantilla.html` por `estrellas.json`, `anio.json` y `meses.json`.
+
+## Frase y fondo pleno (2026-12-17)
+- Solo fondo pleno. El título de Hoy es una frase: "Hoy", "Hoy vamos por N" (N = hábitos hechos), "Hoy es un buen día", "Hoy es un excelente día". El ícono de ajustes tiene círculo propio para no perderse.
+- Opción `alegría`: frase / frase y respiro (la casilla marcada "respira" una vez) / frase, respiro y confeti (más confeti y dos pasadas en excelente).
