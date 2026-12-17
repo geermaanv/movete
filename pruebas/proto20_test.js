@@ -111,4 +111,8 @@ ok(/^\d+% - \d+$/.test(lv2.listFocos[0].meta), 'lista: % del año y veces');
 lv2.listFocos[0].open(); lv2 = ls.renderVals(); ok(lv2.isDetalle, 'lista: abre el detalle'); lv2.back(); lv2 = ls.renderVals(); ok(lv2.isLista, 'el detalle vuelve a la lista');
 lv2.plusEL[0].tap(); lv2 = ls.renderVals(); ok(lv2.isHabitos, 'lista: el lugar libre abre la lista de archivados'); lv2.back(); lv2 = ls.renderVals(); ok(lv2.isLista, 'y vuelve a la lista');
 lv2.listArch[0].open(); lv2 = ls.renderVals(); ok(lv2.isDetalle && lv2.dRole === 'Incorporado', 'un archivado abre su detalle'); lv2.backHoy(); lv2 = ls.renderVals(); ok(lv2.isHoy, 'volver a Hoy desde la lista');
+// 16. Sin textos sueltos después de contestar
+const q2 = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let qv = q2.renderVals();
+qv.keepFocos(); qv = q2.renderVals(); qv.asks[0].no(); qv = q2.renderVals(); qv.asks[0].no(); qv = q2.renderVals();
+ok(qv.showPending === false && qv.answers === 'Respondiste 2 veces a "¿lo soltás?".', 'contestado todo: no queda nada arriba, y la cuenta de respuestas se sigue llevando');
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);
