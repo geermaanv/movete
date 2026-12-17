@@ -37,8 +37,8 @@ Están en `definicion-de-hecho.md` §2, §3 y §6. La lógica pura ya existe en 
 
 ### Abierto (2026-12-17, el dueño lo planteó después de probar la 2.0.0)
 
-- **Los topes de 4 focos y 6 extras dejan cosas afuera.** Sin decidir. Opciones en discusión: subir los topes, o una tercera categoría que se marca pero no suma puntos.
-- **Datos numéricos propios (cintura, peso):** el dueño quiere guardarlos en la misma app. No son hábitos (no se hacen o no se hacen): son medidas con valor y fecha. Sin decidir cómo entran (prototipo antes de construir).
+- **Los topes de 4 focos y 6 extras dejan cosas afuera.** Por ahora se dejan como están (decisión del dueño, 2026-12-17). Se retoma más adelante.
+- **Datos numéricos propios (cintura, peso):** el dueño decidió que no van aparte: son hábitos donde se registra un valor, no un cheque, y entran en la estructura actual (ocupan lugar de foco o extra). Prototipo hecho en el canvas (tipo "Valor", ver README del prototipo). Pendiente: que el dueño lo confirme antes de construirlo en la app.
 
 ## 6. Plan de construcción (cuando se apruebe)
 

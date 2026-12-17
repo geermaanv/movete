@@ -104,6 +104,23 @@ button{font:inherit;cursor:pointer;user-select:none}
       </div>
     </div>
 
+    <sc-if value="{{entryOn}}" hint-placeholder-val="{{false}}">
+    <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 16px; background: #ffffff; color: #1d1d1b; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 700">{{entryTitle}}</h2>
+      <div style="display: flex; align-items: center; justify-content: center; gap: 16px">
+        <button onClick="{{entryDec}}" aria-label="Menos" style="width: 44px; height: 44px; border: 1px solid #d9d6cc; border-radius: 12px; background: #fff; color: #1d1d1b; font-size: 24px; font-weight: 600">−</button>
+        <span style="min-width: 120px; text-align: center; font-size: 24px; font-weight: 700">{{entryValue}}</span>
+        <button onClick="{{entryInc}}" aria-label="Más" style="width: 44px; height: 44px; border: 1px solid #d9d6cc; border-radius: 12px; background: #fff; color: #1d1d1b; font-size: 24px; font-weight: 600">+</button>
+      </div>
+      <span style="font-size: 12px; color: #5f5e5a; text-align: center">{{entryHint}}</span>
+      <div style="display: flex; gap: 8px">
+        <button onClick="{{entrySave}}" style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #1d1d1b; background: #1d1d1b; color: #fff; font-size: 15px; font-weight: 600">Guardar</button>
+        <button onClick="{{entryCancel}}" style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #d9d6cc; background: #fff; color: #1d1d1b; font-size: 15px; font-weight: 600">Cancelar</button>
+      </div>
+      <sc-if value="{{entryHas}}" hint-placeholder-val="{{false}}"><button onClick="{{entryClear}}" style="padding: 10px; border-radius: 10px; border: 0; background: #ece9e1; color: #1d1d1b; font-size: 15px; font-weight: 600">Quitar el valor de este día</button></sc-if>
+    </div>
+    </sc-if>
+
     <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 16px; background: #ffffff; color: #1d1d1b; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px">
       <div style="display: flex; align-items: center; justify-content: space-between">
         <button onClick="{{prevMonth}}" aria-label="Mes anterior" style="width: 36px; height: 32px; border: 0; background: transparent; font-size: 24px; color: {{prevColor}}">‹</button>
@@ -166,6 +183,17 @@ button{font:inherit;cursor:pointer;user-select:none}
       </sc-for>
     </div>
 
+    <sc-if value="{{showChart}}" hint-placeholder-val="{{false}}">
+    <div style="background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+      <span style="font-size: 12px; color: #5f5e5a">{{chartTitle}}</span>
+      <svg viewBox="0 0 300 110" width="100%" role="img" aria-label="{{chartAria}}" style="display: block">
+        <polyline points="{{chartPoints}}" fill="none" stroke="#2f9e6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
+      </svg>
+      <div style="display: flex; justify-content: space-between; font-size: 12px; color: #5f5e5a"><span>{{chartMin}}</span><span>{{chartMax}}</span></div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{showLog}}" hint-placeholder-val="{{true}}">
     <div style="background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
       <span style="font-size: 12px; color: #5f5e5a">Últimos 30 días, hasta el 15 de diciembre</span>
       <div style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px">
@@ -174,15 +202,17 @@ button{font:inherit;cursor:pointer;user-select:none}
         </sc-for>
       </div>
     </div>
+    </sc-if>
 
     <div style="background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
       <h2 style="margin: 0; font-size: 15px; font-weight: 700">Ajustes</h2>
 
       <div style="display: flex; flex-direction: column; gap: 8px">
         <span style="font-size: 12px; color: #5f5e5a">Se marca con</span>
-        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; background: #ece9e1; border-radius: 14px; padding: 4px">
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #ece9e1; border-radius: 14px; padding: 4px">
           <button onClick="{{setYesNo}}" aria-pressed="{{isYesNo}}" style="border: 0; border-radius: 10px; padding: 10px; font-size: 15px; font-weight: 600; background: {{yesBg}}; color: {{yesFg}}">Sí o No</button>
           <button onClick="{{setNum}}" aria-pressed="{{isNum}}" style="border: 0; border-radius: 10px; padding: 10px; font-size: 15px; font-weight: 600; background: {{numBg}}; color: {{numFg}}">Cantidad</button>
+          <button onClick="{{setVal}}" aria-pressed="{{isVal}}" style="border: 0; border-radius: 10px; padding: 10px; font-size: 15px; font-weight: 600; background: {{valBg}}; color: {{valFg}}">Valor</button>
         </div>
       </div>
 
@@ -199,6 +229,24 @@ button{font:inherit;cursor:pointer;user-select:none}
           </div>
         </sc-for>
         <sc-if value="{{catHint}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: #5f5e5a">Ejercicio del catálogo: la unidad no se cambia y la cantidad solo se puede bajar a mano. Sube sola si la técnica fue limpia.</span></sc-if>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{isVal}}" hint-placeholder-val="{{false}}">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 12px; color: #5f5e5a">Unidad</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{unitChips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.tap}}" aria-pressed="{{c.on}}" style="border: {{c.border}}; border-radius: 10px; padding: 8px 12px; font-size: 15px; font-weight: 600; background: {{c.bg}}; color: {{c.fg}}">{{c.t}}</button></sc-for>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 12px; color: #5f5e5a">Paso al cargar</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{stepChips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.tap}}" aria-pressed="{{c.on}}" style="border: {{c.border}}; border-radius: 10px; padding: 8px 12px; font-size: 15px; font-weight: 600; background: {{c.bg}}; color: {{c.fg}}">{{c.t}}</button></sc-for>
+          </div>
+        </div>
+        <span style="font-size: 12px; color: #5f5e5a">Se carga un valor por día. Con el valor cargado el hábito cuenta como hecho.</span>
       </div>
       </sc-if>
 
@@ -262,7 +310,7 @@ button{font:inherit;cursor:pointer;user-select:none}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"escenario":{"editor":"enum","options":["sin marcar","2 estrellas","3 estrellas (buen día)","4 estrellas (excelente)"],"default":"3 estrellas (buen día)"},"alegría":{"editor":"enum","options":["frase","frase y respiro","frase, respiro y confeti"],"default":"frase, respiro y confeti"},"pantalla":{"editor":"enum","options":["Hoy","Hábitos"],"default":"Hoy"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"escenario":{"editor":"enum","options":["sin marcar","2 estrellas","3 estrellas (buen día)","4 estrellas (excelente)"],"default":"3 estrellas (buen día)"},"alegría":{"editor":"enum","options":["frase","frase y respiro","frase, respiro y confeti"],"default":"frase, respiro y confeti"},"valores":{"editor":"enum","options":["peso y cintura","sin"],"default":"peso y cintura"},"pantalla":{"editor":"enum","options":["Hoy","Hábitos"],"default":"Hoy"},"$preview":{"width":390,"height":844}}'>
 var STARS = __STARS__;
 var YEAR = __YEAR__;
 var FOCOS = [
@@ -301,9 +349,20 @@ var HIST = [{ id: 'nz', name: 'No Azúcar++', sub: '' }, { id: 'ayuno', name: 'A
 var INIT_GONE = ['nz', 'ayuno', 'kettle'];
 var INIT_ARCH = [{ id: 'nz', name: 'No Azúcar++', why: 'incorporado' }, { id: 'ayuno', name: 'Ayuno >12h', why: 'incorporado' }, { id: 'kettle', name: 'Kettlebell', why: 'abandonado' }];
 var CATALOGO = { sentadillas: true, malasana: true };
+// Valores de ejemplo (no son datos reales): un registro por semana de enero a diciembre.
+var VALS0 = (function () {
+  var o = { peso: {}, cintura: {} };
+  for (var i = 0; i < 50; i++) {
+    var d = new Date(Date.UTC(2026, 0, 4 + 7 * i)).toISOString().slice(0, 10);
+    o.peso[d] = Math.round((86 - 0.07 * i + ((i * 7) % 5 - 2) * 0.1) * 10) / 10;
+    o.cintura[d] = Math.round((96 - 0.12 * i + ((i * 3) % 4 - 1.5) * 0.25) * 2) / 2;
+  }
+  return o;
+})();
 var GROUPS = ['físico', 'mente', 'alimentación', 'descanso'];
 var SETT = {
   sentadillas: { tipo: 'num', unit: 'rep', cant: 21, inc: 1, min: 5, grupo: 'físico', after: '' },
+  peso: { tipo: 'val', unit: 'kg', paso: 0.1, grupo: 'físico', after: '' }, cintura: { tipo: 'val', unit: 'cm', paso: 0.5, grupo: 'físico', after: '' },
   malasana: { tipo: 'num', unit: 's', cant: 60, inc: 10, min: 30, grupo: 'físico', after: '' },
   bici: { tipo: 'yn', grupo: 'físico', after: '' }, pasos: { tipo: 'yn', grupo: 'físico', after: '' },
   lectura: { tipo: 'yn', grupo: 'mente', after: '' }, sinpan: { tipo: 'yn', grupo: 'alimentación', after: '' },
@@ -323,14 +382,15 @@ class Component extends DCLogic {
     var self = this, scen = this.props.escenario ?? '3 estrellas (buen día)', pant = this.props.pantalla ?? 'Hoy';
     var key = scen + '|' + pant;
     var s = this.state.key === key ? this.state : { key: key, done: (SCEN[scen] || []).slice(), screen: pant, month: false, kept: false, ask: { med: 'ask', chi: 'ask' }, answers: 0 };
+    var conV = (this.props['valores'] ?? 'peso y cintura') !== 'sin', VALS = s.vals || VALS0;
     var todayDone = s.done, sel = s.sel || HOY, isToday = sel === HOY, past = s.past || {};
     var dayIdx = Math.round((Date.UTC(+sel.slice(0,4), +sel.slice(5,7) - 1, +sel.slice(8,10)) - Date.UTC(2026, 10, 16)) / 86400000);
     var pastOf = function (d) { if (past[d]) return past[d]; var i = Math.round((Date.UTC(+d.slice(0,4), +d.slice(5,7) - 1, +d.slice(8,10)) - Date.UTC(2026, 10, 16)) / 86400000); return Object.keys(REG).filter(function (h) { return REG[h].charAt(i) === '1'; }); };
-    var done = isToday ? todayDone : pastOf(sel), skip = isToday ? (s.skip || []) : [], gone = s.gone || INIT_GONE, mOff = s.mOff || 0, detail = s.detail || '';
-    var arch = s.arch || INIT_ARCH;
+    var done = isToday ? todayDone : pastOf(sel), skip = isToday ? (s.skip || []) : [], gone = s.gone || (conV ? INIT_GONE.concat(['despacio']) : INIT_GONE), mOff = s.mOff || 0, detail = s.detail || '';
+    var arch = s.arch || (conV ? INIT_ARCH.concat([{ id: 'despacio', name: 'Comer Despacio', why: 'abandonado' }]) : INIT_ARCH);
     var cfgAll = s.cfg || {};
     var cfgOf = function (id) { return Object.assign({ tipo: 'yn', grupo: 'físico', after: '', unit: 'rep', cant: 10, inc: 1, min: 1 }, SETT[id] || {}, cfgAll[id] || {}); };
-    var roles = s.roles || {}, ALL = FOCOS.concat(EXTRAS, HIST, s.custom || []);
+    var roles = s.roles || {}, ALL = FOCOS.concat(EXTRAS, conV ? [{ id: 'peso', name: 'Peso', sub: '' }, { id: 'cintura', name: 'Cintura', sub: '' }] : [], HIST, s.custom || []);
     var roleOf = function (id) { return roles[id] || (FOCOS.filter(function (x) { return x.id === id; })[0] ? 'foco' : 'extra'); };
     var focosV = ALL.filter(function (f) { return gone.indexOf(f.id) < 0 && roleOf(f.id) === 'foco'; }), extrasV = ALL.filter(function (f) { return gone.indexOf(f.id) < 0 && roleOf(f.id) === 'extra'; });
     var save = function (patch) { self.setState(Object.assign({}, s, patch, { key: key })); };
@@ -350,10 +410,18 @@ class Component extends DCLogic {
     ];
     var alg = this.props['alegría'] ?? 'frase, respiro y confeti';
     var pressed = false;
+    var fmtV = function (v, unit) { return v.toFixed(1).replace('.', ',') + ' ' + unit; };
+    var valOn = function (id, d) { return (VALS[id] || {})[d]; };
+    var lastBefore = function (id, d) { var ks = Object.keys(VALS[id] || {}).filter(function (x) { return x < d; }).sort(); return ks.length ? { d: ks[ks.length - 1], v: VALS[id][ks[ks.length - 1]] } : null; };
+    var markDone = function (id, on, extra) {
+      var d2 = done.filter(function (x) { return x !== id; }); if (on) d2 = d2.concat([id]);
+      if (isToday) save(Object.assign({ done: d2 }, extra)); else { var p2 = Object.assign({}, past); p2[sel] = d2.filter(function (x) { return skip.indexOf(x) < 0; }); save(Object.assign({ past: p2 }, extra)); }
+    };
     var tile = function (it) {
       var on = done.indexOf(it.id) >= 0, sk = skip.indexOf(it.id) >= 0, n = (YEAR[it.id] || 0) + (on && isToday ? 1 : 0), dias = YEAR.dias + (isToday ? 1 : 0);
       var cf = cfgOf(it.id), qty = cf.tipo === 'num' ? cf.cant + (cf.unit === 's' ? ' s' : '') : '';
       var line = [qty, Math.round(100 * n / dias) + '% - ' + n].filter(Boolean).join(' / ');
+      if (cf.tipo === 'val') { var cur = valOn(it.id, sel), lastv = lastBefore(it.id, sel + '~'); line = cur !== undefined ? fmtV(cur, cf.unit) : lastv ? fmtV(lastv.v, cf.unit) : ''; }
       return { name: it.name, sub: line, subOp: on ? '1' : '0.85', isOk: on, isSkip: sk,
         bg: on ? HECHO.bg : sk ? '#ece9e1' : '#ffffff', fg: on ? '#1d1d1b' : sk ? '#5f5e5a' : '#1d1d1b',
         border: on ? '1px solid ' + HECHO.border : sk ? '1px dashed #b9b6ab' : '1px solid #e3e1da',
@@ -364,6 +432,7 @@ class Component extends DCLogic {
         open: function () { save({ detail: it.id, from: 'Hoy' }); },
         tap: function () {
           if (self._lpFired) { self._lpFired = false; return; }
+          if (cf.tipo === 'val') { var c0 = valOn(it.id, sel), l0 = lastBefore(it.id, sel); save({ entry: it.id, entryV: c0 !== undefined ? c0 : l0 ? l0.v : (cf.unit === 'kg' ? 70 : 80) }); return; }
           var d2 = done.filter(function (x) { return x !== it.id; }), s2 = skip.filter(function (x) { return x !== it.id; });
           if (!on && !sk) d2 = d2.concat([it.id]); else if (on && isToday) s2 = s2.concat([it.id]);
           if (isToday) save({ done: d2, skip: s2 }); else { var p2 = Object.assign({}, past); p2[sel] = d2.filter(function (x) { return skip.indexOf(x) < 0; }); save({ past: p2 }); }
@@ -440,7 +509,30 @@ class Component extends DCLogic {
         incorp: function () { var ask = Object.assign({}, s.ask); ask[a.id] = 'done'; save({ ask: ask, arch: arch.concat([{ name: a.name, why: 'incorporado' }]) }); },
         aband: function () { var ask = Object.assign({}, s.ask); ask[a.id] = 'done'; save({ ask: ask, arch: arch.concat([{ name: a.name, why: 'abandonado' }]) }); } };
     });
+    var eid = s.entry || '', eItem = eid ? ALL.filter(function (x) { return x.id === eid; })[0] : null, ecf = eid ? cfgOf(eid) : cfgOf('');
+    var ev = s.entryV, estep = ecf.paso || 0.1, eround = function (x) { return Math.round(x * 10) / 10; };
+    var elast = eid ? lastBefore(eid, sel) : null;
+    var withVal = function (id, d, v) { var o = Object.assign({}, VALS), row = Object.assign({}, o[id] || {}); if (v === null) delete row[d]; else row[d] = v; o[id] = row; return o; };
+    var isValDetail = !!detail && cfgOf(detail).tipo === 'val', dcv = detail ? cfgOf(detail) : cfgOf('');
+    var serie = isValDetail ? Object.keys(VALS[detail] || {}).sort().slice(-26).map(function (k) { return VALS[detail][k]; }) : [];
+    var vmin = Math.min.apply(null, serie.concat([1e9])), vmax = Math.max.apply(null, serie.concat([-1e9]));
+    var chartPoints = serie.map(function (v, i) { return (6 + (serie.length > 1 ? i * 288 / (serie.length - 1) : 144)).toFixed(1) + ',' + (102 - (v - vmin) / ((vmax - vmin) || 1) * 94).toFixed(1); }).join(' ');
+    var lastD = isValDetail ? lastBefore(detail, HOY) : null, agoD = isValDetail ? lastBefore(detail, new Date(Date.UTC(2026, 10, 17)).toISOString().slice(0, 10)) : null;
+    var dStatsV = !lastD ? [] : [{ v: fmtV(lastD.v, dcv.unit), k: 'último valor' }, { v: agoD ? (lastD.v - agoD.v >= 0 ? '+' : '−') + Math.abs(lastD.v - agoD.v).toFixed(1).replace('.', ',') + ' ' + dcv.unit : '-', k: 'en 30 días' }];
+    var valChip = function (arr, key, cur) { return arr.map(function (x) { var on = cur === x.v; return { t: x.t, on: on, bg: on ? '#1d1d1b' : '#ffffff', fg: on ? '#ffffff' : '#1d1d1b', border: on ? '1px solid #1d1d1b' : '1px solid #d9d6cc', tap: (function (v) { var o = {}; o[key] = v; return setCfg(o); })(x.v) }; }); };
     return {
+      entryOn: !!eItem && onHoy, entryTitle: eItem ? eItem.name + ' · ' + (isToday ? 'hoy' : phrase.toLowerCase()) : '',
+      entryValue: ev === undefined ? '' : fmtV(ev, ecf.unit), entryHas: !!eid && valOn(eid, sel) !== undefined,
+      entryHint: elast ? 'Anterior: ' + fmtV(elast.v, ecf.unit) + ' (' + elast.d.slice(8) + '/' + elast.d.slice(5, 7) + ')' : 'Primer registro',
+      entryDec: function () { save({ entryV: eround(ev - estep) }); }, entryInc: function () { save({ entryV: eround(ev + estep) }); },
+      entrySave: function () { markDone(eid, true, { vals: withVal(eid, sel, ev), entry: '' }); }, entryCancel: function () { save({ entry: '' }); },
+      entryClear: function () { markDone(eid, false, { vals: withVal(eid, sel, null), entry: '' }); },
+      showChart: isValDetail, showLog: !isValDetail, chartPoints: chartPoints, chartTitle: 'Evolución (' + serie.length + ' registros)', chartAria: 'Gráfico de los últimos valores',
+      chartMin: serie.length ? 'mín ' + fmtV(vmin, dcv.unit) : '', chartMax: serie.length ? 'máx ' + fmtV(vmax, dcv.unit) : '',
+      isVal: dc.tipo === 'val', setVal: setCfg({ tipo: 'val', unit: dc.tipo === 'val' ? dc.unit : 'kg', paso: dc.paso || 0.1 }),
+      valBg: dc.tipo === 'val' ? '#1d1d1b' : 'transparent', valFg: dc.tipo === 'val' ? '#ffffff' : '#1d1d1b',
+      unitChips: valChip([{ t: 'kg', v: 'kg' }, { t: 'cm', v: 'cm' }, { t: '%', v: '%' }], 'unit', dc.unit),
+      stepChips: valChip([{ t: '0,1', v: 0.1 }, { t: '0,5', v: 0.5 }, { t: '1', v: 1 }], 'paso', dc.paso || 0.1),
       isHoy: s.screen === 'Hoy' && !detail, isDetalle: !!detail, isHabitos: s.screen === 'Hábitos' && !detail,
       back: function () { save({ screen: s.from === 'Lista' ? 'Lista' : 'Hoy', detail: '', from: '' }); }, backHoy: function () { save({ screen: 'Hoy', detail: '', from: '' }); },
       isLista: s.screen === 'Lista' && !detail, openLista: function () { save({ screen: 'Lista', detail: '', from: '' }); },
@@ -458,12 +550,12 @@ class Component extends DCLogic {
       monthTitle: MESES[mm] + ' ' + my, prevMonth: function () { if (mOff > -11) save({ mOff: mOff - 1 }); }, nextMonth: function () { if (mOff < 0) save({ mOff: mOff + 1 }); }, thisMonth: function () { save({ mOff: 0 }); },
       prevColor: mOff > -11 ? '#1d1d1b' : '#c9c6bb', nextColor: mOff < 0 ? '#1d1d1b' : '#c9c6bb',
       dName: dItem ? dItem.name : '', groupChips: chip(GROUPS, 'grupo', dc.grupo),
-      isYesNo: dc.tipo !== 'num', isNum: dc.tipo === 'num', setYesNo: setCfg({ tipo: 'yn' }), setNum: setCfg({ tipo: 'num' }),
-      yesBg: dc.tipo !== 'num' ? '#1d1d1b' : 'transparent', yesFg: dc.tipo !== 'num' ? '#ffffff' : '#1d1d1b', numBg: dc.tipo === 'num' ? '#1d1d1b' : 'transparent', numFg: dc.tipo === 'num' ? '#ffffff' : '#1d1d1b',
+      isYesNo: dc.tipo === 'yn', isNum: dc.tipo === 'num', setYesNo: setCfg({ tipo: 'yn' }), setNum: setCfg({ tipo: 'num' }),
+      yesBg: dc.tipo === 'yn' ? '#1d1d1b' : 'transparent', yesFg: dc.tipo === 'yn' ? '#ffffff' : '#1d1d1b', numBg: dc.tipo === 'num' ? '#1d1d1b' : 'transparent', numFg: dc.tipo === 'num' ? '#ffffff' : '#1d1d1b',
       steppers: dc.tipo === 'num' ? [stepper('Cantidad', 'cant', stepStep, 1, isCat ? (SETT[detail] || {}).cant : 999, us, false), stepper('Sube por semana', 'inc', stepStep, 0, isCat ? 2 * (SETT[detail] || {}).inc : 5 * stepStep, us, false)] : [], catHint: isCat,
       dRole: status.charAt(0).toUpperCase() + status.slice(1), states: states,
       roleHintOn: focoFull || extraFull, roleHint: focoFull ? 'Ya hay 4 focos. Pasá uno a extra para hacer lugar.' : 'Ya hay 6 extras. Pasá uno a foco para hacer lugar.', dLog: dLog,
-      dStats: dItem ? [{ v: String(dn), k: 'veces en el año' }, { v: Math.round(100 * dn / YEAR.dias) + '%', k: 'del año' }] : [],
+      dStats: isValDetail ? dStatsV : dItem ? [{ v: String(dn), k: 'veces en el año' }, { v: Math.round(100 * dn / YEAR.dias) + '%', k: 'del año' }] : [],
       pts: pts, level: ns, rowBg: 'transparent', rowFg: fgDay, bg: bgDay, fg: fgDay, phrase: phrase, party: isToday && alg.indexOf('confeti') >= 0 && ns >= 3, confetti: confetti, dayAria: (isToday ? 'Hoy' : phrase) + ': ' + NOMBRES[ns], stats: stats, statsYear: statsYear,
       focos: focosV.map(tile), extras: extrasV.map(tile),
       dows: DOWS, monthCells: monthCells,

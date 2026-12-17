@@ -83,3 +83,10 @@ Se llega con el ícono de ajustes, a la derecha de la frase de Hoy. Lista los fo
 - Se toca un día del calendario del mes y Hoy muestra ese día: la frase pasa a ser la fecha (p. ej. "Martes 8 de diciembre"), el fondo sigue los puntos de ese día y las casillas se pueden marcar. Tocar el día de hoy vuelve a hoy. Los días futuros no se abren. Sin deslizar.
 - En un día pasado: sin salteado, sin confeti, el % del año no suma. Las marcas de los días 16-nov a 15-dic salen del historial de Loop (`registro.json`). Limitación del prototipo: las estadísticas no se recalculan al editar un día pasado.
 - Nombres largos: tope de 2 líneas con puntos suspensivos. Meses de 6 filas probados (agosto 2026).
+
+## Hábitos de tipo Valor: peso y cintura (2026-12-17)
+- Un hábito puede marcarse con Sí o No, Cantidad o **Valor**. Valor es un hábito donde lo que se registra es un número (peso, cintura): no hay un cheque aparte ni una sección de medidas. Ocupa un lugar de foco o extra y, con el valor cargado, cuenta como hecho para el color del día.
+- Hoy: la casilla muestra el último valor con su unidad ("82,7 kg"). Al tocarla se abre un panel con − y + (paso 0,1 o 0,5) arrancando del último valor, "Guardar", "Cancelar" y "Quitar el valor de este día". Funciona también en días pasados.
+- Detalle: gráfico de los últimos 26 registros, último valor y cambio en 30 días. Ajustes: "Se marca con" suma la opción Valor, con unidad (kg, cm, %) y paso al cargar.
+- La propiedad `valores` (peso y cintura / sin) del canvas activa el ejemplo. En el ejemplo Peso y Cintura son los dos últimos extras (6 de 6) y Comer Despacio queda archivado. Los valores son de ejemplo, no datos reales. Las pruebas corren con `valores: sin` salvo el grupo 20.
+- Este prototipo todavía no tiene lo que se hizo directo en la app: el menú en lugar del ícono de ajustes, el calendario unido a las estadísticas del mes, el gráfico de 12 meses y el estado "no" del toque.

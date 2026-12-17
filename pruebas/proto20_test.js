@@ -6,7 +6,7 @@ class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setSta
 const Comp = new Function('DCLogic', code + '; return Component;')(DCLogic);
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('FALLA', m); } else console.log('OK  ', m); };
-const mk = (props) => { const c = new Comp(); c.props = props; return c; };
+const mk = (props) => { const c = new Comp(); c.props = Object.assign({ valores: 'sin' }, props); return c; };
 // 1. Estrellas por puntaje (definicion-de-hecho.md §2): 0-1 -> 0, 2 -> 1, 3-4 -> 2, 5-6 -> 3, 7 -> 4
 const esperado = [0, 0, 1, 2, 2, 3, 3, 4];
 const escen = { 'sin marcar': 0, '2 estrellas': 4, '3 estrellas (buen día)': 5, '4 estrellas (excelente)': 7 };
@@ -139,5 +139,34 @@ ok(cv.isLista && !cv.showMonth, '"Cambiar" abre la lista y el repaso desaparece'
   const d = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let x = d.renderVals();
   for (let i = 0; i < 4; i++) { x.prevMonth(); x = d.renderVals(); }
   ok(x.monthTitle === 'Agosto 2026' && x.monthCells.length === 36, 'agosto 2026: 36 casillas (6 filas)');
+}
+// 20. Hábito de tipo Valor (peso y cintura): se carga un valor y eso cuenta como hecho
+{
+  const d = mk({ escenario: 'sin marcar', pantalla: 'Hoy', valores: 'peso y cintura' }); let x = d.renderVals();
+  const peso = x.extras.filter(t => t.name === 'Peso')[0], cint = x.extras.filter(t => t.name === 'Cintura')[0];
+  ok(x.extras.length === 6 && peso && cint && !x.extras.some(t => t.name === 'Comer Despacio'), 'con valores: Peso y Cintura son extras (6 de 6) y Comer Despacio queda archivado');
+  ok(/kg$/.test(peso.sub) && /cm$/.test(cint.sub), 'la casilla muestra el último valor con su unidad (' + peso.sub + ' / ' + cint.sub + ')');
+  ok(!peso.isOk && x.entryOn === false && x.pts === 0, 'sin cargar no cuenta y no hay panel');
+  peso.tap(); x = d.renderVals();
+  ok(x.entryOn && x.entryTitle === 'Peso · hoy' && /kg$/.test(x.entryValue), 'tocar abre el panel de carga con el último valor');
+  const v0 = x.entryValue; x.entryDec(); x = d.renderVals(); ok(x.entryValue !== v0, 'el paso baja el valor');
+  x.entryInc(); x.entryInc(); x = d.renderVals(); const v2 = x.entryValue;
+  x.entrySave(); x = d.renderVals();
+  const p2 = x.extras.filter(t => t.name === 'Peso')[0];
+  ok(!x.entryOn && p2.isOk && p2.sub === v2 && x.pts === 1, 'guardar cuenta como hecho (1 punto) y la casilla muestra el valor cargado');
+  p2.tap(); x = d.renderVals(); ok(x.entryOn && x.entryHas && /Anterior/.test(x.entryHint), 'tocar de nuevo permite corregir y muestra el valor anterior');
+  x.entryClear(); x = d.renderVals(); ok(!x.entryOn && !x.extras.filter(t => t.name === 'Peso')[0].isOk && x.pts === 0, 'quitar el valor lo saca de hecho');
+  // detalle: gráfico y ajustes
+  x.extras.filter(t => t.name === 'Peso')[0].open(); x = d.renderVals();
+  ok(x.isDetalle && x.showChart && !x.showLog && x.chartPoints.split(' ').length === 26, 'el detalle muestra el gráfico de los últimos 26 registros');
+  ok(x.dStats.length === 2 && /kg$/.test(x.dStats[0].v), 'último valor y cambio en 30 días');
+  ok(x.isVal && !x.isNum && !x.isYesNo && x.unitChips.length === 3 && x.stepChips.length === 3, 'Ajustes: Se marca con Valor, con unidad y paso');
+  x.setYesNo(); x = d.renderVals(); ok(x.isYesNo && !x.isVal && x.showLog === true, 'se puede volver a Sí o No');
+  x.setVal(); x = d.renderVals(); ok(x.isVal && x.showChart, 'y pasar de nuevo a Valor');
+  // en un día pasado también se carga
+  x.back(); x = d.renderVals();
+  const c8 = x.monthCells.filter(c => c.d === '8')[0]; c8.go(); x = d.renderVals();
+  x.extras.filter(t => t.name === 'Cintura')[0].tap(); x = d.renderVals();
+  ok(x.entryOn && /martes 8 de diciembre/.test(x.entryTitle), 'en un día pasado el panel dice qué día es (' + x.entryTitle + ')');
 }
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);
