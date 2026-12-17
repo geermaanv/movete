@@ -67,7 +67,7 @@ Se quitó el botón "Editar hábitos" del final. Entradas: casilla punteada "+" 
 ## Estado y ajustes del hábito (2026-12-17)
 - Un solo selector de estado en el detalle: Foco, Extra, Incorporado, Abandonado. Foco y Extra respetan los topes (4 y 6); Incorporado y Abandonado archivan, y desde Hábitos se abre un archivado para volver a Foco o Extra.
 - Tarjeta "Ajustes", más corta: Se marca con (Sí o No / Cantidad), cantidad y sube por semana (solo con cantidad) y grupo. En el catálogo la cantidad solo baja a mano y el incremento llega a 2 veces el del catálogo.
-- Congelado: "Lo hago después de" y "Mínimo" (no se muestran). Valores de Malasana (60 s, +5) de ejemplo.
+- Congelado: "Lo hago después de" y "Mínimo" (no se muestran). Malasana: 60 s, +10 por semana (confirmado).
 
 ## Lugares libres (2026-12-17)
 - Topes fijos: 4 focos y 6 extras. Para sumar uno hay que archivar o abandonar otro; el lugar que queda libre aparece como casilla "+" (en focos o en extras, según el lugar).

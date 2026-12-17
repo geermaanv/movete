@@ -40,7 +40,7 @@ Dónde está lo de la 2.0:
 
 Pendiente del usuario:
 - Recorrer el prototipo en el canvas (solo se probó con pruebas de lógica, nunca visualmente).
-- Cargar los valores reales de Malasana y los grupos (las decisiones de la sección 5 del pedido ya están respondidas el 2026-12-17; lo no visto en el prototipo queda congelado).
+- Confirmar los grupos de cada hábito (Malasana ya es 60 s, +10; las decisiones de la sección 5 del pedido ya están respondidas el 2026-12-17; lo no visto en el prototipo queda congelado).
 - Aprobar el pedido y, después, la compilación.
 
 Pendiente mío, en este orden (cuando el dueño apruebe el pedido): pasos 1 a 6 de la sección 6 del pedido.

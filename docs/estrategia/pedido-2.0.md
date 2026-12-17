@@ -27,12 +27,12 @@ Están en `definicion-de-hecho.md` §2, §3 y §6. La lógica pura ya existe en 
 
 ## 5. Decisiones (respondidas por el dueño el 2026-12-17)
 
-1. **Marcar un hábito de cantidad:** el toque es "hecho" y muestra el número de la casilla. No se registra la cantidad hecha ni hay "Costó". La cantidad sube sola según el incremento semanal del detalle, o a mano con el control de cantidad. Sin preguntas al marcar. Queda por definir (propuesta, a revisar con uso real): que el incremento semanal se aplique si la semana anterior tuvo 5 de 7 días hechos.
+1. **Marcar un hábito de cantidad:** el toque es "hecho" y muestra el número de la casilla. No se registra la cantidad hecha ni hay "Costó". La cantidad sube sola una vez por semana, por el incremento del detalle, si la semana anterior tuvo al menos 5 de 7 días hechos (confirmado por el dueño). También se puede ajustar a mano. Sin preguntas al marcar.
 2. **Días anteriores:** sin deslizar. Se elige el día en el calendario del mes; abre ese día con las mismas casillas, editable (sin límite de días atrás; los futuros no se abren). Implementado en el prototipo y probado. En un día pasado no hay confeti, no hay salteado y las estadísticas no cambian en el prototipo (en la app deberán recalcularse).
 3. **Salteado:** se sigue el criterio de Loop. Verificado en sesión (https://github.com/iSoron/uhabits/discussions/689, FAQ de Loop): un salto "deja el puntaje sin cambios y no rompe la racha". Entonces: no suma ni resta puntos, el día se pinta por los puntos que tenga y no cuenta para el % del año. No se verificó en esta sesión cómo lo manejan las otras apps.
 4. **Todo lo que no se vio en el prototipo queda congelado** (ver §4). No hay fila de Ajustes ni Laboratorio nueva.
 5. **Casos borde (resueltos):** meses de 6 filas funcionan (prueba: agosto 2026, 36 casillas); nombres largos se cortan a 2 líneas con puntos suspensivos; con menos de 4 focos o 6 extras, los lugares libres ocupan su sitio con "+".
-6. **Valores de ejemplo:** Malasana en 60 s con +5 por semana y los grupos de cada hábito son de ejemplo. Hay que cargar los reales (pendiente del dueño).
+6. **Valores:** Malasana en 60 s con +10 por semana (confirmado por el dueño; coincide con el catálogo en `src/data/exercises.ts`). Los grupos de cada hábito siguen de ejemplo: físico (Sentadillas, Malasana, Bici Fija, Daily Steps, Yoga Flow), mente (Daily Reading), alimentación (No Bread, Comer Despacio), descanso (White Noise). Pendiente: que el dueño los confirme.
 7. **Historial antes de instalar:** los días previos se pintan con los roles actuales (aproximación); desde la instalación se guarda el rol de cada día.
 
 ## 6. Plan de construcción (cuando se apruebe)
@@ -55,6 +55,6 @@ Cada paso se commitea en `main`. La 1.5.1 ya instalada no se toca. Hay un cambio
 ## 8. Qué necesito del dueño
 
 1. Recorrer el prototipo y decir qué cambiaría.
-2. Cargar los valores reales de Malasana y los grupos (§5.6).
+2. Confirmar los grupos (§5.6).
 3. Aprobar el pedido (o decir qué falta).
 4. Aprobar la compilación cuando las pruebas pasen. Antes no compilo nada.
