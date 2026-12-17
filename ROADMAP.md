@@ -37,7 +37,8 @@ Dónde está lo de la 2.0:
 - `docs/estrategia/definicion-de-hecho.md` (versión 2): puntos, colores, ciclo de vida, criterio de éxito (55% de días verdes o celestes).
 - `docs/prototipos/v2.0-estrellas/`: prototipo del canvas (artifact `771c2f43-f055-492b-ac71-9959186eb63c`, "Estrellas.dc.html"). README con el historial de cambios y cómo regenerarlo (`plantilla.html` más los JSON de `herramientas/analisis/estrellas_json.py`).
 - `src/logic/dia.ts` y `pruebas/v20_dia.ts`: lógica pura del día.
-- `src/logic/estado2.ts` y `pruebas/v20_estado.ts`: **paso 1 del pedido hecho (2026-12-17)**: estado 2.0 (`AppState.dia2`) con estado de cada hábito, foto de roles por día y respuestas a "¿lo soltás?". Se migra solo al cargar (`storage.ts`), sin tocar marcas ni historial. Todavía no hay pantalla que lo use (siguiente: paso 2, pantalla Hoy).
+- `src/logic/estado2.ts` y `pruebas/v20_estado.ts`: **paso 1 del pedido hecho (2026-12-17)**: estado 2.0 (`AppState.dia2`) con estado de cada hábito, foto de roles por día y respuestas a "¿lo soltás?". Se migra solo al cargar (`storage.ts`), sin tocar marcas ni historial. 
+- `src/screens/Hoy2Screen.tsx`: **paso 2 hecho a medias (2026-12-17)**: Hoy con focos y extras, fondo y frase por nivel, toque hecho/salteado/sin marcar, clic largo al detalle, lugares libres "+" y botón de Hábitos; la barra de pestañas no se muestra en Hoy. Falta: animaciones de alegría (pop, respiro, confeti) y verlo en un teléfono. No se compiló: nunca se vio en pantalla. La `HoyScreen` vieja queda en el código solo porque `DetalleScreen` usa sus estilos.
 
 Pendiente del usuario:
 - Recorrer el prototipo en el canvas (solo se probó con pruebas de lógica, nunca visualmente).

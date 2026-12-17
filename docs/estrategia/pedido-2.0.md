@@ -38,7 +38,7 @@ Están en `definicion-de-hecho.md` §2, §3 y §6. La lógica pura ya existe en 
 ## 6. Plan de construcción (cuando se apruebe)
 
 1. **(Hecho 2026-12-17, `src/logic/estado2.ts`, `pruebas/v20_estado.ts`)** Conectar `src/logic/dia.ts` al estado: estado de cada hábito (foco, extra, incorporado, abandonado), foto de roles por día, respuestas a "¿lo soltás?". Migrar los hábitos actuales (focos: Sentadillas, Bici Fija, Daily Steps, Malasana; extras: Daily Reading, No Bread, Yoga Flow, White Noise, Comer Despacio). Pruebas con `npx tsx`.
-2. Pantalla Hoy nueva con los colores y la frase. Sin cambiar el almacenamiento de las marcas.
+2. **(Parcial 2026-12-17, `src/screens/Hoy2Screen.tsx`)** Pantalla Hoy nueva con los colores y la frase. Sin cambiar el almacenamiento de las marcas.
 3. Detalle, lista de Hábitos y lugares libres.
 4. Calendario y estadísticas por mes y por año.
 5. Retirar lo que corresponda (sección 4), con pruebas de que no se pierden datos.

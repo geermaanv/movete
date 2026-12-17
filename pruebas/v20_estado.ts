@@ -1,7 +1,7 @@
 // Prueba del estado 2.0 (src/logic/estado2.ts): migración, fotos de roles, cambios y repetición con el historial real.
 // Uso: npx tsx pruebas/v20_estado.ts
 import { defaultState } from '../src/logic/plan';
-import { boardItems, setMark, itemById } from '../src/logic/board';
+import { boardItems, markOf, setMark, itemById } from '../src/logic/board';
 import { addDaysKey } from '../src/logic/dates';
 import { cambiar, crear, dia2De, habitosDelDia, migrar, resumenDelDia, responder, rolesDelDia, tomarFoto } from '../src/logic/estado2';
 import { lugares } from '../src/logic/dia';
@@ -59,5 +59,18 @@ ok(rs.puntos === 7 && rs.nivel === 4, '2 focos y 3 extras marcados dan 7 puntos 
 s1 = setMark(s1, itemById(s1, 'h:loop_50')!, hoy, 'skip');
 ok(resumenDelDia(s1, e, hoy).puntos === 7 && habitosDelDia(s1, e, hoy).find((h) => h.id === 'h:loop_50')?.salteado === true, 'salteado no suma ni resta');
 ok(boardItems(s0).length > 0, 'el tablero sigue leyendo igual');
+
+// Ciclo del toque de Hoy 2.0: sin marcar -> hecho -> salteado -> sin marcar, con foto de roles del día
+{
+  const it = itemById(s0, 'h:loop_26')!, dia = '2026-12-18', ahora = new Date(dia + 'T12:00:00');
+  const sig: Record<string, 'ok' | 'skip' | ''> = { '': 'ok', ok: 'skip', skip: '' };
+  let st = s0;
+  const marcas: string[] = [];
+  for (let i = 0; i < 3; i++) { st = setMark(st, it, dia, sig[markOf(st, it, dia)], ahora); marcas.push(markOf(st, it, dia) || 'vacío'); }
+  ok(marcas.join() === 'ok,skip,vacío', 'el toque recorre hecho, salteado y sin marcar (' + marcas.join() + ')');
+  const f = tomarFoto(dia2De(st, dia), dia);
+  ok(f.fotos[dia]['h:loop_26'] === 'extra' && Object.keys(f.fotos[dia]).length === 9, 'la foto del día guarda los 9 roles');
+  ok(tomarFoto(f, dia) === f, 'tomar la foto dos veces no la cambia');
+}
 
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);
