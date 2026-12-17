@@ -11,6 +11,7 @@ import { type Estado } from '../logic/dia';
 import { cambiar, dia2De } from '../logic/estado2';
 import { logEvent } from '../logic/eventlog';
 import { useStore } from '../logic/store';
+import { Volver } from '../ui/Volver';
 
 const INK = '#1d1d1b';
 const HECHO = { bg: '#bfe3cf', border: '#6fb78f' };
@@ -56,7 +57,7 @@ export function Detalle2Screen({ itemId, now, close }: { itemId: string; now: Da
   if (!item || !h) {
     return (
       <View style={{ flex: 1, padding: 16, backgroundColor: '#f6f5f1' }}>
-        <Pressable onPress={close}><Text style={{ fontSize: 15, fontWeight: '600', color: INK }}>‹ Volver</Text></Pressable>
+        <Volver onPress={close} />
       </View>
     );
   }
@@ -89,9 +90,7 @@ export function Detalle2Screen({ itemId, now, close }: { itemId: string; now: Da
 
   return (
     <ScrollView style={{ backgroundColor: '#f6f5f1' }} contentContainerStyle={{ padding: 16, gap: 16 }}>
-      <Pressable onPress={close} accessibilityLabel="Volver" style={{ alignSelf: 'flex-start' }}>
-        <Text style={{ fontSize: 15, fontWeight: '600', color: INK }}>‹ Volver</Text>
-      </Pressable>
+      <Volver onPress={close} />
       <Text accessibilityRole="header" style={{ fontSize: 24, fontWeight: '700', color: INK }}>{item.label}</Text>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

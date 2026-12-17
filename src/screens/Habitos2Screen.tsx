@@ -11,6 +11,7 @@ import { TOPE_EXTRAS, TOPE_FOCOS, type Estado, type Habito } from '../logic/dia'
 import { cambiar, dia2De, nuevoHabito } from '../logic/estado2';
 import { logEvent } from '../logic/eventlog';
 import { useStore } from '../logic/store';
+import { Volver } from '../ui/Volver';
 
 const INK = '#1d1d1b';
 const BG = '#f6f5f1';
@@ -82,9 +83,7 @@ export function Habitos2Screen({ now, openDetail, volver }: { now: Date; openDet
   if (slot) {
     return (
       <ScrollView style={{ backgroundColor: BG }} contentContainerStyle={{ padding: 16, gap: 16 }} keyboardShouldPersistTaps="handled">
-        <Pressable onPress={() => setSlot(null)} accessibilityLabel="Volver a Hábitos">
-          <Text style={{ fontSize: 15, fontWeight: '600', color: INK }}>‹ Volver</Text>
-        </Pressable>
+        <Volver onPress={() => setSlot(null)} etiqueta="Volver a Hábitos" />
         <Text style={{ fontSize: 24, fontWeight: '700', color: INK }}>Lugar libre de {slot}</Text>
         <Tarjeta>
           <Text style={{ fontSize: 15, fontWeight: '700', color: INK }}>Hábito nuevo</Text>
@@ -108,9 +107,7 @@ export function Habitos2Screen({ now, openDetail, volver }: { now: Date; openDet
 
   return (
     <ScrollView style={{ backgroundColor: BG }} contentContainerStyle={{ padding: 16, gap: 16 }}>
-      <Pressable onPress={volver} accessibilityLabel="Volver a Hoy">
-        <Text style={{ fontSize: 15, fontWeight: '600', color: INK }}>‹ Hoy</Text>
-      </Pressable>
+      <Volver onPress={volver} etiqueta="Volver a Hoy" />
       <Text accessibilityRole="header" style={{ fontSize: 24, fontWeight: '700', color: INK }}>Hábitos</Text>
       <Tarjeta>
         <Text style={{ fontSize: 15, fontWeight: '700', color: INK }}>Focos · {focos.length} de {TOPE_FOCOS}</Text>
