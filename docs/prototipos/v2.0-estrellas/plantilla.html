@@ -24,7 +24,7 @@ button{font:inherit;cursor:pointer;user-select:none}
   <sc-if value="{{isHoy}}" hint-placeholder-val="{{true}}">
   <div class="sc" style="flex-grow: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 0">
     <div style="background: {{rowBg}}; color: {{rowFg}}; border-radius: 14px; padding: 0 2px; margin-bottom: 16px; min-height: 36px; display: flex; align-items: center; justify-content: space-between" role="img" aria-label="{{dayAria}}">
-      <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 24px; font-weight: 700; line-height: 1.15; flex: 1">{{phrase}}</h1>
+      <button onClick="{{openLista}}" aria-label="Ver todos los hábitos" style="flex: 1; border: 0; background: transparent; color: inherit; padding: 0; text-align: left; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 24px; font-weight: 700; line-height: 1.15">{{phrase}} <span style="opacity: 0.6">›</span></button>
     </div>
 
     <sc-if value="{{showPending}}" hint-placeholder-val="{{true}}">
@@ -213,6 +213,36 @@ button{font:inherit;cursor:pointer;user-select:none}
   </div>
   </sc-if>
 
+  <sc-if value="{{isLista}}" hint-placeholder-val="{{false}}">
+  <div class="sc" style="flex-grow: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+    <button onClick="{{backHoy}}" aria-label="Volver a Hoy" style="align-self: flex-start; border: 0; background: #ffffff; color: #1d1d1b; border-radius: 12px; padding: 8px 14px; font-size: 15px; font-weight: 600">‹ Volver</button>
+    <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 24px; font-weight: 700">Hábitos</h1>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 12px; color: #5f5e5a">{{focosTitle}}</span>
+      <sc-for list="{{listFocos}}" as="r" hint-placeholder-count="4">
+        <button onClick="{{r.open}}" style="border: 1px solid #e3e1da; background: #ffffff; color: #1d1d1b; border-radius: 14px; padding: 16px; display: flex; align-items: center; justify-content: space-between; text-align: left; font-size: 15px"><span style="font-weight: 600">{{r.name}}</span><span style="font-size: 12px; color: #5f5e5a">{{r.meta}}</span></button>
+      </sc-for>
+      <sc-for list="{{plusFL}}" as="q" hint-placeholder-count="0"><button onClick="{{q.tap}}" aria-label="Lugar libre de foco" style="border: 1px dashed #b9b6ab; background: transparent; color: #5f5e5a; border-radius: 14px; padding: 16px; font-size: 15px; text-align: left">+ Lugar libre</button></sc-for>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 12px; color: #5f5e5a">{{extrasTitle}}</span>
+      <sc-for list="{{listExtras}}" as="r" hint-placeholder-count="5">
+        <button onClick="{{r.open}}" style="border: 1px solid #e3e1da; background: #ffffff; color: #1d1d1b; border-radius: 14px; padding: 16px; display: flex; align-items: center; justify-content: space-between; text-align: left; font-size: 15px"><span style="font-weight: 600">{{r.name}}</span><span style="font-size: 12px; color: #5f5e5a">{{r.meta}}</span></button>
+      </sc-for>
+      <sc-for list="{{plusEL}}" as="q" hint-placeholder-count="1"><button onClick="{{q.tap}}" aria-label="Lugar libre de extra" style="border: 1px dashed #b9b6ab; background: transparent; color: #5f5e5a; border-radius: 14px; padding: 16px; font-size: 15px; text-align: left">+ Lugar libre</button></sc-for>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 12px; color: #5f5e5a">Archivados</span>
+      <sc-for list="{{listArch}}" as="r" hint-placeholder-count="3">
+        <button onClick="{{r.open}}" style="border: 1px solid #e3e1da; background: #ece9e1; color: #1d1d1b; border-radius: 14px; padding: 16px; display: flex; align-items: center; justify-content: space-between; text-align: left; font-size: 15px"><span style="font-weight: 600">{{r.name}}</span><span style="font-size: 12px; color: #5f5e5a">{{r.why}}</span></button>
+      </sc-for>
+    </div>
+  </div>
+  </sc-if>
+
   <sc-if value="{{isHabitos}}" hint-placeholder-val="{{false}}">
   <div class="sc" style="flex-grow: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px">
     <button onClick="{{back}}" aria-label="Volver a Hoy" style="align-self: flex-start; border: 0; background: #ffffff; color: #1d1d1b; border-radius: 12px; padding: 8px 14px; font-size: 15px; font-weight: 600">‹ Volver</button>
@@ -328,7 +358,7 @@ class Component extends DCLogic {
         anim: on && alg.indexOf('respiro') >= 0 ? 'breath 1.4s ease-in-out 1' : 'none',
         down: function () { self._lpFired = false; clearTimeout(self._lp); self._lp = setTimeout(function () { self._lpFired = true; save({ detail: it.id }); }, 500); },
         up: function () { clearTimeout(self._lp); },
-        open: function () { save({ detail: it.id }); },
+        open: function () { save({ detail: it.id, from: 'Hoy' }); },
         tap: function () {
           if (self._lpFired) { self._lpFired = false; return; }
           var d2 = done.filter(function (x) { return x !== it.id; }), s2 = skip.filter(function (x) { return x !== it.id; });
@@ -388,6 +418,8 @@ class Component extends DCLogic {
         inc: function () { if (!up) return; var o = {}; o[key] = v + step; setCfg(o)(); }, dec: function () { if (!down) return; var o = {}; o[key] = v - step; setCfg(o)(); } };
     };
     var us = dc.unit === 's' ? ' s' : '', stepStep = dc.unit === 's' ? 5 : 1;
+    var listRow = function (it) { var on = done.indexOf(it.id) >= 0, n = (YEAR[it.id] || 0) + (on ? 1 : 0), dias = YEAR.dias + (on ? 1 : 0);
+      return { name: it.name, meta: Math.round(100 * n / dias) + '% - ' + n, open: function () { save({ detail: it.id, from: 'Lista' }); } }; };
     var dLog = ((REG[detail] || '').split('')).map(function (c) { return c === '1' ? { bg: HECHO.bg, border: '1px solid ' + HECHO.border } : { bg: '#ece9e1', border: '1px solid #ece9e1' }; });
     var asks = [
       { id: 'med', name: 'Meditation', n: '8 semanas' },
@@ -402,10 +434,16 @@ class Component extends DCLogic {
     });
     return {
       isHoy: s.screen === 'Hoy' && !detail, isDetalle: !!detail, isHabitos: s.screen === 'Hábitos' && !detail,
-      back: function () { save({ screen: 'Hoy', detail: '' }); },
+      back: function () { save({ screen: s.from === 'Lista' ? 'Lista' : 'Hoy', detail: '', from: '' }); }, backHoy: function () { save({ screen: 'Hoy', detail: '', from: '' }); },
+      isLista: s.screen === 'Lista' && !detail, openLista: function () { save({ screen: 'Lista', detail: '', from: '' }); },
+      focosTitle: 'Focos, ' + focosV.length + ' de 4', extrasTitle: 'Extras, ' + extrasV.length + ' de 6',
+      listFocos: focosV.map(listRow), listExtras: extrasV.map(listRow),
+      plusFL: Array.apply(null, Array(Math.max(0, 4 - focosV.length))).map(function () { return { tap: function () { save({ screen: 'Hábitos', detail: '', slot: 'foco', from: 'Lista' }); } }; }),
+      plusEL: Array.apply(null, Array(Math.max(0, 6 - extrasV.length))).map(function () { return { tap: function () { save({ screen: 'Hábitos', detail: '', slot: 'extra', from: 'Lista' }); } }; }),
+      listArch: arch.map(function (e) { return { name: e.name, why: e.why, open: function () { if (e.id) save({ detail: e.id, from: 'Lista' }); } }; }),
       showPending: !s.kept && !s.month || asks.length > 0 || s.kept || s.month || s.answers > 0,
-      plusF: Array.apply(null, Array(Math.max(0, 4 - focosV.length))).map(function () { return { tap: function () { save({ screen: 'Hábitos', detail: '', slot: 'foco' }); } }; }),
-      plusE: Array.apply(null, Array(Math.max(0, 6 - extrasV.length))).map(function () { return { tap: function () { save({ screen: 'Hábitos', detail: '', slot: 'extra' }); } }; }),
+      plusF: Array.apply(null, Array(Math.max(0, 4 - focosV.length))).map(function () { return { tap: function () { save({ screen: 'Hábitos', detail: '', slot: 'foco', from: 'Hoy' }); } }; }),
+      plusE: Array.apply(null, Array(Math.max(0, 6 - extrasV.length))).map(function () { return { tap: function () { save({ screen: 'Hábitos', detail: '', slot: 'extra', from: 'Hoy' }); } }; }),
       draft: s.draft || '', onDraft: function (e) { save({ draft: (e && e.target ? e.target.value : '') }); }, createOp: (s.draft || '').trim() ? '1' : '0.4',
       createHabit: function () { var nm = (s.draft || '').trim(); if (!nm) return; var id = 'n' + ((s.custom || []).length + 1), r2 = Object.assign({}, roles); r2[id] = s.slot || 'extra'; save({ custom: (s.custom || []).concat([{ id: id, name: nm, sub: '' }]), roles: r2, draft: '', screen: 'Hoy', detail: '' }); },
       slotTitle: s.slot === 'foco' ? 'Lugar libre de foco' : 'Lugar libre de extra', slotHint: 'Creá uno nuevo o elegí un archivado para este lugar.',

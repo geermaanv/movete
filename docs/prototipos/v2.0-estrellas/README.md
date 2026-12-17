@@ -75,3 +75,6 @@ Se quitó el botón "Editar hábitos" del final. Entradas: casilla punteada "+" 
 - Los archivados históricos de Loop (No Azúcar++, Ayuno, Kettlebell) son hábitos reales del prototipo: se pueden abrir y reactivar.
 - El repaso del mes y los "¿lo soltás?" se muestran como tarjetas arriba de Hoy cuando corresponden.
 - Hábito nuevo: en la lista del lugar libre, un nombre y "Crear en este lugar". Solo se crea si hay lugar libre; para sumar uno hay que archivar otro antes (el nuevo "pisa" al viejo). El campo de nombre no se probó en el canvas.
+
+## Pantalla Hábitos (2026-12-17)
+Se llega tocando la frase de Hoy (lleva un "›"). Lista los focos (n de 4) y extras (n de 6) con " 0el año - veces", los lugares libres ("+ Lugar libre", que abren la lista de archivados y el alta de un hábito nuevo) y los archivados con su motivo. Tocar un hábito abre su detalle y "Volver" regresa a la lista.

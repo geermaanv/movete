@@ -103,4 +103,12 @@ nv.plusE[0].tap(); nv = nw.renderVals(); nv.createHabit(); nv = nw.renderVals();
 nv.onDraft({ target: { value: 'Estirar' } }); nv = nw.renderVals(); nv.createHabit(); nv = nw.renderVals();
 ok(nv.isHoy && nv.extras.length === 6 && nv.extras.some(x => x.name === 'Estirar' && x.sub.startsWith('0%')) && nv.plusE.length === 0, 'el hábito nuevo ocupa el lugar libre de extra');
 nv.extras[5].tap(); nv = nw.renderVals(); ok(nv.pts === 1, 'el hábito nuevo suma como extra');
+// 15. Pantalla Hábitos (lista)
+const ls = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let lv2 = ls.renderVals();
+lv2.openLista(); lv2 = ls.renderVals(); ok(lv2.isLista && !lv2.isHoy && lv2.listFocos.length === 4 && lv2.listExtras.length === 5 && lv2.listArch.length === 3, 'lista: 4 focos, 5 extras y 3 archivados');
+ok(lv2.focosTitle === 'Focos, 4 de 4' && lv2.extrasTitle === 'Extras, 5 de 6' && lv2.plusEL.length === 1, 'lista: contadores y lugar libre');
+ok(/^\d+% - \d+$/.test(lv2.listFocos[0].meta), 'lista: % del año y veces');
+lv2.listFocos[0].open(); lv2 = ls.renderVals(); ok(lv2.isDetalle, 'lista: abre el detalle'); lv2.back(); lv2 = ls.renderVals(); ok(lv2.isLista, 'el detalle vuelve a la lista');
+lv2.plusEL[0].tap(); lv2 = ls.renderVals(); ok(lv2.isHabitos, 'lista: el lugar libre abre la lista de archivados'); lv2.back(); lv2 = ls.renderVals(); ok(lv2.isLista, 'y vuelve a la lista');
+lv2.listArch[0].open(); lv2 = ls.renderVals(); ok(lv2.isDetalle && lv2.dRole === 'Incorporado', 'un archivado abre su detalle'); lv2.backHoy(); lv2 = ls.renderVals(); ok(lv2.isHoy, 'volver a Hoy desde la lista');
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);
