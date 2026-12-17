@@ -81,3 +81,14 @@ Dos patrones de final distintos:
 Hábitos nuevos: empiezan altos y caen en 2 o 3 semanas (Bici Fija 90% a 56%, Colgarse 91% a 67%, Flexiones 78% a 53%).
 
 No Bread: 79% en las últimas 8 semanas, constante desde 2025 (75% a 79%); todavía no tiene la firma de un hábito incorporado.
+
+## Focos del mes y estrellas (2026-12-17)
+
+Prueba con los 4 focos elegidos por el dueño (Sentadillas, Bici Fija, Daily Steps, Comer Despacio) y extras Daily Reading, No Bread, Malasana, White Noise; tope 2 focos y 3 extras por día. 30 días desde el 16-nov (poca muestra):
+
+| Focos | 4★ | 3★ | 2★ | 1★ | 0★ | Buen día (3★ o más) |
+|---|---|---|---|---|---|---|
+| Con Comer Despacio | 26% | 33% | 33% | 0% | 6% | 60% |
+| Con Malasana en lugar de Comer Despacio | 13% | 43% | 36% | 0% | 6% | 56% |
+
+Comer Despacio se hizo 2 de 30 días (7%), así que casi no aporta: los focos que sostienen el día son Daily Steps, Sentadillas y Bici Fija. Con 4 candidatos y 4 extras el nivel excelente es fácil (26%); se puede ajustar topes o puntos.

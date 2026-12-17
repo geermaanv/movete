@@ -119,3 +119,15 @@ Pregunta del dueño: cómo se define qué es foco y qué no, si los hábitos se 
 Cuando un hábito sale, se libera un lugar y la app pregunta qué entra.
 
 Nota: los hábitos nuevos empiezan altos y caen en 2 a 3 semanas (`docs/investigacion/notas/analisis_historial_loop.md`); sin período de prueba, esa caída cuenta en las estrellas.
+
+## 13. Focos definidos por mes (2026-12-17)
+
+Decisión del dueño: los focos se definen una vez por mes, no cada mañana. Focos del mes: Sentadillas, Bici Fija, Daily Steps y Comer Despacio. Se aceptó el tope de 4 candidatos a foco y 4 extras, y que la app pueda preguntar "¿lo soltás?" a las 4 semanas sin hechos (pendiente de confirmar esto último).
+
+Cómo funciona (propuesta mía, a confirmar):
+- El mes tiene un conjunto de focos (hoy 4). No se elige nada cada mañana.
+- Cada día cuenta lo que se haga, con tope de 2 focos (4 puntos) y 3 extras (3 puntos). Si se hacen 3 o 4 focos, siguen siendo 2 focos para las estrellas.
+- El día 1 de cada mes la app pregunta "¿seguís con los mismos focos?" con un toque. Es también la revisión de hábitos: ahí pueden pasar a Incorporado o Abandonado.
+- Cambiar los focos a mitad de mes se permite; las estrellas de los días pasados no se recalculan (cada día guarda la definición que tenía).
+- La sugerencia de qué foco hacer hoy (por día de la semana, cuál hiciste menos) pasa a ser una pista opcional, no una elección obligatoria.
+- Extras: Daily Reading, No Bread, Malasana y White Noise (propuesta mía; falta que el dueño confirme cuáles).

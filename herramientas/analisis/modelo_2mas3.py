@@ -77,3 +77,16 @@ def puntos(nombre, focos, extras):
 print("\n== Puntos 2:1, 5 colores ==")
 puntos("Pool de 4 focos, extras Reading/Bread/White Noise", F4, E3)
 puntos("Focos Sentadillas+Bici, extras Reading/Bread/Steps", ['Sentadillas','Bici Fija'], ['Daily Reading','No Bread','Daily Steps'])
+
+# --- Focos definidos por mes (decisión del dueño, 2026-12-17): Sentadillas, Bici Fija, Daily Steps, Comer Despacio ---
+# Cuenta lo que se haga: máximo 2 focos y 3 extras por día. Estrellas: 0-1 pts 0; 2 pts 1; 3-4 pts 2; 5-6 pts 3 (buen día); 7 pts 4 (excelente).
+def estrellas(p): return 4 if p >= 7 else 3 if p >= 5 else 2 if p >= 3 else 1 if p >= 2 else 0
+def mensual(nombre, focos, extras):
+    d = d0; cnt = C.Counter(); n = 0
+    while d <= END:
+        a = min(2, sum(1 for x in focos if d in done[H[x]])); m = min(3, sum(1 for x in extras if d in done[H[x]]))
+        cnt[estrellas(2*a + m)] += 1; n += 1; d += D.timedelta(days=1)
+    print(f"{nombre} ({n} días): " + ", ".join(f"{k}★ {cnt[k]} ({100*cnt[k]//n}%)" for k in [4,3,2,1,0]) + f" | buen día (3★+): {100*(cnt[3]+cnt[4])//n}%")
+print("\n== Focos del mes (4) y estrellas ==")
+mensual("Focos: Sentadillas, Bici, Steps, Comer Despacio; extras: Reading, Bread, Malasana, White Noise", ['Sentadillas','Bici Fija','Daily Steps','Comer Despacio'], ['Daily Reading','No Bread','Malasana','White Noise'])
+mensual("Igual, con Malasana como foco en lugar de Comer Despacio", ['Sentadillas','Bici Fija','Daily Steps','Malasana'], ['Daily Reading','No Bread','Comer Despacio','White Noise'])
