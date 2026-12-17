@@ -86,4 +86,15 @@ rv.back(); rv = rl.renderVals(); ok(rv.focos.length === 3 && rv.extras.length ==
 rv.extras[0].open(); rv = rl.renderVals(); rv.setFoco(); rv = rl.renderVals(); ok(rv.dRole === 'Foco', 'un extra pasa a foco cuando hay lugar');
 rv.archAband(); rv = rl.renderVals(); const ar = rv.archived.filter(x => x.canBack)[0]; ok(!!ar, 'archivado en esta sesión se puede reactivar');
 ar.back(); rv = rl.renderVals(); ok(rv.focos.length + rv.extras.length === 9 && !rv.archived.some(x => x.canBack), 'reactivar lo devuelve a Hoy');
+// 13. Ajustes del hábito
+const aj = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let av = aj.renderVals();
+av.focos[0].open(); av = aj.renderVals(); ok(av.isNum && av.steppers.length === 3 && av.catHint, 'sentadillas: cantidad, sube por semana y mínimo');
+av.steppers[0].inc(); av = aj.renderVals(); ok(av.steppers[0].v === '21', 'catálogo: la cantidad no sube a mano');
+av.steppers[0].dec(); av = aj.renderVals(); ok(av.steppers[0].v === '20', 'catálogo: la cantidad baja a mano');
+av.steppers[1].inc(); av = aj.renderVals(); av.steppers[1].inc(); av = aj.renderVals(); ok(av.steppers[1].v === '+2', 'el incremento llega a 2 veces el del catálogo, no más');
+av.back(); av = aj.renderVals(); ok(/^20 \//.test(av.focos[0].sub), 'la casilla muestra la cantidad ajustada');
+av.extras[0].open(); av = aj.renderVals(); ok(!av.isNum && av.steppers.length === 0 && !av.catHint, 'hábito de sí o no: sin cantidades');
+av.setNum(); av = aj.renderVals(); ok(av.isNum && av.steppers.length === 3, 'pasar a cantidad');
+av.afterChips[1].tap(); av = aj.renderVals(); ok(av.afterChips[1].on, '"después de" elegido');
+av.groupChips[1].tap(); av = aj.renderVals(); ok(av.groupChips[1].on && !av.groupChips[0].on, 'grupo elegido');
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);

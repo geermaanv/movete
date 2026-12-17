@@ -63,3 +63,6 @@ Se quitó el botón "Editar hábitos" del final. Entradas: casilla punteada "+" 
 - Registro de los últimos 30 días (`registro.json`, de `loop.db`).
 - En Hábitos, los archivados desde la app tienen "Reactivar".
 - Generar el tablero: además reemplazar `__REG__` por `registro.json`.
+
+## Ajustes del hábito (2026-12-17)
+Tarjeta "Ajustes" en el detalle: "Lo hago después de" (opciones), "Se marca con" (sí o no / cantidad), cantidad, sube por semana y mínimo (solo si es cantidad) y grupo. En ejercicios del catálogo la cantidad solo baja a mano y el incremento llega a 2 veces el del catálogo. Valores de Malasana (60 s, +5, mín 30) son de ejemplo. En la app real "después de" es texto libre; aquí son opciones para el prototipo.
