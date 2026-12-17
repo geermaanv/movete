@@ -196,6 +196,14 @@ ok(cv.isLista && !cv.showMonth, '"Cambiar" abre la lista y el repaso desaparece'
   ok(v.planChips.slice(0, 2).every((x) => /Sentadillas|Daily Steps|Malasana|Bici/.test(x.t)), 'plan: los 2 primeros son focos');
   c = pj({ 'día del plan': 'Domingo' }); v = c.renderVals();
   ok(/tranquilo/.test(v.planWhy) && v.planChips.length === 2 && /amarillo/.test(v.planWhy), 'plan: domingo es suave (2 hábitos, apunta a amarillo)');
+  { // Plan compacto: desde la primera marca, con el avance (segmentos y "n de 5")
+    let c = pj({}); let v = c.renderVals();
+    ok(!v.planCompact && v.planOpen && v.planSegs.length === 5, 'plan: sin marcas se ve completo');
+    c = pj({ escenario: '2 estrellas' }); v = c.renderVals();
+    ok(v.planCompact && !v.planOpen && /^\d de 5$/.test(v.planCount) && v.planSegs.filter(function (g) { return g.bg === '#2f9e6b'; }).length === Math.min(5, parseInt(v.planCount, 10)), 'plan: con la primera marca se compacta y muestra el avance');
+    v.togglePlan(); v = c.renderVals(); ok(v.planOpen && !v.planCompact, 'plan: tocar el encabezado lo vuelve a abrir');
+    v.togglePlan(); v = c.renderVals(); ok(v.planCompact, 'plan: tocar de nuevo lo compacta');
+  }
   ok(!pj({ plan: 'sin plan' }).renderVals().showPlan, 'plan: se puede apagar');
   c = pj({}); v = c.renderVals(); ok(!v.avisosOn, 'avisos del plan arrancan apagados'); v.toggleAvisos(); v = c.renderVals(); ok(v.avisosOn, 'avisos del plan se activan');
   const ev = pj({ escenario: '3 estrellas (buen día)' }).renderVals(); ok(!ev.showPlan, 'plan: con el día en verde la tarjeta no aparece');

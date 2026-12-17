@@ -109,3 +109,6 @@ La tarjeta "Últimos 12 meses" muestra una columna por mes (meses en el eje hori
 - **Sorpresa:** se sacó por ahora (decisión del dueño, 2026-12-17).
 - **Tweaks:** plan (con/sin) y día del plan (para ver jueves o domingo).
 - **Límite:** el día de la semana describe pero no predice mejor que el promedio (acierta 40 de 85 contra 44 de "siempre lo mismo"). Por eso el plan se presenta como camino probable, no como pronóstico. Se medirá con semanas alternadas (con plan, sin plan).
+
+## Plan compacto (propuesta, 2026-12-17)
+Desde la primera marca del día, la tarjeta del plan se compacta sola: título, "n de 5" con una flecha y 5 segmentos que se pintan de verde con los puntos reales del día (cualquier combinación cuenta, no solo lo propuesto). Tocar el encabezado la abre o la cierra; esa elección se respeta mientras dure la sesión. Abierta muestra pastillas, explicación y "Avisarme".
