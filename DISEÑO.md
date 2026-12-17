@@ -149,6 +149,6 @@ Basado en el informe `Hábitos por curiosidad para movete`: la curiosidad sirve 
 ## Stack
 
 - Expo SDK 58 + TypeScript, Android.
-- Desarrollo con Expo Go. Instalación como APK firmado, compilado con Gradle (`scripts/build-apk.sh`) y publicado en la rama `apk` del repo. Sin cuenta de Expo ni Play Store.
+- Desarrollo con Expo Go. Instalación como APK firmado, compilado con Gradle (`scripts/build-apk.sh`) y publicado como asset de una Release de GitHub. Sin cuenta de Expo ni Play Store.
 - Se eligió APK en lugar de web app: la web app necesitaría un servidor para mandar los avisos (push web) y "posponer" sería limitado; el APK programa los avisos en el propio teléfono.
 - Datos locales: estado en AsyncStorage y log de eventos en SQLite (expo-sqlite). Exportación con el menú de compartir (expo-sharing). Sin cuentas ni backend.

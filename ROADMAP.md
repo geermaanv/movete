@@ -9,7 +9,7 @@ Estado al 2026-12-17. Diseño de detalle en `DISEÑO.md`; cómo compilar en `REA
 - **v1.4.0** (versionCode 6): motivación. Dato del día al llegar a la meta (día típico + 1), segundo dato con todo verde, hitos y próximos hitos, "Un día que no", "Comienzo", contador con color, Hoy sin barra ni ayudas; en el detalle, métricas completas, "Lo hago después de…" y datos para sostenerlo. Prueba: `npx tsx pruebas/v14_motivacion.ts`.
 - **v1.4.1** (versionCode 7): la casilla muestra "cantidad / % del año - veces del año" (p. ej. "21 / 14% - 47"; "Sin pan": "75% - 260", sin "evitar"). El % es sobre los días que cuentan desde el 1 de enero (sin salteados; hoy cuenta solo si está marcado).
 - **v1.5.0** (versionCode 8): Hábitos es un editor de texto (`Título: unidad, cantidad, +incremento, semana, mín N, grupo`, `> cómo se hace`, `#` = archivado). Reemplaza el alta de hábitos y el interruptor de ejercicios de Ajustes. Tipos: sí/no y numérico; hacer/evitar lo dice el nombre. Prueba: `npx tsx pruebas/v15_editor.ts`.
-- APKs en la rama `apk`: `https://github.com/geermaanv/movete/raw/apk/movete-<ver>.apk`.
+- APKs en GitHub Releases (tag `v<ver>`): `https://github.com/geermaanv/movete/releases/latest`. Desde la 2.0.6; antes estaban en la rama `apk`.
 
 ## v1.4 motivación: decisiones (implementado en la app en la v1.4.0)
 

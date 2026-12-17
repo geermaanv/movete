@@ -13,7 +13,7 @@ Escaneá el QR con **Expo Go** en el celular (misma red Wi-Fi). Las notificacion
 
 ## Instalar en el celular (APK)
 
-1. En el Android, logueado en GitHub, abrí `https://github.com/geermaanv/movete/raw/apk/movete-<versión>.apk` (rama `apk` del repo).
+1. En el Android, logueado en GitHub, abrí `https://github.com/geermaanv/movete/releases/latest` y bajá la APK de Assets (o directo: `https://github.com/geermaanv/movete/releases/download/v<versión>/movete-<versión>.apk`).
 2. Abrilo. La primera vez Android pide permitir instalar apps desde el navegador ("fuentes desconocidas").
 3. Para actualizar, instalá el APK nuevo encima: se conservan los datos.
 
