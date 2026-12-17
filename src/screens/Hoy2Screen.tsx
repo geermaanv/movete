@@ -205,7 +205,7 @@ function Barras({ meses }: { meses: { anio: number; mes: number; pct: number }[]
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 2, height: 132 }} accessibilityLabel={`Valor general por mes: ${meses.map((m) => `${MESES_CAP[m.mes]} ${m.pct}%`).join(', ')}`}>
       {meses.map((m, i) => (
         <View key={i} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' }}>
-          <Text numberOfLines={1} style={{ fontSize: 12, color: INK, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{m.pct}%</Text>
+          <Text numberOfLines={1} style={{ fontSize: 12, color: INK, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{m.pct}</Text>
           <View style={{ width: '70%', height: Math.max(2, (m.pct / max) * 84), borderRadius: 4, backgroundColor: i === meses.length - 1 ? '#2f9e6b' : '#6fb78f' }} />
           <Text style={{ fontSize: 12, color: '#8c8a83', marginTop: 4 }}>{MESES_CAP[m.mes][0]}</Text>
         </View>
@@ -493,7 +493,7 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
         </Tarjeta>
 
         <Tarjeta>
-          <Text style={{ fontSize: 15, fontWeight: '700', color: INK }}>Últimos 12 meses</Text>
+          <Text style={{ fontSize: 15, fontWeight: '700', color: INK }}>Últimos 12 meses (%)</Text>
           <Barras meses={meses12} />
           <View style={{ flexDirection: 'row', gap: 16 }}>
             <View style={{ flex: 1 }}>
