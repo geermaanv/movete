@@ -10,3 +10,7 @@ Pool (30 días, 1 foco+1 extra=Rojo): Completo 10 (33%), Verde 9 (30%), Amarillo
   días hechos por foco: {'Sentadillas': 18, 'Bici Fija': 13, 'Daily Steps': 23, 'Malasana': 14}
 Pool (30 días, 1 foco+1 extra=Amarillo): Completo 10 (33%), Verde 9 (30%), Amarillo 9 (30%), Rojo 2 (6%)
   días hechos por foco: {'Sentadillas': 18, 'Bici Fija': 13, 'Daily Steps': 23, 'Malasana': 14}
+
+== Reglas de la tabla pegada ==
+Tabla pegada (1 foco + 3 extras = Amarillo; 30 días): Completo 10 (33%), Verde 8 (26%), Amarillo 10 (33%), Rojo 2 (6%)
+Tabla pegada (1 foco + 3 extras = Verde; 30 días): Completo 10 (33%), Verde 9 (30%), Amarillo 9 (30%), Rojo 2 (6%)

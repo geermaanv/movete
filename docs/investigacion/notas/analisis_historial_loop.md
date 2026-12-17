@@ -47,3 +47,14 @@ El dueño propone que Sentadillas, Bici Fija, Daily Steps y Malasana puedan ser 
 Días hechos por cada foco en los 30 días: Daily Steps 23, Sentadillas 18, Malasana 14, Bici Fija 13.
 
 Lectura: con 4 candidatos entre Verde y Completo suman 63%. Es alcanzable, pero puede ser demasiado fácil frente a "difícil pero no imposible". Se puede subir la vara (por ejemplo, Verde pide 2 focos y al menos 1 extra). Sin cierre del día no se sabe cuál nivel se corresponde con un día bueno.
+
+## Reglas de la tabla que pasó el dueño (2026-12-17)
+
+Verde = 2 focos (con o sin extras); Amarillo = al menos 1 foco o al menos 2 extras; Rojo = 0 focos y 0 o 1 extras. Completo (2 focos y 2 o más extras) como subnivel de Verde. La tabla deja ambiguo si 1 foco + 2 o 3 extras es Amarillo o Verde. Prueba con el pool de 4 focos (Sentadillas, Bici Fija, Daily Steps, Malasana) y extras Daily Reading, No Bread y White Noise, 30 días desde el 16-nov:
+
+| 1 foco + 3 extras es… | Completo | Verde | Amarillo | Rojo |
+|---|---|---|---|---|
+| Amarillo | 33% | 26% | 33% | 6% |
+| Verde | 33% | 30% | 30% | 6% |
+
+Lectura: resuelve el hueco anterior (un foco hecho nunca es Rojo). Con 4 candidatos y Verde = 2 focos, Verde más Completo son 59% a 63% de los días. Los extras solo cambian el resultado en Amarillo y Completo.

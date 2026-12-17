@@ -47,3 +47,19 @@ E3 = ['Daily Reading','No Bread','White Noise']
 print("\n== Pool de 4 focos candidatos; cuenta lo que se haga ==")
 pool("Pool", F4, E3, d0, False)
 pool("Pool", F4, E3, d0, True)
+
+# --- Reglas de la tabla pegada por el dueño (2026-12-17) ---
+# Verde = 2 focos; Amarillo = al menos 1 foco o al menos 2 extras; Rojo = el resto. Completo = 2 focos y 2+ extras (subnivel de Verde).
+def estado3(a, m, v1foco3extras):
+    if a >= 2: return 'Completo' if m >= 2 else 'Verde'
+    if v1foco3extras and a == 1 and m >= 3: return 'Verde'
+    if a >= 1 or m >= 2: return 'Amarillo'
+    return 'Rojo'
+def tabla(v):
+    d = d0; cnt = C.Counter(); n = 0
+    while d <= END:
+        a = sum(1 for x in F4 if d in done[H[x]]); m = sum(1 for x in E3 if d in done[H[x]])
+        cnt[estado3(a, m, v)] += 1; n += 1; d += D.timedelta(days=1)
+    print(f"Tabla pegada (1 foco + 3 extras = {'Verde' if v else 'Amarillo'}; {n} días): " + ", ".join(f"{k} {cnt[k]} ({100*cnt[k]//n}%)" for k in ['Completo','Verde','Amarillo','Rojo']))
+print("\n== Reglas de la tabla pegada ==")
+tabla(False); tabla(True)
