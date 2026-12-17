@@ -24,14 +24,17 @@ Conclusión: programar no es el límite. Lo es conseguir gente y poder ver lo qu
 
 ## 3. Registro de experimentos (se completa antes de empezar)
 
+Decisión del dueño (2026-12-17): por ahora es el único usuario, además de owner y diseñador. X1 y X4 (otras personas) quedan en pausa hasta que eso cambie. Con n=1 los resultados son "cómo se siente", no prueba estadística. Los umbrales de X2 y X3 siguen siendo borrador.
+
+
 Regla: cada experimento tiene métrica, umbral y fecha antes de lanzarse. Si no cumple a la fecha, se saca por defecto.
 
 | Id | Idea | Métrica | Umbral (borrador) | Fecha de decisión | Si falla |
 |---|---|---|---|---|---|
-| X1 | Prueba de comprensión (5 personas) | Completan "armá tu día" sin ayuda | 4 de 5 | 2026-12-31 | Rehacer onboarding antes de otra cosa |
+| X1 (en pausa) | Prueba de comprensión (5 personas) | Completan "armá tu día" sin ayuda | 4 de 5 | 2026-12-31 | Rehacer onboarding antes de otra cosa |
 | X2 | Dato siempre libre vs por meta (vos, Lab) | Días con verde por semana | Diferencia de 0,5 días/semana | 2 semanas desde el arranque | Queda lo que ya elegiste (por meta) |
 | X3 | Tarjeta "Ahora: 2 minutos" | Bloques marcados por día | +1 bloque por día en promedio | 2 semanas desde el arranque | Se saca; "Ahora" no vuelve |
-| X4 | Cohorte chica (5 a 10 personas) | Usan 3 días por semana en la semana 4 | 40% (4 de 10) | 4 semanas desde el arranque | Se descarta el segmento |
+| X4 (en pausa) | Cohorte chica (5 a 10 personas) | Usan 3 días por semana en la semana 4 | 40% (4 de 10) | 4 semanas desde el arranque | Se descarta el segmento |
 
 Marcar cada función nueva como "experimental" en `ROADMAP.md` con su fecha de muerte, y celebrar el cierre de uno.
 
@@ -55,4 +58,4 @@ Las decisiones de diseño tuyas (tablero, "difícil pero no imposible", casilla 
 
 1. ¿Es esta la interpretación correcta?
 2. ¿Confirmás los umbrales y fechas de la sección 3, o los cambiás?
-3. ¿Quiénes son las 5 a 10 personas candidatas? (sin nombres acá; solo cuántas hay)
+3. (En pausa) Personas candidatas: no hacen falta mientras sea el único usuario.
