@@ -24,11 +24,14 @@ Activo (foco o extra) → Incorporado o Abandonado (archivado, con fecha y motiv
 - Meta propuesta: llegar a 5 días buenos por semana (71%) en 8 semanas, sin subir los topes. Es un número mío; el dueño lo decide.
 - Excelente (4 estrellas): sin meta; es el premio ocasional (hoy 13%).
 
-## 5. Lo que todavía no está validado
+## 5. Decisión de diseño: día bueno = día en que te sentiste bien
 
-- **Que 3 estrellas sea un día en que te sentiste bien.** Hoy "bueno" es una definición por conducta. Para comprobarlo hace falta el cierre del día (un toque, opcional, tres caritas). Propuesta de prueba: 4 semanas de cierre y comparar el ánimo promedio en días de 3 o más estrellas contra los demás. Con un solo usuario es una pista, no una prueba.
-- **Que los pesos (2 y 1) y los cortes sean los correctos.** Son parámetros; se ajustan con el cierre del día.
-- Sin el cierre del día, "hecho" mide si cumpliste lo que te propusiste, no si estás contento.
+Decisión del dueño (2026-12-17): no hay cierre del día ni caritas. Se define por diseño que un día de 3 estrellas o más es un día bueno porque el dueño se sintió bien. La definición es simple y clara, y no se valida con un dato aparte.
+
+Consecuencias que se aceptan:
+- "Hecho" mide cumplir lo propuesto y por definición eso es un día bueno; la app no comprueba si coincide con cómo se sintió el dueño.
+- Los pesos (2 y 1) y los cortes de las estrellas se ajustan por criterio del dueño, mirando cómo se siente cada nivel, no con un dato de ánimo.
+- Si más adelante el dueño duda de la definición, el cierre del día queda como opción (`movete-desde-cero-osmani.md` §4).
 
 ## 5b. Experimentos (ver `plan-articulo-aplicado.md`)
 
@@ -45,4 +48,4 @@ Los umbrales de X2 y X3 se expresan ahora en estas unidades: días con 3 estrell
 
 ## 7. Antes de construir
 
-Prototipo en el canvas del tablero con estrellas y del cierre del día (preferencia del dueño). No se compila nada hasta que lo apruebe.
+Prototipo en el canvas del tablero con estrellas (preferencia del dueño). No se compila nada hasta que lo apruebe.

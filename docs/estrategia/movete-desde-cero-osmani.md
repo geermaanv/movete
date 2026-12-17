@@ -142,3 +142,7 @@ Cómo funciona (propuesta mía, a confirmar):
 ## 15. Topes de hábitos activos cambiados (2026-12-17)
 
 Decisión del dueño: hasta 4 focos y 6 extras activos (antes 4 y 4). Hoy hay 5 extras candidatos (Daily Reading, No Bread, Yoga Flow, White Noise, Comer Despacio), así que entran todos y queda un lugar libre. El tope diario del puntaje no cambia (2 focos y 3 extras, máximo 7 puntos); a confirmar si se quiere cambiar. Prueba con el historial: 4★ 13%, 3★ 43%, buen día 56%.
+
+## 16. Sin cierre del día (2026-12-17)
+
+Decisión del dueño: no se agrega el toque de cierre del día. Por diseño, un día bueno (3 estrellas o más) es un día en que se sintió bien. Esto reemplaza la recomendación de §1 y §5 de medir el ánimo. Ver `definicion-de-hecho.md` §5.
