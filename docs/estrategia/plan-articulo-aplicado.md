@@ -59,3 +59,7 @@ Las decisiones de diseño tuyas (tablero, "difícil pero no imposible", casilla 
 1. ¿Es esta la interpretación correcta?
 2. ¿Confirmás los umbrales y fechas de la sección 3, o los cambiás?
 3. (En pausa) Personas candidatas: no hacen falta mientras sea el único usuario.
+
+## 8. Nota del 2026-12-17
+
+Los experimentos (X2, X3) se corren en el Lab, no como funcionalidad de la app. La meta de referencia es 55% de días con 3 estrellas o más (`definicion-de-hecho.md` §4), medida fuera de la app.

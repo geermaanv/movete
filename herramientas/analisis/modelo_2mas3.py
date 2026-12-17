@@ -98,3 +98,15 @@ mensual("Extras: Reading, Bread, Yoga Flow, Comer Despacio", FM, ['Daily Reading
 
 print("\n== Pool de 4 focos y 6 extras (5 candidatos hoy), tope 2 focos y 3 extras por día ==")
 mensual("Extras: Reading, Bread, Yoga Flow, White Noise, Comer Despacio", FM, ['Daily Reading','No Bread','Yoga Flow','White Noise','Comer Despacio'])
+
+print("\n== Semanas (lun-dom): días con 3★ o más, focos y extras actuales ==")
+EX5 = ['Daily Reading','No Bread','Yoga Flow','White Noise','Comer Despacio']
+d = D.date(2026, 11, 16)  # lunes
+while d + D.timedelta(days=6) <= END:
+    k = 0
+    for i in range(7):
+        x = d + D.timedelta(days=i)
+        a = min(2, sum(1 for h in FM if x in done[H[h]])); m = min(3, sum(1 for h in EX5 if x in done[H[h]]))
+        if estrellas(2*a + m) >= 3: k += 1
+    print(d, f"{k}/7")
+    d += D.timedelta(days=7)

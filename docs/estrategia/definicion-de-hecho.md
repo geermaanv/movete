@@ -4,7 +4,7 @@ Fecha: 2026-12-17. Reúne lo decidido por el dueño en las secciones 10 a 15 de 
 
 ## 1. Objetivo
 
-Que el dueño tenga más días buenos, sin culpa ni obligación, y que se pueda comprobar con datos propios.
+Ayudar al dueño a tener días buenos, día por día, sin culpa ni obligación. La unidad es el día: la app no maneja metas semanales ni mensuales por ahora.
 
 ## 2. Día bueno (decidido)
 
@@ -18,10 +18,11 @@ Que el dueño tenga más días buenos, sin culpa ni obligación, y que se pueda 
 
 Activo (foco o extra) → Incorporado o Abandonado (archivado, con fecha y motivo). Reversible. Revisión mensual el día 1 ("¿seguís con los mismos focos?"). Pregunta "¿lo soltás?" a las 4 semanas sin hechos, y se lleva la cuenta de las respuestas. Ayuda opcional: con 95% o más en 8 semanas, "¿ya lo incorporaste?" (el 95% es borrador).
 
-## 4. Criterio de éxito (propuesta, a confirmar)
+## 4. Criterio de éxito (decidido el 2026-12-17)
 
-- Línea de base en 30 días de tu historial (16-nov al 15-dic): 56% de los días con 3 estrellas o más, unos 4 de cada 7.
-- Meta propuesta: llegar a 5 días buenos por semana (71%) en 8 semanas, sin subir los topes. Es un número mío; el dueño lo decide.
+- **Meta de referencia: 55% de los días con 3 estrellas o más** (unos 4 de cada 7, medidos en períodos de 4 semanas). Reemplaza la propuesta de 5 de 7 (71%), que al dueño le pareció mucho.
+- **No es una funcionalidad de la app por ahora.** La app solo ayuda a tener un día bueno, día por día. La meta se mide fuera de la app (el script de análisis) y más adelante podría ir al Lab.
+- Línea de base: 56% de los días en los 30 días del 16-nov al 15-dic. Por semana: 6/7, 5/7, 3/7 y 3/7 (de la más vieja a la más nueva): las dos últimas están por debajo del 55%. Muestra corta y con hábitos nuevos, que suelen empezar altos y caer en 2 o 3 semanas.
 - Excelente (4 estrellas): sin meta; es el premio ocasional (hoy 13%).
 
 ## 5. Decisión de diseño: día bueno = día en que te sentiste bien
@@ -35,7 +36,7 @@ Consecuencias que se aceptan:
 
 ## 5b. Experimentos (ver `plan-articulo-aplicado.md`)
 
-Los umbrales de X2 y X3 se expresan ahora en estas unidades: días con 3 estrellas o más por semana. Siguen siendo borrador.
+Los experimentos se hacen en el Lab, que es una herramienta aparte y no forma parte de la funcionalidad principal. Sus umbrales se expresan en días con 3 estrellas o más por semana y siguen siendo borrador.
 
 ## 6. Pruebas de aceptación para cuando se construya (verificables sin ver la pantalla)
 
