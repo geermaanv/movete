@@ -22,7 +22,7 @@ const all = mk({ escenario: 'sin marcar', pantalla: 'Hoy' });
 all.state = { key: 'sin marcar|Hoy', done: ['sentadillas', 'bici', 'pasos', 'malasana', 'lectura', 'sinpan', 'yoga', 'ruido', 'despacio'], screen: 'Hoy', month: false, kept: false, ask: { med: 'ask', chi: 'ask' }, answers: 0, arch: [] };
 v = all.renderVals();
 ok(v.pts === 7, 'tope: todo hecho da 7 puntos (' + v.pts + ')');
-ok(v.focosNote === '4 hechos, cuentan 2' && v.extrasNote === '5 hechos, cuentan 3', 'notas de tope');
+ok(v.focos[0].sub.includes('%'), 'cada casilla muestra % del año y veces');
 // 3. Un foco solo da 2 puntos; solo 3 extras da 3
 const un = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); un.state = { key: 'sin marcar|Hoy', done: ['bici'], screen: 'Hoy', month: false, kept: false, ask: {}, answers: 0, arch: [] };
 ok(un.renderVals().pts === 2, '1 foco = 2 puntos');

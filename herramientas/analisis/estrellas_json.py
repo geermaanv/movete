@@ -19,3 +19,15 @@ while d <= D.date(2026, 12, 15):
     d += D.timedelta(days=1)
 open(os.path.join(R, 'docs', 'prototipos', 'v2.0-estrellas', 'estrellas.json'), 'w').write(json.dumps(out, separators=(',', ':')))
 print(len(out), 'días')
+
+# Estadística del año para la casilla ("% del año - veces"), igual que yearStat() de src/logic/board.ts:
+# días hechos del 1-ene hasta el último día con datos, sobre los días transcurridos del año.
+IDS = {'Sentadillas': 'sentadillas', 'Bici Fija': 'bici', 'Daily Steps': 'pasos', 'Malasana': 'malasana', 'Daily Reading': 'lectura',
+       'No Bread': 'sinpan', 'Yoga Flow': 'yoga', 'White Noise': 'ruido', 'Comer Despacio': 'despacio'}
+fin = D.date(2026, 12, 15); dias = (fin - D.date(2026, 1, 1)).days + 1
+anio = {'dias': dias}
+for nombre, i in IDS.items():
+    n = sum(1 for d in done.get(H[nombre], ()) if D.date(2026, 1, 1) <= d <= fin)
+    anio[i] = n
+open(os.path.join(R, 'docs', 'prototipos', 'v2.0-estrellas', 'anio.json'), 'w').write(json.dumps(anio, separators=(',', ':')))
+print('anio:', anio)
