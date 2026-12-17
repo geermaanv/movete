@@ -1,4 +1,5 @@
 import type { Block } from '../data/exercises';
+import type { Estado2 } from './estado2';
 
 export interface Settings {
   startHour: number; // 9
@@ -106,6 +107,8 @@ export interface AppState {
   anchors?: Record<string, string>;
   /** Orden del tablero (v1.5): ids de casilla ("ex:…", "h:…"). Lo que no está va al final. */
   order?: string[];
+  /** 2.0: estado de cada hábito (foco, extra, incorporado, abandonado), foto de roles por día y respuestas. */
+  dia2?: Estado2;
 }
 
 // ---------- Laboratorio ----------

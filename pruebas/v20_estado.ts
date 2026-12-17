@@ -1,0 +1,63 @@
+// Prueba del estado 2.0 (src/logic/estado2.ts): migración, fotos de roles, cambios y repetición con el historial real.
+// Uso: npx tsx pruebas/v20_estado.ts
+import { defaultState } from '../src/logic/plan';
+import { boardItems, setMark, itemById } from '../src/logic/board';
+import { addDaysKey } from '../src/logic/dates';
+import { cambiar, crear, dia2De, habitosDelDia, migrar, resumenDelDia, responder, rolesDelDia, tomarFoto } from '../src/logic/estado2';
+import { lugares } from '../src/logic/dia';
+
+let fails = 0;
+const ok = (c: boolean, m: string) => { if (!c) { fails++; console.log('FALLA', m); } else console.log('OK  ', m); };
+
+const s0 = defaultState();
+const antes = JSON.stringify(s0);
+let e = migrar(s0, '2026-12-17');
+ok(JSON.stringify(s0) === antes, 'migrar no modifica el estado (ni marcas ni historial)');
+const l = lugares(e.habitos);
+ok(l.focos === 4 && l.extras === 5 && l.focosLibres === 0 && l.extrasLibres === 1, 'arranca con 4 focos y 5 extras (1 lugar libre de extra)');
+ok(e.habitos.filter((h) => h.porPreguntar).map((h) => h.nombre).sort().join() === 'Meditación,Tai Chi', 'Meditación y Tai Chi quedan por preguntar, fuera de la grilla');
+ok(!e.habitos.some((h) => h.id === 'ex:menton'), 'los ejercicios congelados del catálogo no entran');
+ok(dia2De(s0, '2026-12-17').habitos.length === e.habitos.length, 'dia2De migra si no hay estado guardado');
+
+// Repetición con el historial real: mismos 30 días que el prototipo (16-nov a 15-dic)
+const dist = [0, 0, 0, 0, 0]; let buenos = 0;
+for (let d = '2026-11-16'; d <= '2026-12-15'; d = addDaysKey(d, 1)) { const n = resumenDelDia(s0, e, d).nivel; dist[n]++; if (n >= 3) buenos++; }
+console.log('distribución', JSON.stringify(dist), 'buenos', buenos);
+ok(JSON.stringify(dist) === '[2,0,11,13,4]' && buenos === 17, 'el estado real da la misma distribución que el prototipo [2,0,11,13,4] y 17 días buenos');
+
+// Fotos de roles: cambiar roles después no recalcula días pasados
+const dia = '2026-12-10';
+const r0 = resumenDelDia(s0, e, dia).puntos;
+e = tomarFoto(e, dia);
+const rBici = cambiar(e, 'h:loop_56', 'abandonado', '2026-12-17'); // suelto un foco
+ok(rBici.ok, 'soltar un foco se puede');
+ok(resumenDelDia(s0, rBici.e, dia).puntos === r0, 'el día con foto no cambia al cambiar los roles');
+ok(rolesDelDia(rBici.e, dia)['h:loop_56'] === 'foco', 'la foto conserva el rol viejo');
+const otro = '2026-12-12';
+ok(rolesDelDia(rBici.e, otro)['h:loop_56'] === undefined, 'un día sin foto usa los roles actuales');
+
+// Topes y lugar libre
+ok(!cambiar(e, 'h:loop_44', 'foco', '2026-12-17').ok, 'no entra un quinto foco');
+const c = crear(rBici.e, 'nuevo', 'Caminar', 'foco');
+ok(c.ok && lugares(c.e.habitos).focos === 4, 'el hábito nuevo ocupa el lugar libre de foco');
+ok(!crear(e, 'x', 'Otro', 'foco').ok, 'sin lugar libre no se crea');
+
+// "¿lo soltás?"
+let q = responder(e, 'h:loop_44', 'todavia', '2026-12-17');
+ok(q.e.respuestas.total === 1 && q.e.habitos.find((h) => h.id === 'h:loop_44')?.porPreguntar === true, '"todavía no" cuenta y deja la pregunta');
+q = responder(q.e, 'h:loop_44', 'incorporado', '2026-12-17');
+const m = q.e.habitos.find((h) => h.id === 'h:loop_44')!;
+ok(q.e.respuestas.total === 2 && m.estado === 'incorporado' && !m.porPreguntar && m.archivadoEl === '2026-12-17', 'incorporar cierra la pregunta y archiva con fecha');
+ok(q.e.respuestas.porHabito['h:loop_44'] === 2, 'las respuestas se cuentan por hábito');
+
+// Marcar desde el tablero se ve en el día 2.0
+const hoy = '2026-12-17';
+let s1 = s0;
+for (const id of ['ex:sentadilla', 'h:loop_56', 'h:loop_26', 'h:loop_32', 'h:loop_43']) s1 = setMark(s1, itemById(s1, id)!, hoy, 'ok', new Date(hoy + 'T12:00:00'));
+const rs = resumenDelDia(s1, e, hoy);
+ok(rs.puntos === 7 && rs.nivel === 4, '2 focos y 3 extras marcados dan 7 puntos y celeste (' + rs.puntos + ')');
+s1 = setMark(s1, itemById(s1, 'h:loop_50')!, hoy, 'skip');
+ok(resumenDelDia(s1, e, hoy).puntos === 7 && habitosDelDia(s1, e, hoy).find((h) => h.id === 'h:loop_50')?.salteado === true, 'salteado no suma ni resta');
+ok(boardItems(s0).length > 0, 'el tablero sigue leyendo igual');
+
+console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);

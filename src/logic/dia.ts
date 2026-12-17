@@ -84,6 +84,8 @@ export interface Habito {
   estado: Estado;
   /** Fecha (YYYY-MM-DD) en que pasó a incorporado o abandonado. */
   archivadoEl?: string;
+  /** Todavía hay que preguntar "¿lo soltás?" (viene de la migración): está fuera de la grilla hasta que se conteste. */
+  porPreguntar?: boolean;
 }
 
 export interface Lugares {

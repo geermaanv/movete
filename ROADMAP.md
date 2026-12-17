@@ -36,7 +36,8 @@ Dónde está lo de la 2.0:
 - `docs/estrategia/pedido-2.0.md`: el pedido (alcance, qué se retira, decisiones abiertas con propuesta, plan de construcción).
 - `docs/estrategia/definicion-de-hecho.md` (versión 2): puntos, colores, ciclo de vida, criterio de éxito (55% de días verdes o celestes).
 - `docs/prototipos/v2.0-estrellas/`: prototipo del canvas (artifact `771c2f43-f055-492b-ac71-9959186eb63c`, "Estrellas.dc.html"). README con el historial de cambios y cómo regenerarlo (`plantilla.html` más los JSON de `herramientas/analisis/estrellas_json.py`).
-- `src/logic/dia.ts` y `pruebas/v20_dia.ts`: lógica pura del día, sin conectar a la app.
+- `src/logic/dia.ts` y `pruebas/v20_dia.ts`: lógica pura del día.
+- `src/logic/estado2.ts` y `pruebas/v20_estado.ts`: **paso 1 del pedido hecho (2026-12-17)**: estado 2.0 (`AppState.dia2`) con estado de cada hábito, foto de roles por día y respuestas a "¿lo soltás?". Se migra solo al cargar (`storage.ts`), sin tocar marcas ni historial. Todavía no hay pantalla que lo use (siguiente: paso 2, pantalla Hoy).
 
 Pendiente del usuario:
 - Recorrer el prototipo en el canvas (solo se probó con pruebas de lógica, nunca visualmente).
