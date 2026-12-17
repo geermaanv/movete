@@ -74,4 +74,4 @@ Se quitó el botón "Editar hábitos" del final. Entradas: casilla punteada "+" 
 - La casilla "+" abre la lista de archivados; elegir uno lo pone en ese lugar. Sin pantalla "Editar todos" ni punto de aviso.
 - Los archivados históricos de Loop (No Azúcar++, Ayuno, Kettlebell) son hábitos reales del prototipo: se pueden abrir y reactivar.
 - El repaso del mes y los "¿lo soltás?" se muestran como tarjetas arriba de Hoy cuando corresponden.
-- Pendiente: crear un hábito nuevo (hoy solo se reactivan archivados).
+- Hábito nuevo: en la lista del lugar libre, un nombre y "Crear en este lugar". Solo se crea si hay lugar libre; para sumar uno hay que archivar otro antes (el nuevo "pisa" al viejo). El campo de nombre no se probó en el canvas.

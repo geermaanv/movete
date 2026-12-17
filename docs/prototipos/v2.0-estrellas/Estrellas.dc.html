@@ -218,6 +218,11 @@ button{font:inherit;cursor:pointer;user-select:none}
     <button onClick="{{back}}" aria-label="Volver a Hoy" style="align-self: flex-start; border: 0; background: #ffffff; color: #1d1d1b; border-radius: 12px; padding: 8px 14px; font-size: 15px; font-weight: 600">‹ Volver</button>
     <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 24px; font-weight: 700">{{slotTitle}}</h1>
     <span style="font-size: 12px; color: #5f5e5a">{{slotHint}}</span>
+    <div style="background: #ffffff; border: 1px dashed #b9b6ab; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+      <span style="font-size: 15px; font-weight: 600">Hábito nuevo</span>
+      <input type="text" value="{{draft}}" onInput="{{onDraft}}" placeholder="Nombre" aria-label="Nombre del hábito nuevo" style="font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid #d9d6cc; border-radius: 10px; background: #fff; color: #1d1d1b">
+      <button onClick="{{createHabit}}" style="padding: 10px; border-radius: 10px; border: 1px solid #1d1d1b; background: #1d1d1b; color: #fff; font-size: 15px; font-weight: 600; opacity: {{createOp}}">Crear en este lugar</button>
+    </div>
     <div style="display: flex; flex-direction: column; gap: 8px">
       <sc-for list="{{archived}}" as="r" hint-placeholder-count="3">
         <button onClick="{{r.back}}" style="border: 1px solid #e3e1da; background: #ffffff; color: #1d1d1b; border-radius: 14px; padding: 16px; display: flex; align-items: center; justify-content: space-between; text-align: left; font-size: 15px"><span style="font-weight: 600">{{r.name}}</span><span style="font-size: 12px; color: #5f5e5a">{{r.why}}</span></button>
@@ -293,7 +298,7 @@ class Component extends DCLogic {
     var arch = s.arch || INIT_ARCH;
     var cfgAll = s.cfg || {};
     var cfgOf = function (id) { return Object.assign({ tipo: 'yn', grupo: 'físico', after: '', unit: 'rep', cant: 10, inc: 1, min: 1 }, SETT[id] || {}, cfgAll[id] || {}); };
-    var roles = s.roles || {}, ALL = FOCOS.concat(EXTRAS, HIST);
+    var roles = s.roles || {}, ALL = FOCOS.concat(EXTRAS, HIST, s.custom || []);
     var roleOf = function (id) { return roles[id] || (FOCOS.filter(function (x) { return x.id === id; })[0] ? 'foco' : 'extra'); };
     var focosV = ALL.filter(function (f) { return gone.indexOf(f.id) < 0 && roleOf(f.id) === 'foco'; }), extrasV = ALL.filter(function (f) { return gone.indexOf(f.id) < 0 && roleOf(f.id) === 'extra'; });
     var save = function (patch) { self.setState(Object.assign({}, s, patch, { key: key })); };
@@ -401,7 +406,9 @@ class Component extends DCLogic {
       showPending: !s.kept && !s.month || asks.length > 0 || s.kept || s.month || s.answers > 0,
       plusF: Array.apply(null, Array(Math.max(0, 4 - focosV.length))).map(function () { return { tap: function () { save({ screen: 'Hábitos', detail: '', slot: 'foco' }); } }; }),
       plusE: Array.apply(null, Array(Math.max(0, 6 - extrasV.length))).map(function () { return { tap: function () { save({ screen: 'Hábitos', detail: '', slot: 'extra' }); } }; }),
-      slotTitle: s.slot === 'foco' ? 'Lugar libre de foco' : 'Lugar libre de extra', slotHint: 'Elegí un hábito archivado para este lugar.',
+      draft: s.draft || '', onDraft: function (e) { save({ draft: (e && e.target ? e.target.value : '') }); }, createOp: (s.draft || '').trim() ? '1' : '0.4',
+      createHabit: function () { var nm = (s.draft || '').trim(); if (!nm) return; var id = 'n' + ((s.custom || []).length + 1), r2 = Object.assign({}, roles); r2[id] = s.slot || 'extra'; save({ custom: (s.custom || []).concat([{ id: id, name: nm, sub: '' }]), roles: r2, draft: '', screen: 'Hoy', detail: '' }); },
+      slotTitle: s.slot === 'foco' ? 'Lugar libre de foco' : 'Lugar libre de extra', slotHint: 'Creá uno nuevo o elegí un archivado para este lugar.',
       monthTitle: MESES[mm] + ' ' + my, prevMonth: function () { if (mOff > -11) save({ mOff: mOff - 1 }); }, nextMonth: function () { if (mOff < 0) save({ mOff: mOff + 1 }); }, thisMonth: function () { save({ mOff: 0 }); },
       prevColor: mOff > -11 ? '#1d1d1b' : '#c9c6bb', nextColor: mOff < 0 ? '#1d1d1b' : '#c9c6bb',
       dName: dItem ? dItem.name : '', groupChips: chip(GROUPS, 'grupo', dc.grupo),

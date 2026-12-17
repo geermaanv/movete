@@ -97,4 +97,10 @@ av.extras[0].open(); av = aj.renderVals(); ok(!av.isNum && av.steppers.length ==
 av.setNum(); av = aj.renderVals(); ok(av.isNum && av.steppers.length === 2, 'pasar a cantidad');
 
 av.groupChips[1].tap(); av = aj.renderVals(); ok(av.groupChips[1].on && !av.groupChips[0].on, 'grupo elegido');
+// 14. Hábito nuevo ocupa un lugar libre
+const nw = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let nv = nw.renderVals();
+nv.plusE[0].tap(); nv = nw.renderVals(); nv.createHabit(); nv = nw.renderVals(); ok(nv.isHabitos, 'sin nombre no crea');
+nv.onDraft({ target: { value: 'Estirar' } }); nv = nw.renderVals(); nv.createHabit(); nv = nw.renderVals();
+ok(nv.isHoy && nv.extras.length === 6 && nv.extras.some(x => x.name === 'Estirar' && x.sub.startsWith('0%')) && nv.plusE.length === 0, 'el hábito nuevo ocupa el lugar libre de extra');
+nv.extras[5].tap(); nv = nw.renderVals(); ok(nv.pts === 1, 'el hábito nuevo suma como extra');
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);
