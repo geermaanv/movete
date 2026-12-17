@@ -112,10 +112,10 @@ Pregunta del dueño: cómo se define qué es foco y qué no, si los hábitos se 
 - Un foco del pool que no fue elegido ese día y se hace cuenta como extra (a confirmar).
 - Tope de hábitos activos: 4 candidatos a foco y 4 extras (a confirmar). Los demás esperan.
 
-**Ciclo de vida:** En prueba (4 semanas, no cuenta para las estrellas ni como falta) → Activo (foco o extra) → Incorporado (sale del puntaje, queda en el historial y se cuenta como logro) o Archivado (se soltó). Todo reversible.
+**Ciclo de vida (decisión del dueño, 2026-12-17: sin "En prueba", sin complicaciones):** un hábito está Activo (foco o extra) y puede pasar a Incorporado o a Abandonado. Los dos son archivados, con el motivo y la fecha guardados. Todo reversible.
 
-**Cómo detecta la app que un hábito se incorporó:** si se hizo al menos el 95% de los días en las últimas 8 semanas, pregunta "¿ya lo incorporaste?" con Sí, Todavía no o Dejarlo como extra. La decisión es siempre del dueño y también puede marcar "incorporado" a mano. El 95% sale de 2 casos (No Azúcar 100%, Ayuno 98%); es borrador.
+**Cómo ayuda la app:** si se hizo al menos el 95% de los días en las últimas 8 semanas, pregunta "¿ya lo incorporaste?" (Sí, Todavía no). La decisión es siempre del dueño y también puede archivar a mano, eligiendo Incorporado o Abandonado. El 95% sale de 2 casos (No Azúcar 100%, Ayuno 98%); es borrador. Pregunta opcional a decidir: con 0 hechos en 4 semanas, "¿lo soltás?" (por ejemplo, Meditation y Tai Chi no tienen registros desde el 20-oct).
 
 Cuando un hábito sale, se libera un lugar y la app pregunta qué entra.
 
-Datos que respaldan "En prueba": los hábitos nuevos empiezan altos y caen en 2 a 3 semanas (`docs/investigacion/notas/analisis_historial_loop.md`).
+Nota: los hábitos nuevos empiezan altos y caen en 2 a 3 semanas (`docs/investigacion/notas/analisis_historial_loop.md`); sin período de prueba, esa caída cuenta en las estrellas.
