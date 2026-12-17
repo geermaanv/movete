@@ -62,7 +62,7 @@ Se quitó el botón "Editar hábitos" del final. Entradas: casilla punteada "+" 
 - Foco / Extra es un selector de dos opciones; respeta los topes (4 focos, 6 extras) y avisa cuando no hay lugar.
 - Registro de los últimos 30 días (`registro.json`, de `loop.db`).
 - En Hábitos, los archivados desde la app tienen "Reactivar".
-- Generar el tablero: además reemplazar `__REG__` por `registro.json`.
+- Generar el tablero: además reemplazar `__REG__` por `registro.json` y `__PLAN__` por `plan.json` (se genera con `npx tsx pruebas/gen_plan.ts`).
 
 ## Estado y ajustes del hábito (2026-12-17)
 - Un solo selector de estado en el detalle: Foco, Extra, Incorporado, Abandonado. Foco y Extra respetan los topes (4 y 6); Incorporado y Abandonado archivan, y desde Hábitos se abre un archivado para volver a Foco o Extra.
@@ -102,3 +102,10 @@ Los números de las tarjetas de estadísticas pasan de 24 a 15 px (igual que el 
 
 ## Últimos 12 meses y estadísticas del mes (2.0.5)
 La tarjeta "Últimos 12 meses" muestra una columna por mes (meses en el eje horizontal) con su valor general (%) escrito arriba. Las 4 estadísticas del mes son: valor general, contra el mes anterior, el más constante y el que más creció.
+
+## Plan del día, avisos y sorpresa (propuesta, 2026-12-17)
+- **Plan:** tarjeta arriba de los focos. Propone 2 focos y 3 extras, los de mayor tasa ese día de la semana según el historial de Loop (21-sep a 14-dic, `plan.json`). Los domingos (días buenos por debajo de 40%) propone algo suave que apunta a amarillo. Con el día ya en verde no propone nada. Los hábitos hechos se tiñen de verde. No es una lista de tareas: dice "cualquier combinación de 5 puntos sirve".
+- **Avisarme:** interruptor apagado por defecto. Hasta 2 avisos por día (9:00 y 18:00); se apagan solos si se ignoran 3 veces seguidas.
+- **Sorpresa:** aparece tapada después de la primera marca del día; al tocarla muestra un dato propio (mejor y peor día de la semana). No suma puntos.
+- **Tweaks:** plan (con/sin), día del plan (para ver jueves o domingo), sorpresa (con/sin).
+- **Límite:** el día de la semana describe pero no predice mejor que el promedio (acierta 40 de 85 contra 44 de "siempre lo mismo"). Por eso el plan se presenta como camino probable, no como pronóstico. Se medirá con semanas alternadas (con plan, sin plan).
