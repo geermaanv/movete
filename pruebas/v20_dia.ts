@@ -32,7 +32,7 @@ ok(resumenDia(ayer).puntos === antes.puntos, 'el día ya calculado con su foto n
 ok(resumenDia([{ id: 'a', rol: 'foco', hecho: true, salteado: true }]).puntos === 0, 'salteado no suma');
 
 // Frases
-ok(frase(0, 0) === 'Hoy' && frase(1, 2) === 'Hoy vamos 2 puntos' && frase(0, 1) === 'Hoy vamos 1 punto' && frase(3, 5) === 'Hoy es un buen día' && frase(4, 7) === 'Hoy es un excelente día', 'frases del título');
+ok(frase(0, 0) === 'Hoy' && frase(1, 2) === 'Hoy vamos 2 hábitos' && frase(0, 1) === 'Hoy vamos 1 hábito' && frase(3, 5) === 'Hoy es un buen día' && frase(4, 7) === 'Hoy es un excelente día', 'frases del título');
 
 // 4. Ciclo de vida (§6.4) y topes
 const base: Habito[] = [

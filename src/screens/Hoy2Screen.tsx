@@ -277,7 +277,7 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 36 }}>
           <Text accessibilityRole="header" style={{ flex: 1, fontSize: 24, fontWeight: '700', color: color.fg }}>
-            {esHoy ? frase(resumen.nivel, resumen.puntos) : fechaLarga(sel)}
+            {esHoy ? frase(resumen.nivel, resumen.hechos) : fechaLarga(sel)}
           </Text>
           <Pressable
             onPress={() => setMenu(true)}

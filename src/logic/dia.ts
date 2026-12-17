@@ -67,10 +67,10 @@ export function resumenDia(habitos: HabitoDia[]): ResumenDia {
 }
 
 /** Frase del título de Hoy. */
-export function frase(n: Nivel, puntosDelDia: number): string {
+export function frase(n: Nivel, hechos: number): string {
   if (n === 4) return 'Hoy es un excelente día';
   if (n === 3) return 'Hoy es un buen día';
-  return puntosDelDia > 0 ? `Hoy vamos ${puntosDelDia} ${puntosDelDia === 1 ? 'punto' : 'puntos'}` : 'Hoy';
+  return hechos > 0 ? `Hoy vamos ${hechos} ${hechos === 1 ? 'hábito' : 'hábitos'}` : 'Hoy';
 }
 
 /** Un día con 3 estrellas o más (verde o celeste) cuenta como día bueno. */
