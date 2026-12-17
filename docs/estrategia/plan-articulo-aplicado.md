@@ -63,3 +63,18 @@ Las decisiones de diseño tuyas (tablero, "difícil pero no imposible", casilla 
 ## 8. Nota del 2026-12-17
 
 Los experimentos (X2, X3) se corren en el Lab, no como funcionalidad de la app. La meta de referencia es 55% de días con 3 estrellas o más (`definicion-de-hecho.md` §4), medida fuera de la app.
+
+## 9. Cómo avanzar según el artículo (2026-12-17)
+
+Estado: la especificación de "bueno" está definida (`definicion-de-hecho.md`). Según el artículo, el siguiente cuello de botella es la verificación, no construir.
+
+Orden propuesto:
+1. **El pedido para la versión 2.0** en el formato del artículo: objetivo, límites, definición de hecho y chequeos, sin dictar los pasos.
+2. **Chequeos antes de construir:** las pruebas de aceptación de `definicion-de-hecho.md` §6 como pruebas ejecutables de la lógica del puntaje (sin pantallas), incluida la repetición con el historial real de Loop.
+3. **Poder ver la pantalla:** probar el render web para sacar capturas; si no se puede, queda en `IMPOSSIBLE.md`.
+4. **Prototipo en el canvas** de Hoy con estrellas (en paralelo).
+5. **Construir** la versión 2.0 recién con (2) en verde y el prototipo aprobado. Sin compilar hasta que el dueño lo apruebe.
+6. **Uso propio y medición fuera de la app:** 4 semanas, meta de referencia 55% de días con 3 estrellas o más. Experimentos solo en el Lab.
+7. **Decidir qué se retira** al reemplazar el modelo viejo (contador 0/12, meta móvil, desbloqueo a los 8): "lo que elegís no construir es el producto". Cada pieza que se mantenga lleva fecha de revisión.
+
+Indicadores (uno por cuello de botella): verificación = pruebas en verde y errores tras instalar; decisión = días desde que hay evidencia hasta decidir; matar = piezas revisadas a su fecha.
