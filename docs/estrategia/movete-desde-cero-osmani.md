@@ -90,3 +90,12 @@ Veredicto provisional sobre lo existente. No hay datos de uso, así que "cuestio
 - **Extras**: los 2 o 3 hábitos chicos de 1 a 5 min.
 - Estados propuestos por el dueño: Rojo (no se cumplió el mínimo), Amarillo (2 extras), Verde (2 focos, o 1 foco y 3 extras), Completo (2 focos y 2 o 3 extras). Prueba con el historial: `docs/investigacion/notas/analisis_historial_loop.md`.
 - Pendiente de definir: qué focos y extras, la regla para 1 foco con pocos extras, y cómo cuenta la versión chica de un foco.
+
+## 11. Puntaje del día: decisiones del dueño (2026-12-17)
+
+- Puntos 2:1: Foco = 2 puntos (máximo 2 focos), Extra = 1 punto (máximo 3 extras), máximo 7. Es un método imperfecto: los pesos son un parámetro que se ajusta cuando haya cierre del día.
+- Nivel más alto: Celeste (cielo o paraíso). Verde ya es un buen día.
+- El estado del día se muestra con estrellas en lugar de colores (también por accesibilidad).
+- A partir de 3 estrellas es un buen día (interpretación mía de "a partir de verde es bueno o 3 estrellas"; a confirmar).
+- Propuesta de equivalencia, a confirmar: 0 estrellas = 0 a 1 puntos; 1 = 2 puntos; 2 = 3 a 4; 3 = 5 a 6 (buen día); 4 = 7 (día pleno, antes Celeste). Siempre se muestra también el puntaje, por ejemplo 5/7.
+- Pruebas con el historial en `docs/investigacion/notas/analisis_historial_loop.md`.
