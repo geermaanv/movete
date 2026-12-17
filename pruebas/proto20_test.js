@@ -192,16 +192,12 @@ ok(cv.isLista && !cv.showMonth, '"Cambiar" abre la lista y el repaso desaparece'
 {
   const pj = (o) => mk(Object.assign({ escenario: 'sin marcar', pantalla: 'Hoy' }, o));
   let c = pj({ 'día del plan': 'Jueves' }); let v = c.renderVals();
-  ok(v.showPlan && v.planChips.length === 5 && /verde/.test(v.planTitle), 'plan: jueves propone 5 hábitos para llegar a verde');
+  ok(v.showPlan && v.planChips.length === 5 && /llegar a verde hoy/.test(v.planTitle), 'plan: jueves propone 5 hábitos para llegar a verde');
   ok(v.planChips.slice(0, 2).every((x) => /Sentadillas|Daily Steps|Malasana|Bici/.test(x.t)), 'plan: los 2 primeros son focos');
   c = pj({ 'día del plan': 'Domingo' }); v = c.renderVals();
-  ok(/tranquilo/.test(v.planTitle) && v.planChips.length === 2 && /amarillo/.test(v.planWhy), 'plan: domingo es suave (2 hábitos, apunta a amarillo)');
+  ok(/tranquilo/.test(v.planWhy) && v.planChips.length === 2 && /amarillo/.test(v.planWhy), 'plan: domingo es suave (2 hábitos, apunta a amarillo)');
   ok(!pj({ plan: 'sin plan' }).renderVals().showPlan, 'plan: se puede apagar');
   c = pj({}); v = c.renderVals(); ok(!v.avisosOn, 'avisos del plan arrancan apagados'); v.toggleAvisos(); v = c.renderVals(); ok(v.avisosOn, 'avisos del plan se activan');
-  const ev = pj({ escenario: '4 estrellas (excelente)' }).renderVals(); ok(ev.planChips.length === 0 && /buen día/.test(ev.planTitle), 'plan: con el día en verde no propone nada');
-  c = pj({ escenario: '2 estrellas' }); v = c.renderVals(); ok(v.showSorpresa && v.sorpBody === '', 'sorpresa: aparece tapada después de marcar algo');
-  v.openSorpresa(); v = c.renderVals(); ok(/%/.test(v.sorpBody), 'sorpresa: al tocar muestra un dato propio');
-  ok(!pj({ escenario: 'sin marcar' }).renderVals().showSorpresa, 'sorpresa: no aparece sin marcas');
-  ok(!pj({ escenario: '2 estrellas', sorpresa: 'sin sorpresa' }).renderVals().showSorpresa, 'sorpresa: se puede apagar');
+  const ev = pj({ escenario: '3 estrellas (buen día)' }).renderVals(); ok(!ev.showPlan, 'plan: con el día en verde la tarjeta no aparece');
 }
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);

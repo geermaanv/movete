@@ -70,7 +70,7 @@ button{font:inherit;cursor:pointer;user-select:none}
       <sc-if value="{{planChips.length}}" hint-placeholder-val="{{true}}">
       <div style="display: flex; flex-wrap: wrap; gap: 8px">
         <sc-for list="{{planChips}}" as="c" hint-placeholder-count="5">
-          <span style="padding: 6px 10px; border-radius: 10px; border: 1px solid {{c.bd}}; background: {{c.bg}}; font-size: 12px; font-weight: 600">{{c.t}}</span>
+          <span style="padding: 6px 10px; border-radius: 10px; border: 1px solid {{c.bd}}; background: {{c.bg}}; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px">{{c.t}}<span aria-hidden="true">{{c.ck}}</span></span>
         </sc-for>
       </div>
       </sc-if>
@@ -79,17 +79,8 @@ button{font:inherit;cursor:pointer;user-select:none}
         <span style="font-size: 15px">Avisarme</span>
         <button onClick="{{toggleAvisos}}" role="switch" aria-checked="{{avisosOn}}" aria-label="Avisos del plan" style="flex-shrink: 0; width: 52px; height: 32px; border: 0; border-radius: 16px; background: {{avisosBg}}; position: relative"><span style="position: absolute; top: 4px; left: {{avisosLeft}}; width: 24px; height: 24px; border-radius: 12px; background: #fff; transition: left .15s"></span></button>
       </div>
-      <sc-if value="{{avisosOn}}" hint-placeholder-val="{{false}}">
       <span style="font-size: 12px; color: #5f5e5a; line-height: 1.3">Hasta 2 avisos por día, a las 9:00 y a las 18:00. Después aprende la hora en que marcás cada hábito. Si no los usás 3 veces seguidas, se apagan solos.</span>
-      </sc-if>
     </div>
-    </sc-if>
-
-    <sc-if value="{{showSorpresa}}" hint-placeholder-val="{{false}}">
-    <button onClick="{{openSorpresa}}" style="text-align: left; border: 1px dashed #b9b5a8; border-radius: 14px; background: #ffffff; color: #1d1d1b; padding: 16px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px">
-      <span style="font-size: 15px; font-weight: 700; font-family: 'Space Grotesk', system-ui, sans-serif">{{sorpTitle}}</span>
-      <span style="font-size: 15px; line-height: 1.3">{{sorpBody}}</span>
-    </button>
     </sc-if>
 
     <div style="display: flex; flex-direction: column; gap: 8px">
@@ -369,7 +360,7 @@ button{font:inherit;cursor:pointer;user-select:none}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"escenario":{"editor":"enum","options":["sin marcar","2 estrellas","3 estrellas (buen día)","4 estrellas (excelente)"],"default":"3 estrellas (buen día)"},"alegría":{"editor":"enum","options":["frase","frase y respiro","frase, respiro y confeti"],"default":"frase, respiro y confeti"},"valores":{"editor":"enum","options":["peso y cintura","sin"],"default":"peso y cintura"},"plan":{"editor":"enum","options":["con plan","sin plan"],"default":"con plan"},"día del plan":{"editor":"enum","options":["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"],"default":"Miércoles"},"sorpresa":{"editor":"enum","options":["con sorpresa","sin sorpresa"],"default":"con sorpresa"},"pantalla":{"editor":"enum","options":["Hoy","Hábitos"],"default":"Hoy"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"escenario":{"editor":"enum","options":["sin marcar","2 estrellas","3 estrellas (buen día)","4 estrellas (excelente)"],"default":"3 estrellas (buen día)"},"alegría":{"editor":"enum","options":["frase","frase y respiro","frase, respiro y confeti"],"default":"frase, respiro y confeti"},"valores":{"editor":"enum","options":["peso y cintura","sin"],"default":"peso y cintura"},"plan":{"editor":"enum","options":["con plan","sin plan"],"default":"con plan"},"día del plan":{"editor":"enum","options":["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"],"default":"Miércoles"},"pantalla":{"editor":"enum","options":["Hoy","Hábitos"],"default":"Hoy"},"$preview":{"width":390,"height":844}}'>
 var STARS = __STARS__;
 var YEAR = __YEAR__;
 var PLAN = __PLAN__;
@@ -557,13 +548,11 @@ class Component extends DCLogic {
     var suave = PLAN.bueno[pdia] < 40;
     var pickF = byRate(focosV).slice(0, suave ? 1 : 2), pickE = byRate(extrasV).slice(0, suave ? 1 : 3);
     var planItems = pickF.concat(pickE);
-    var planChips = planItems.map(function (f) { var d = todayDone.indexOf(f.id) >= 0; return { t: (d ? '✓ ' : '') + NAMES[f.id], bg: d ? '#bfe3cf' : '#ffffff', bd: d ? '#6fb78f' : '#d9d6cc' }; });
+    var planChips = planItems.map(function (f) { var d = todayDone.indexOf(f.id) >= 0; return { t: NAMES[f.id], ck: d ? '✓' : '', bg: d ? '#bfe3cf' : '#ffffff', bd: d ? '#6fb78f' : '#d9d6cc' }; });
     var enVerde = ns >= 3;
-    var planTitle = enVerde ? 'Hoy ya es un buen día' : suave ? DIAS_PLAN[pdia] + ' suele ser más tranquilo' : 'Camino a verde para hoy';
-    var planWhy = enVerde ? 'Lo que sigas haciendo es de más.' : suave ? 'Con ' + planItems.map(function (f) { return NAMES[f.id]; }).join(' y ') + ' ya es amarillo. El verde queda como posibilidad: ese día lo lograste el ' + PLAN.bueno[pdia] + '% de las veces.' : 'Los que más hacés los ' + DIAS_PLAN[pdia].toLowerCase() + 's. Con estos cinco llegás a verde, pero cualquier combinación de 5 puntos sirve.';
+    var planTitle = suave ? 'Propuesta para hoy' : 'Propuesta para llegar a verde hoy';
+    var planWhy = suave ? DIAS_PLAN[pdia] + ' suele ser más tranquilo. Con ' + planItems.map(function (f) { return NAMES[f.id]; }).join(' y ') + ' ya es amarillo. El verde queda como posibilidad: ese día lo lograste el ' + PLAN.bueno[pdia] + '% de las veces.' : 'Los que más hacés los ' + DIAS_PLAN[pdia].toLowerCase() + 's. Con estos cinco llegás a verde, pero cualquier combinación de 5 puntos sirve.';
     var avisosOn = !!s.avisos;
-    var best = PLAN.bueno.indexOf(Math.max.apply(null, PLAN.bueno)), worst = PLAN.bueno.indexOf(Math.min.apply(null, PLAN.bueno));
-    var sorpOpen = !!s.sorp;
     var phrase = !isToday ? DIAS[selD.getUTCDay()] + ' ' + selD.getUTCDate() + ' de ' + MESES[selD.getUTCMonth()].toLowerCase() : ns === 4 ? 'Hoy es un excelente día' : ns === 3 ? 'Hoy es un buen día' : nHechos > 0 ? 'Hoy vamos ' + nHechos + (nHechos === 1 ? ' hábito' : ' hábitos') : 'Hoy';
     var CONF = ['#e8624a', '#f0c53d', '#2f9e6b', '#2a8bd6', '#ffffff'], confetti = [];
     var nconf = ns === 4 ? 44 : 18; for (var ci = 0; ci < nconf; ci++) confetti.push({ x: (2 + (ci * 97 / nconf)) + '%', w: (6 + (ci % 3) * 2) + 'px', h: (9 + (ci % 4) * (ns === 4 ? 3 : 2)) + 'px', c: CONF[ci % 5], t: (1.6 + (ci % 5) * 0.25) + 's', dl: ((ci * 37) % 10) / 20 + 's', n: ns === 4 ? 2 : 1 });
@@ -652,11 +641,8 @@ class Component extends DCLogic {
       roleHintOn: focoFull || extraFull, roleHint: focoFull ? 'Ya hay 4 focos. Pasá uno a extra para hacer lugar.' : 'Ya hay 6 extras. Pasá uno a foco para hacer lugar.', dLog: dLog,
       dStats: isValDetail ? dStatsV : dItem ? [{ v: String(dn), k: 'veces en el año' }, { v: Math.round(100 * dn / YEAR.dias) + '%', k: 'del año' }] : [],
       pts: pts, level: ns, rowBg: 'transparent', rowFg: fgDay, bg: bgDay, fg: fgDay, phrase: phrase, party: isToday && alg.indexOf('confeti') >= 0 && ns >= 3, confetti: confetti, dayAria: (isToday ? 'Hoy' : phrase) + ': ' + NOMBRES[ns], stats: stats, statsYear: statsYear, bars: bars, bars: bars,
-      showPlan: planOn, planTitle: planTitle, planChips: enVerde ? [] : planChips, planWhy: planWhy,
+      showPlan: planOn && !enVerde, planTitle: planTitle, planChips: planChips, planWhy: planWhy,
       avisosOn: avisosOn, avisosBg: avisosOn ? '#2f9e6b' : '#d9d6cc', avisosLeft: avisosOn ? '24px' : '4px', toggleAvisos: function () { save({ avisos: !avisosOn }); },
-      showSorpresa: isToday && (this.props['sorpresa'] ?? 'con sorpresa') === 'con sorpresa' && todayDone.length > 0,
-      sorpTitle: sorpOpen ? 'Sorpresa de hoy' : 'Hay una sorpresa. Tocá para destapar', openSorpresa: function () { save({ sorp: true }); },
-      sorpBody: sorpOpen ? 'Los ' + DIAS_PLAN[best].toLowerCase() + 's lo ponés verde el ' + PLAN.bueno[best] + '% de las veces; los ' + DIAS_PLAN[worst].toLowerCase() + 's, el ' + PLAN.bueno[worst] + '%. Es de tus últimas 12 semanas.' : '',
       focos: focosV.map(tile), extras: extrasV.map(tile), datos: datosV.map(tile), showDatos: datosV.length > 0,
       dows: DOWS, monthCells: monthCells,
       showMonth: !s.kept && !s.month, monthDone: s.kept || s.month, monthMsg: s.kept ? 'Seguís con los mismos focos en enero.' : 'Elegí los focos del mes (en la app, ahí se cambian).',

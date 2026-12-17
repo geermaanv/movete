@@ -104,8 +104,8 @@ Los números de las tarjetas de estadísticas pasan de 24 a 15 px (igual que el 
 La tarjeta "Últimos 12 meses" muestra una columna por mes (meses en el eje horizontal) con su valor general (%) escrito arriba. Las 4 estadísticas del mes son: valor general, contra el mes anterior, el más constante y el que más creció.
 
 ## Plan del día, avisos y sorpresa (propuesta, 2026-12-17)
-- **Plan:** tarjeta arriba de los focos. Propone 2 focos y 3 extras, los de mayor tasa ese día de la semana según el historial de Loop (21-sep a 14-dic, `plan.json`). Los domingos (días buenos por debajo de 40%) propone algo suave que apunta a amarillo. Con el día ya en verde no propone nada. Los hábitos hechos se tiñen de verde. No es una lista de tareas: dice "cualquier combinación de 5 puntos sirve".
-- **Avisarme:** interruptor apagado por defecto. Hasta 2 avisos por día (9:00 y 18:00); se apagan solos si se ignoran 3 veces seguidas.
-- **Sorpresa:** aparece tapada después de la primera marca del día; al tocarla muestra un dato propio (mejor y peor día de la semana). No suma puntos.
-- **Tweaks:** plan (con/sin), día del plan (para ver jueves o domingo), sorpresa (con/sin).
+- **Plan:** tarjeta "Propuesta para llegar a verde hoy" arriba de los focos; no aparece si el día ya está en verde. Propone 2 focos y 3 extras, los de mayor tasa ese día de la semana según el historial de Loop (21-sep a 14-dic, `plan.json`). Los domingos (días buenos por debajo de 40%) propone algo suave que apunta a amarillo. Los hábitos hechos se tiñen de verde y el check va a la derecha del nombre. No es una lista de tareas: dice "cualquier combinación de 5 puntos sirve".
+- **Avisarme:** interruptor apagado por defecto, con su explicación siempre visible. Hasta 2 avisos por día (9:00 y 18:00); se apagan solos si se ignoran 3 veces seguidas.
+- **Sorpresa:** se sacó por ahora (decisión del dueño, 2026-12-17).
+- **Tweaks:** plan (con/sin) y día del plan (para ver jueves o domingo).
 - **Límite:** el día de la semana describe pero no predice mejor que el promedio (acierta 40 de 85 contra 44 de "siempre lo mismo"). Por eso el plan se presenta como camino probable, no como pronóstico. Se medirá con semanas alternadas (con plan, sin plan).
