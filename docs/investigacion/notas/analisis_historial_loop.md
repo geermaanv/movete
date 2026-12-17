@@ -1,0 +1,20 @@
+# Análisis del historial de Loop: qué es un día completo
+
+Fecha: 2026-12-17. Datos: `datos/loop.db` (export de Loop, hasta el 2026-12-15). Script: `herramientas/analisis/loop_dia_bueno.py`; salida completa en `analisis_historial_loop_salida.txt`. Solo lee datos. Criterio de "hecho": valor 2 o 3, o valor numérico mayor a 3. Un día sin registro cuenta como no hecho.
+
+Límites: lo que se hizo desde que se usa movete queda en la app, no en este export. Ventanas cortas (30 y 60 días), por eso las diferencias son débiles. No hay ningún dato sobre cómo terminó cada día, así que no se puede decir si un día completo fue un día bueno.
+
+## Resultados
+
+1. **Hoy un día completo casi no ocurre.** Con los 9 hábitos vigentes en los últimos 30 días (desde 2026-11-16): 0 días con 9 de 9. El máximo fue 8 de 9 (1 día). Mediana: 4 de 9.
+2. **Tasas en los últimos 60 días** (desde el inicio de cada hábito): Daily Steps 75%, No Bread 75%, Sentadillas 58%, Bici Fija 56% (desde el 5-nov), Daily Reading 55%, Malasana 45%, White Noise 20%, Comer Despacio 7%, Yoga Flow 3%, Meditation 0%, Tai Chi 0%. Meditation y Tai Chi no tienen registros después del 2026-10-20.
+3. **Los hábitos casi no se agrupan.** Correlaciones entre pares (phi, desde enero) entre −0,10 y +0,22; la más alta, Malasana con Meditation (+0,22). No hay un hábito que arrastre a los demás de forma clara. Los más cercanos: cuando No Bread está hecho, los otros hábitos se cumplen 36% vs 27% cuando no lo está; Meditation hecho, otros 58% vs 46% (solo 30 días con ella). Es asociación, no causa.
+4. **Fines de semana más bajos.** Promedio de hábitos hechos: sáb 3,0 y dom 2,0, contra jue 5,2 y vie 5,0 (4 o 5 días por cada día de la semana: es poco).
+5. **Núcleo de 4** (los más constantes en 60 días: Daily Steps, No Bread, Sentadillas, Bici Fija): 4 de 4 en 12 días de 60 (20%), 3 o más en 31 de 60 (52%). Semanas completas desde el 2026-09-21: 0 a 4 días con 4 de 4. Las semanas del 21-sep al 26-oct tienen 0 días con 4/4 en parte porque Bici Fija todavía no existía.
+
+## Lectura
+
+- "Todos en verde" con 9 o más hábitos es un objetivo aspiracional, no un día típico. Si "día bueno" fuera eso, casi ningún día lo sería.
+- Como los hábitos son prácticamente independientes, "todos hechos" mezcla cosas que no se mueven juntas. Un núcleo chico definido por vos tiene más sentido que el total.
+- La cantidad de hábitos subió en pocos meses (de 5 a 11) y 3 se cayeron. Cada hábito nuevo baja la probabilidad de un día completo.
+- Falta lo principal: sin el cierre del día no se sabe qué días se sintieron buenos.
