@@ -70,4 +70,8 @@ dv.goHabitos(); dv = dt2.renderVals(); ok(dv.isHabitos, 'engranaje abre Hábitos
 ['sin marcar', '2 estrellas', '3 estrellas (buen día)', '4 estrellas (excelente)'].forEach(function (k) { const r = mk({ escenario: k, pantalla: 'Hoy' }).renderVals(); ok(r.stats.length === 4 && r.statsYear.length === 4, 'estadísticas del mes y del año con ' + k); });
 const sy = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let sv2 = sy.renderVals(); sv2.prevMonth(); sv2 = sy.renderVals(); ok(sv2.statsYear[0].k.indexOf('año') > 0, 'estadísticas del año no dependen del mes');
 const ed = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let ev = ed.renderVals(); ev.focos[0].open(); ev = ed.renderVals(); ev.goHabitos(); ev = ed.renderVals(); ok(ev.isHabitos, 'desde el detalle: editar todos los hábitos');
+// 10. Estructura: las etiquetas de la plantilla están balanceadas (un </div> de más saca las tarjetas del contenedor con margen)
+const mk2 = src.slice(src.indexOf('<x-dc>'), src.indexOf('</x-dc>'));
+['div', 'sc-if', 'sc-for', 'button', 'span'].forEach(function (tg) { const a = (mk2.match(new RegExp('<' + tg + '\\b', 'g')) || []).length, b = (mk2.match(new RegExp('</' + tg + '>', 'g')) || []).length; ok(a === b, 'etiquetas <' + tg + '> balanceadas (' + a + '/' + b + ')'); });
+let prof = 0, minp = 0; (mk2.match(/<div\b|<\/div>/g) || []).forEach(function (x) { prof += x === '<div' ? 1 : -1; minp = Math.min(minp, prof); }); ok(prof === 0 && minp === 0, 'los div nunca cierran de más');
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);
