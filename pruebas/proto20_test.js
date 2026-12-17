@@ -41,4 +41,12 @@ ok(hv.asks.length === 2 && hv.answers === '', '2 preguntas y sin respuestas toda
 hv.asks[0].no(); hv = h.renderVals(); ok(hv.asks.length === 1 && hv.answers === 'Respondiste 1 vez a "¿lo soltás?".', '"Todavía no" cuenta una respuesta');
 hv.asks[0].yes(); hv = h.renderVals(); ok(hv.asks[0].choosing === true && hv.answers.startsWith('Respondiste 2 veces'), '"Sí" abre Incorporado o Abandonado y cuenta');
 hv.asks[0].aband(); hv = h.renderVals(); ok(hv.archived.some(x => x.name === 'Tai Chi' && x.why === 'abandonado'), 'queda archivado con el motivo');
+// 7. Salteado: tercer toque; no suma; carita cambia con el nivel
+const sk = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let sv = sk.renderVals();
+sv.focos[0].tap(); sv = sk.renderVals(); ok(sv.pts === 2 && sv.focos[0].isOk, 'primer toque: hecho');
+sv.focos[0].tap(); sv = sk.renderVals(); ok(sv.pts === 0 && sv.focos[0].isSkip && !sv.focos[0].isOk, 'segundo toque: salteado, no suma');
+sv.focos[0].tap(); sv = sk.renderVals(); ok(!sv.focos[0].isSkip && !sv.focos[0].isOk, 'tercer toque: sin marcar');
+const bocas = [0, 1, 2, 3].map(function (k) { return mk({ escenario: ['sin marcar', '2 estrellas', '3 estrellas (buen día)', '4 estrellas (excelente)'][k], pantalla: 'Hoy' }).renderVals().mouth; });
+ok(new Set(bocas).size === 4, 'la carita cambia con el nivel');
+ok(mk({ escenario: 'sin marcar', pantalla: 'Hoy' }).renderVals().monthCells.length === 32, 'mes en Hoy: 1 vacía + 31 días');
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);

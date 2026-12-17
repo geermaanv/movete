@@ -20,3 +20,9 @@ Reglas: `docs/estrategia/definicion-de-hecho.md`. Prueba de la lógica: `node pr
 
 ## Paleta (2026-12-17)
 El color del día va solo en el menú inferior. Opción `paleta`: azules (por defecto), cálida, o verde del día con casillas hechas en negro. Así el color del día no coincide con el verde de las casillas.
+
+## Semáforo + celeste (2026-12-17)
+- Día: gris, rojo, amarillo, verde, celeste (solo en el menú inferior y en la carita).
+- Carita a la derecha de "Hoy": cambia de boca con los puntos.
+- Casillas: hecho en tinta, violeta o ciruela (opción `casillas`); salteado = gris con borde punteado y raya. Toque: hecho, salteado, sin marcar.
+- Mes de diciembre en Hoy (hoy con borde).

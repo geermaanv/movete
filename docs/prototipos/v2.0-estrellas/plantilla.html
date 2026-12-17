@@ -21,6 +21,12 @@ button{font:inherit;cursor:pointer;user-select:none}
   <div class="sc" style="flex-grow: 1; overflow-y: auto; padding: 20px 16px 20px; display: flex; flex-direction: column; gap: 12px">
     <div style="background: {{rowBg}}; color: {{rowFg}}; border-radius: 14px; padding: 4px 2px; display: flex; align-items: center; justify-content: space-between" role="img" aria-label="{{dayAria}}">
       <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 28px; font-weight: 700">Hoy</h1>
+      <svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="18" fill="{{faceBg}}" stroke="#1d1d1b" stroke-width="2"></circle>
+        <circle cx="14" cy="16" r="2.2" fill="#1d1d1b"></circle>
+        <circle cx="26" cy="16" r="2.2" fill="#1d1d1b"></circle>
+        <path d="{{mouth}}" fill="{{mouthFill}}" stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 8px">
@@ -30,6 +36,7 @@ button{font:inherit;cursor:pointer;user-select:none}
             <span style="width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 4px">
               <span style="font-size: 15px; font-weight: 600; line-height: 1.2">{{t.name}}</span>
               <sc-if value="{{t.isOk}}" hint-placeholder-val="{{false}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg></sc-if>
+              <sc-if value="{{t.isSkip}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"></path></svg></sc-if>
             </span>
             <span style="font-size: 12px; opacity: {{t.subOp}}">{{t.sub}}</span>
           </button>
@@ -44,6 +51,7 @@ button{font:inherit;cursor:pointer;user-select:none}
             <span style="width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 4px">
               <span style="font-size: 13px; font-weight: 600; line-height: 1.2">{{t.name}}</span>
               <sc-if value="{{t.isOk}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg></sc-if>
+              <sc-if value="{{t.isSkip}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"></path></svg></sc-if>
             </span>
             <span style="font-size: 11px; opacity: {{t.subOp}}">{{t.sub}}</span>
           </button>
@@ -51,12 +59,14 @@ button{font:inherit;cursor:pointer;user-select:none}
       </div>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 4px">
-      <sc-for list="{{week}}" as="c" hint-placeholder-count="7">
-        <div style="height: 40px; border-radius: 10px; background: {{c.bg}}; color: {{c.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center">
-          <span style="font-size: 12px; font-weight: 600">{{c.d}}</span>
-        </div>
-      </sc-for>
+    <div style="margin-top: 6px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 700; color: #5f5e5a">Diciembre</span>
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+        <sc-for list="{{dows}}" as="w" hint-placeholder-count="7"><span style="text-align: center; font-size: 10px; color: #8c8a83">{{w}}</span></sc-for>
+        <sc-for list="{{monthCells}}" as="c" hint-placeholder-count="35">
+          <div style="height: 32px; border-radius: 8px; background: {{c.bg}}; border: {{c.border}}; color: {{c.fg}}; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: {{c.w}}">{{c.d}}</div>
+        </sc-for>
+      </div>
     </div>
 
     <div style="background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
@@ -142,7 +152,7 @@ button{font:inherit;cursor:pointer;user-select:none}
   </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"escenario":{"editor":"enum","options":["sin marcar","2 estrellas","3 estrellas (buen día)","4 estrellas (excelente)"],"default":"3 estrellas (buen día)"},"paleta":{"editor":"enum","options":["azules","cálida","verde del día y casillas oscuras"],"default":"azules"},"pantalla":{"editor":"enum","options":["Hoy","Mes","Hábitos"],"default":"Hoy"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"escenario":{"editor":"enum","options":["sin marcar","2 estrellas","3 estrellas (buen día)","4 estrellas (excelente)"],"default":"2 estrellas"},"casillas":{"editor":"enum","options":["tinta","violeta","ciruela"],"default":"tinta"},"pantalla":{"editor":"enum","options":["Hoy","Mes","Hábitos"],"default":"Hoy"},"$preview":{"width":390,"height":844}}'>
 var STARS = __STARS__;
 var YEAR = __YEAR__;
 var FOCOS = [
@@ -166,22 +176,22 @@ var SCEN = {
 };
 var LEVELS = ['', 'Rescate', 'En ritmo', 'Buen día', 'Excelente'];
 function starsOf(p) { return p >= 7 ? 4 : p >= 5 ? 3 : p >= 3 ? 2 : p >= 2 ? 1 : 0; }
-var PALS = {
-  'azules': [
-    { bg: '#e3e1da', fg: '#1d1d1b' }, { bg: '#cfe3f5', fg: '#1d1d1b' }, { bg: '#8fc1ea', fg: '#1d1d1b' },
-    { bg: '#2373b8', fg: '#ffffff' }, { bg: '#1b4f9c', fg: '#ffffff' }
-  ],
-  'cálida': [
-    { bg: '#e3e1da', fg: '#1d1d1b' }, { bg: '#f6d9b8', fg: '#1d1d1b' }, { bg: '#f0c53d', fg: '#1d1d1b' },
-    { bg: '#f08a3c', fg: '#1d1d1b' }, { bg: '#7a4fc4', fg: '#ffffff' }
-  ],
-  'verde del día y casillas oscuras': [
-    { bg: '#e3e1da', fg: '#1d1d1b' }, { bg: '#e8943a', fg: '#1d1d1b' }, { bg: '#f0c53d', fg: '#1d1d1b' },
-    { bg: '#2f9e6b', fg: '#ffffff' }, { bg: '#2a8bd6', fg: '#ffffff' }
-  ]
-};
+var LV = [
+  { bg: '#e3e1da', fg: '#1d1d1b' },
+  { bg: '#e8624a', fg: '#1d1d1b' },
+  { bg: '#f0c53d', fg: '#1d1d1b' },
+  { bg: '#2f9e6b', fg: '#ffffff' },
+  { bg: '#2a8bd6', fg: '#ffffff' }
+];
 var NOMBRES = ['sin tracción', 'en marcha', 'bien', 'buen día', 'excelente'];
-var LV = PALS['azules'];
+var HECHO = { 'tinta': '#1d1d1b', 'violeta': '#6b4fc4', 'ciruela': '#a8456b' };
+var MOUTHS = [
+  { d: 'M13 27 H27', fill: 'none' },
+  { d: 'M13 28 Q20 23 27 28', fill: 'none' },
+  { d: 'M13 26 Q20 28 27 26', fill: 'none' },
+  { d: 'M12 24 Q20 32 28 24', fill: 'none' },
+  { d: 'M11 23 Q20 36 29 23 Z', fill: '#ffffff' }
+];
 var HABS = ['sentadillas', 'bici', 'pasos', 'malasana', 'lectura', 'sinpan', 'yoga', 'ruido', 'despacio'];
 var NAMES = { sentadillas: 'Sentadillas', bici: 'Bici Fija', pasos: 'Daily Steps', malasana: 'Malasana', lectura: 'Daily Reading', sinpan: 'No Bread', yoga: 'Yoga Flow', ruido: 'White Noise', despacio: 'Comer Despacio' };
 var DOWS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
@@ -194,28 +204,40 @@ class Component extends DCLogic {
     var self = this, scen = this.props.escenario ?? '3 estrellas (buen día)', pant = this.props.pantalla ?? 'Hoy';
     var key = scen + '|' + pant;
     var s = this.state.key === key ? this.state : { key: key, done: (SCEN[scen] || []).slice(), screen: pant, month: false, kept: false, ask: { med: 'ask', chi: 'ask' }, answers: 0, arch: [] };
-    var done = s.done;
+    var done = s.done, skip = s.skip || [];
     var save = function (patch) { self.setState(Object.assign({}, s, patch, { key: key })); };
     var nF = FOCOS.filter(function (f) { return done.indexOf(f.id) >= 0; }).length;
     var nE = EXTRAS.filter(function (f) { return done.indexOf(f.id) >= 0; }).length;
     var cF = Math.min(2, nF), cE = Math.min(3, nE), pts = 2 * cF + cE, ns = starsOf(pts);
     var tile = function (it) {
-      var on = done.indexOf(it.id) >= 0, n = (YEAR[it.id] || 0) + (on ? 1 : 0), dias = YEAR.dias + (on ? 1 : 0);
+      var on = done.indexOf(it.id) >= 0, sk = skip.indexOf(it.id) >= 0, n = (YEAR[it.id] || 0) + (on ? 1 : 0), dias = YEAR.dias + (on ? 1 : 0);
       var line = [it.sub, Math.round(100 * n / dias) + '% - ' + n].filter(Boolean).join(' / ');
-      return { name: it.name, sub: line, subOp: on ? '1' : '0.85', isOk: on, bg: on ? (oscuras ? '#1d1d1b' : '#2f9e6b') : '#ffffff', fg: on ? '#ffffff' : '#1d1d1b', border: on ? '1px solid ' + (oscuras ? '#1d1d1b' : '#2f9e6b') : '1px solid #e3e1da',
-        aria: it.name + (on ? ': hecho' : ': sin marcar'),
-        tap: function () { var a = on ? done.filter(function (x) { return x !== it.id; }) : done.concat([it.id]); save({ done: a }); } };
+      return { name: it.name, sub: line, subOp: on ? '1' : '0.85', isOk: on, isSkip: sk,
+        bg: on ? hecho : sk ? '#ece9e1' : '#ffffff', fg: on ? '#ffffff' : sk ? '#5f5e5a' : '#1d1d1b',
+        border: on ? '1px solid ' + hecho : sk ? '1px dashed #b9b6ab' : '1px solid #e3e1da',
+        aria: it.name + (on ? ': hecho' : sk ? ': salteado' : ': sin marcar'),
+        tap: function () {
+          var d2 = done.filter(function (x) { return x !== it.id; }), s2 = skip.filter(function (x) { return x !== it.id; });
+          if (!on && !sk) d2 = d2.concat([it.id]); else if (on) s2 = s2.concat([it.id]);
+          save({ done: d2, skip: s2 });
+        } };
     };
-    var pal = this.props.paleta ?? 'azules', oscuras = pal.indexOf('oscuras') >= 0; LV = PALS[pal] || PALS['azules']; var lv = LV[ns];
+    var hecho = HECHO[this.props.casillas ?? 'tinta'] || HECHO['tinta']; var lv = LV[ns];
     var total = HABS.reduce(function (a, h) { return a + (YEAR[h] || 0); }, 0);
     var good = 0, cnt = 0; Object.keys(STARS).forEach(function (k) { cnt++; if (STARS[k][1] >= 3) good++; });
     var best = HABS.slice().sort(function (a, b) { return YEAR[b] - YEAR[a]; })[0];
     var stats = [
       { v: total.toLocaleString('es-AR'), k: 'veces en el año, sumando todos los hábitos' },
       { v: Math.round(100 * total / (HABS.length * YEAR.dias)) + '%', k: 'valor general: promedio de los 9 hábitos' },
-      { v: good + ' de ' + cnt, k: 'días con 3 estrellas o más, últimos 30' },
+      { v: good + ' de ' + cnt, k: 'días verdes o celestes, últimos 30' },
       { v: NAMES[best], k: 'el más constante: ' + Math.round(100 * YEAR[best] / YEAR.dias) + '% del año' }
     ];
+    var monthCells = [{ d: '', bg: 'transparent', border: '1px solid transparent', fg: '#1d1d1b', w: '400' }];
+    for (var md = 1; md <= 31; md++) {
+      if (md < 16) { var mv = STARS['2026-12-' + (md < 10 ? '0' : '') + md] || [0, 0]; monthCells.push({ d: String(md), bg: LV[mv[1]].bg, border: '1px solid ' + LV[mv[1]].bg, fg: LV[mv[1]].fg, w: '400' }); }
+      else if (md === 16) monthCells.push({ d: '16', bg: lv.bg, border: '2px solid #1d1d1b', fg: lv.fg, w: '700' });
+      else monthCells.push({ d: String(md), bg: 'transparent', border: '1px dashed #e3e1da', fg: '#8c8a83', w: '400' });
+    }
     var arch = s.arch;
     var asks = [
       { id: 'med', name: 'Meditation', n: '8 semanas' },
@@ -240,9 +262,7 @@ class Component extends DCLogic {
       isHoy: s.screen === 'Hoy', isMes: s.screen === 'Mes', isHabitos: s.screen === 'Hábitos',
       pts: pts, level: ns, rowBg: 'transparent', rowFg: '#1d1d1b', navBg: lv.bg, dayAria: 'Hoy: ' + NOMBRES[ns], stats: stats,
       focos: FOCOS.map(tile), extras: EXTRAS.map(tile),
-      week: [0, 1, 2, 3, 4, 5, 6].map(function (i) { var dt = new Date(Date.UTC(2026, 11, 9 + i)), v = STARS[dt.toISOString().slice(0, 10)] || [0, 0], n = v[1];
-        return { d: DOWS[(dt.getUTCDay() + 6) % 7], bg: LV[n].bg, fg: LV[n].fg }; }),
-      dows: DOWS, cal: cal,
+      dows: DOWS, cal: cal, monthCells: monthCells, faceBg: lv.bg, mouth: MOUTHS[ns].d, mouthFill: MOUTHS[ns].fill,
       showMonth: !s.kept && !s.month, monthDone: s.kept || s.month, monthMsg: s.kept ? 'Seguís con los mismos focos en enero.' : 'Elegí los focos del mes (en la app, ahí se cambian).',
       keepFocos: function () { save({ kept: true }); }, changeFocos: function () { save({ month: true }); },
       asks: asks, answers: s.answers === 0 ? '' : 'Respondiste ' + s.answers + (s.answers === 1 ? ' vez' : ' veces') + ' a "¿lo soltás?".',
