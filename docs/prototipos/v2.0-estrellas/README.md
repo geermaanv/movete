@@ -53,3 +53,6 @@ Todo en 16 px (márgenes de pantalla, entre bloques, padding de tarjetas y separ
 
 ## Tipografía (2026-12-17)
 Tres tamaños: 12 (etiquetas, subtítulos, extras, días), 15 (texto, nombres de focos, botones), 24 (frase, títulos de pantalla, números de estadísticas, flechas del mes). Dos pesos: 600 y 700.
+
+## Acceso a edición (2026-12-17)
+Se quitó el botón "Editar hábitos" del final. Entradas: casilla punteada "+" en el lugar libre de extras (con punto si hay algo para responder; desaparece con 6 extras) y clic largo en un hábito, que abre el detalle con "Editar todos los hábitos".

@@ -74,4 +74,7 @@ const ed = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let ev = ed.renderV
 const mk2 = src.slice(src.indexOf('<x-dc>'), src.indexOf('</x-dc>'));
 ['div', 'sc-if', 'sc-for', 'button', 'span'].forEach(function (tg) { const a = (mk2.match(new RegExp('<' + tg + '\\b', 'g')) || []).length, b = (mk2.match(new RegExp('</' + tg + '>', 'g')) || []).length; ok(a === b, 'etiquetas <' + tg + '> balanceadas (' + a + '/' + b + ')'); });
 let prof = 0, minp = 0; (mk2.match(/<div\b|<\/div>/g) || []).forEach(function (x) { prof += x === '<div' ? 1 : -1; minp = Math.min(minp, prof); }); ok(prof === 0 && minp === 0, 'los div nunca cierran de más');
+// 11. Casilla "+" en el lugar libre de extras
+const pl2 = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let pv = pl2.renderVals(); ok(pv.showPlus === true && pv.extras.length === 5, '"+" visible con 5 extras');
+pv.goHabitos(); pv = pl2.renderVals(); ok(pv.isHabitos, '"+" abre Hábitos');
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);
