@@ -1,0 +1,84 @@
+# Compila, firma y publica el APK de movete como Release de GitHub al subir un tag v*.
+# Uso: subir la versión en app.json (version y versionCode), commitear a main, y:
+#   git tag v2.0.7 && git push origin v2.0.7
+# Secretos del repo (Settings > Secrets and variables > Actions), los mismos de ~/movete-signing/movete-signing.env:
+#   MOVETE_KEYSTORE_BASE64  (movete.jks en base64: base64 -i movete.jks | pbcopy)
+#   MOVETE_STORE_PASSWORD
+#   MOVETE_KEY_ALIAS
+# La clave de firma nunca va al repo. Siempre se firma con la MISMA clave (si cambia, Android no deja actualizar).
+name: Release APK
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+env:
+  CERT_SHA256: d56b4a07f8e87fef363615734f4adf96bd1e428765b315de0eacf68c6de0c1c0
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: El tag coincide con la versión de app.json
+        run: |
+          VERSION=$(node -p "require('./app.json').expo.version")
+          test "v$VERSION" = "$GITHUB_REF_NAME" || { echo "El tag $GITHUB_REF_NAME no coincide con app.json ($VERSION)"; exit 1; }
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Preparar la clave de firma (fuera del repo)
+        env:
+          KS: ${{ secrets.MOVETE_KEYSTORE_BASE64 }}
+          PW: ${{ secrets.MOVETE_STORE_PASSWORD }}
+          AL: ${{ secrets.MOVETE_KEY_ALIAS }}
+        run: |
+          test -n "$KS" && test -n "$PW" && test -n "$AL" || { echo "Faltan los secretos de firma"; exit 1; }
+          D="$RUNNER_TEMP/movete-signing"
+          mkdir -p "$D"
+          echo "$KS" | base64 -d > "$D/movete.jks"
+          {
+            echo "MOVETE_KEYSTORE=movete.jks"
+            echo "MOVETE_STORE_PASSWORD=$PW"
+            echo "MOVETE_KEY_ALIAS=$AL"
+          } > "$D/movete-signing.env"
+          echo "SIGNING_DIR=$D" >> "$GITHUB_ENV"
+
+      - name: Pruebas de lógica
+        run: |
+          npm ci --no-audit --no-fund
+          npx tsc --noEmit
+          for f in v14_motivacion v15_editor v20_dia v20_estado v20_estadisticas v21_plan; do npx tsx pruebas/$f.ts; done
+          node pruebas/proto14_test.js
+          node pruebas/proto20_test.js
+
+      - name: Compilar y firmar
+        run: ./scripts/build-apk.sh
+
+      - name: Verificar la firma
+        run: |
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          OUT=$("$APKSIGNER" verify --print-certs "dist/movete-$VERSION.apk")
+          echo "$OUT"
+          echo "$OUT" | grep -q "$CERT_SHA256" || { echo "El certificado no es el de siempre"; exit 1; }
+
+      - name: Publicar la Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "dist/movete-$VERSION.apk" \
+            --title "movete $VERSION" --generate-notes --verify-tag
