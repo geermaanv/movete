@@ -5,7 +5,7 @@
  * Un toque recorre hecho, salteado y sin marcar (en un día pasado solo hecho y sin marcar); mantener apretado abre el detalle.
  */
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, Modal, Pressable, ScrollView, Switch, Text, View, useWindowDimensions } from 'react-native';
 import { type BoardItem, boardItems, markOf, setMark, tileText } from '../logic/board';
 import { COLOR_NIVEL, frase, type Habito, type Nivel } from '../logic/dia';
 import { dayKey, MONTH, WEEKDAY } from '../logic/dates';
@@ -13,6 +13,7 @@ import { contestarRepaso, dia2De, hayRepasoDelMes, preguntasSoltar, responder, r
 import { type ComparativoMes, celdasMes, comparativoMes, estadisticas12Meses, estadisticasMes, ultimos12Meses } from '../logic/estadisticas2';
 import { ajustesDe } from '../logic/ajustes2';
 import { logEvent } from '../logic/eventlog';
+import { activarAvisos, propuesta } from '../logic/plan2';
 import { useStore } from '../logic/store';
 import { formatoValor, guardarValor, quitarValor, ultimoAntes, valorDe } from '../logic/valores2';
 import type { AppState, Mark } from '../logic/types';
@@ -292,6 +293,8 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
       return <Tile key={h.id} item={it} mark={m} sub={tileText(state, it, sel)} grande={grande} onPress={() => tocar(it, m)} onLong={() => openDetail(it.id)} />;
     };
 
+  const plan = useMemo(() => propuesta(state, dia2De(state, hoy), hoy, hoy), [state, hoy]);
+  const avisosOn = !!state.planAvisos?.activo;
   const datos = e.habitos.filter((h) => h.estado === 'dato' && items.has(h.id));
   const guardar = (fn: (d: ReturnType<typeof dia2De>) => ReturnType<typeof dia2De>) => update((st) => ({ ...st, dia2: fn(dia2De(st, hoy)) }));
   const preguntas = preguntasSoltar(state, e, hoy);
@@ -362,6 +365,39 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
             </Tarjeta>
           ))}
 
+        {esHoy && plan.mostrar && (
+          <Tarjeta>
+            <Text accessibilityRole="header" style={{ fontSize: 15, fontWeight: '700', color: INK }}>{plan.titulo}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {plan.items.map((x) => (
+                <View
+                  key={x.id}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: x.hecho ? HECHO.border : '#d9d6cc', backgroundColor: x.hecho ? HECHO.bg : '#ffffff' }}
+                >
+                  <Text style={{ fontSize: 12, fontWeight: '600', color: INK }}>{x.nombre}</Text>
+                  {x.hecho && <Text style={{ fontSize: 12, fontWeight: '700', color: INK }}>✓</Text>}
+                </View>
+              ))}
+            </View>
+            <Text style={{ fontSize: 12, color: '#5f5e5a' }}>{plan.porque}</Text>
+            <View style={{ gap: 4 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Text style={{ fontSize: 15, color: INK }}>Avisarme</Text>
+                <Switch
+                  accessibilityLabel="Avisos del plan"
+                  value={avisosOn}
+                  onValueChange={(v) => {
+                    update((st) => activarAvisos(st, v, new Date()));
+                    logEvent('config_cambiada', { campo: 'avisos_plan', despues: v ? 'si' : 'no' });
+                  }}
+                  trackColor={{ false: '#d9d6cc', true: '#2f9e6b' }}
+                  thumbColor="#ffffff"
+                />
+              </View>
+              <Text style={{ fontSize: 12, color: '#5f5e5a' }}>Hasta 2 avisos por día, a las 9:00 y a las 18:00.</Text>
+            </View>
+          </Tarjeta>
+        )}
         <Grilla celdas={celdas('foco', 4)} columnas={2} render={render(true)} />
         <Grilla celdas={celdas('extra', 6)} columnas={3} render={render(false)} />
         {datos.length > 0 && (

@@ -9,6 +9,8 @@ import { dayKey } from './src/logic/dates';
 import { logEvent, reconcilePlan } from './src/logic/eventlog';
 import { applyExperimentWeek } from './src/logic/experiments';
 import { applyWeekly } from './src/logic/plan';
+import { procesarAvisos, registrarToque } from './src/logic/plan2';
+import { dia2De } from './src/logic/estado2';
 import { LabScreen } from './src/screens/LabScreen';
 import { StoreProvider, useStore } from './src/logic/store';
 import { AjustesScreen } from './src/screens/AjustesScreen';
@@ -63,7 +65,7 @@ function Main() {
     if (!ready) return;
     const d = new Date();
     reconcilePlan(d);
-    update((st) => applyExperimentWeek(applyWeekly(st, d), d));
+    update((st) => procesarAvisos(applyExperimentWeek(applyWeekly(st, d), d), dia2De(st, dayKey(d)), d));
   }, [ready, today, update]);
 
   useEffect(() => {
@@ -78,6 +80,13 @@ function Main() {
     const target = targetFromResponse(response);
     Notifications.clearLastNotificationResponseAsync().catch(() => {});
     if (!target) return;
+    if (target.kind === 'plan') {
+      if (target.slot) update((st) => registrarToque(st, target.slot!));
+      logEvent('aviso_respuesta', { date: target.date ?? today, accion: 'abrir_plan', entregadaTs: response.notification.date });
+      setDetail(null);
+      setTab('hoy');
+      return;
+    }
     const prevista = eveningTime(state, target.date ?? today).getTime();
     logEvent('aviso_respuesta', {
       date: target.date ?? today,
