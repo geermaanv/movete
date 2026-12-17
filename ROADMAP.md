@@ -70,5 +70,6 @@ Brecha conocida: no se pudo ver la app ni el prototipo en pantalla; la lógica e
 ## Plan del día y avisos (2.0.5, en la app; sin compilar)
 
 - Tarjeta "Propuesta para llegar a verde hoy" en Hoy (`src/logic/plan2.ts`): 2 focos y 3 extras, los de mayor tasa ese día de la semana en las últimas 12 semanas. Día tranquilo (menos de 40% de días buenos): propuesta suave que apunta a amarillo. Se oculta con el día en verde.
+- La tarjeta se compacta sola con la primera marca del día ("n de 5" y 5 segmentos con los puntos reales); tocar el encabezado la abre o la cierra.
 - Interruptor "Avisarme" (apagado por defecto): hasta 2 avisos por día, a las 9:00 y a las 18:00 (el de las 18 no sale si el día ya está en verde). Se apagan solos tras 3 ignorados seguidos.
 - Pendiente: experimento de semanas con plan y sin plan para medir si ayuda; aprender la hora de cada hábito desde las marcas; sorpresa (sacada por ahora).

@@ -245,6 +245,8 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
   const [eligiendo, setEligiendo] = useState<string | null>(null);
   const [disparo, setDisparo] = useState(0);
   const [menu, setMenu] = useState(false);
+  // null = automático: se compacta con la primera marca del día; tocar el encabezado fija abierta o cerrada.
+  const [planAbierto, setPlanAbierto] = useState<boolean | null>(null);
   const [entrada, setEntrada] = useState<{ id: string; v: number; dia: string } | null>(null);
   // Si cambia el día con la app abierta, vuelve a hoy.
   const ultimoHoy = useRef(hoy);
@@ -295,6 +297,8 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
 
   const plan = useMemo(() => propuesta(state, dia2De(state, hoy), hoy, hoy), [state, hoy]);
   const avisosOn = !!state.planAvisos?.activo;
+  const planDesplegado = planAbierto ?? resumenHoy.hechos === 0;
+  const avance = Math.min(5, resumenHoy.puntos);
   const datos = e.habitos.filter((h) => h.estado === 'dato' && items.has(h.id));
   const guardar = (fn: (d: ReturnType<typeof dia2De>) => ReturnType<typeof dia2De>) => update((st) => ({ ...st, dia2: fn(dia2De(st, hoy)) }));
   const preguntas = preguntasSoltar(state, e, hoy);
@@ -367,35 +371,56 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
 
         {esHoy && plan.mostrar && (
           <Tarjeta>
-            <Text accessibilityRole="header" style={{ fontSize: 15, fontWeight: '700', color: INK }}>{plan.titulo}</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {plan.items.map((x) => (
-                <View
-                  key={x.id}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: x.hecho ? HECHO.border : '#d9d6cc', backgroundColor: x.hecho ? HECHO.bg : '#ffffff' }}
-                >
-                  <Text style={{ fontSize: 12, fontWeight: '600', color: INK }}>{x.nombre}</Text>
-                  {x.hecho && <Text style={{ fontSize: 12, fontWeight: '700', color: INK }}>✓</Text>}
-                </View>
-              ))}
-            </View>
-            <Text style={{ fontSize: 12, color: '#5f5e5a' }}>{plan.porque}</Text>
-            <View style={{ gap: 4 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Text style={{ fontSize: 15, color: INK }}>Avisarme</Text>
-                <Switch
-                  accessibilityLabel="Avisos del plan"
-                  value={avisosOn}
-                  onValueChange={(v) => {
-                    update((st) => activarAvisos(st, v, new Date()));
-                    logEvent('config_cambiada', { campo: 'avisos_plan', despues: v ? 'si' : 'no' });
-                  }}
-                  trackColor={{ false: '#d9d6cc', true: '#2f9e6b' }}
-                  thumbColor="#ffffff"
-                />
+            <Pressable
+              onPress={() => setPlanAbierto(!planDesplegado)}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: planDesplegado }}
+              accessibilityLabel={planDesplegado ? 'Cerrar la propuesta' : 'Abrir la propuesta'}
+              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}
+            >
+              <Text accessibilityRole="header" style={{ flex: 1, fontSize: 15, fontWeight: '700', color: INK }}>{plan.titulo}</Text>
+              {!planDesplegado && <Text style={{ fontSize: 12, fontWeight: '600', color: INK, fontVariant: ['tabular-nums'] }}>{avance} de 5</Text>}
+              <Text style={{ fontSize: 12, fontWeight: '700', color: INK }}>{planDesplegado ? '▲' : '▼'}</Text>
+            </Pressable>
+            {!planDesplegado && (
+              <View style={{ flexDirection: 'row', gap: 4 }} accessibilityLabel={`${avance} de 5`}>
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <View key={i} style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: i < avance ? '#2f9e6b' : '#e3e1da' }} />
+                ))}
               </View>
-              <Text style={{ fontSize: 12, color: '#5f5e5a' }}>Hasta 2 avisos por día, a las 9:00 y a las 18:00.</Text>
-            </View>
+            )}
+            {planDesplegado && (
+              <>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {plan.items.map((x) => (
+                    <View
+                      key={x.id}
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: x.hecho ? HECHO.border : '#d9d6cc', backgroundColor: x.hecho ? HECHO.bg : '#ffffff' }}
+                    >
+                      <Text style={{ fontSize: 12, fontWeight: '600', color: INK }}>{x.nombre}</Text>
+                      {x.hecho && <Text style={{ fontSize: 12, fontWeight: '700', color: INK }}>✓</Text>}
+                    </View>
+                  ))}
+                </View>
+                <Text style={{ fontSize: 12, color: '#5f5e5a' }}>{plan.porque}</Text>
+                <View style={{ gap: 4 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <Text style={{ fontSize: 15, color: INK }}>Avisarme</Text>
+                    <Switch
+                      accessibilityLabel="Avisos del plan"
+                      value={avisosOn}
+                      onValueChange={(v) => {
+                        update((st) => activarAvisos(st, v, new Date()));
+                        logEvent('config_cambiada', { campo: 'avisos_plan', despues: v ? 'si' : 'no' });
+                      }}
+                      trackColor={{ false: '#d9d6cc', true: '#2f9e6b' }}
+                      thumbColor="#ffffff"
+                    />
+                  </View>
+                  <Text style={{ fontSize: 12, color: '#5f5e5a' }}>Hasta 2 avisos por día, a las 9:00 y a las 18:00.</Text>
+                </View>
+              </>
+            )}
           </Tarjeta>
         )}
         <Grilla celdas={celdas('foco', 4)} columnas={2} render={render(true)} />
