@@ -49,8 +49,9 @@ hv.asks[0].aband(); hv = h.renderVals(); ok(hv.archived.some(x => x.name === 'Ta
 // 7. Salteado: tercer toque; no suma; carita cambia con el nivel
 const sk = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let sv = sk.renderVals();
 sv.focos[0].tap(); sv = sk.renderVals(); ok(sv.pts === 2 && sv.focos[0].isOk, 'primer toque: hecho');
-sv.focos[0].tap(); sv = sk.renderVals(); ok(sv.pts === 0 && sv.focos[0].isSkip && !sv.focos[0].isOk, 'segundo toque: salteado, no suma');
-sv.focos[0].tap(); sv = sk.renderVals(); ok(!sv.focos[0].isSkip && !sv.focos[0].isOk, 'tercer toque: sin marcar');
+sv.focos[0].tap(); sv = sk.renderVals(); ok(sv.pts === 0 && sv.focos[0].isNo && !sv.focos[0].isOk && /^✕ /.test(sv.focos[0].name), 'segundo toque: no, no suma');
+sv.focos[0].tap(); sv = sk.renderVals(); ok(sv.pts === 0 && sv.focos[0].isSkip && !sv.focos[0].isNo && !sv.focos[0].isOk, 'tercer toque: salteado, no suma');
+sv.focos[0].tap(); sv = sk.renderVals(); ok(!sv.focos[0].isSkip && !sv.focos[0].isNo && !sv.focos[0].isOk, 'cuarto toque: sin marcar');
 const fondos = [0, 1, 2, 3].map(function (k) { return mk({ escenario: ['sin marcar', '2 estrellas', '3 estrellas (buen día)', '4 estrellas (excelente)'][k], pantalla: 'Hoy' }).renderVals().bg; });
 ok(new Set(fondos).size === 4, 'el fondo cambia con el nivel');
 const pl = mk({ escenario: '4 estrellas (excelente)', pantalla: 'Hoy' }).renderVals(); ok(pl.phrase === 'Hoy es un excelente día' && pl.party && pl.confetti.length > 20, 'frase y más confeti en excelente');

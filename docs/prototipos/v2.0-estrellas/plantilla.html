@@ -438,14 +438,14 @@ class Component extends DCLogic {
       if (isToday) save(Object.assign({ done: d2 }, extra)); else { var p2 = Object.assign({}, past); p2[sel] = d2.filter(function (x) { return skip.indexOf(x) < 0; }); save(Object.assign({ past: p2 }, extra)); }
     };
     var tile = function (it) {
-      var on = done.indexOf(it.id) >= 0, sk = skip.indexOf(it.id) >= 0, n = (YEAR[it.id] || 0) + (on && isToday ? 1 : 0), dias = YEAR.dias + (isToday ? 1 : 0);
+      var on = done.indexOf(it.id) >= 0, sk = skip.indexOf(it.id) >= 0, nod = ((s.nos || {})[sel] || []), no = nod.indexOf(it.id) >= 0, n = (YEAR[it.id] || 0) + (on && isToday ? 1 : 0), dias = YEAR.dias + (isToday ? 1 : 0);
       var cf = cfgOf(it.id), qty = cf.tipo === 'num' ? cf.cant + (cf.unit === 's' ? ' s' : '') : '';
       var line = [qty, Math.round(100 * n / dias) + '% - ' + n].filter(Boolean).join(' / ');
       if (cf.tipo === 'val') { var cur = valOn(it.id, sel), lastv = lastBefore(it.id, sel + '~'); line = cur !== undefined ? fmtV(cur, cf.unit) : lastv ? fmtV(lastv.v, cf.unit) : ''; }
-      return { name: it.name, sub: line, subOp: on ? '1' : '0.85', isOk: on, isSkip: sk,
-        bg: on ? HECHO.bg : sk ? '#ece9e1' : '#ffffff', fg: on ? '#1d1d1b' : sk ? '#5f5e5a' : '#1d1d1b',
-        border: on ? '1px solid ' + HECHO.border : sk ? '1px dashed #b9b6ab' : '1px solid #e3e1da',
-        aria: it.name + (on ? ': hecho' : sk ? ': salteado' : ': sin marcar') + '. Mantener apretado para ver el detalle',
+      return { name: (no ? '✕ ' : '') + it.name, sub: line, subOp: on ? '1' : '0.85', isOk: on, isSkip: sk, isNo: no,
+        bg: on ? HECHO.bg : sk || no ? '#ece9e1' : '#ffffff', fg: on ? '#1d1d1b' : sk || no ? '#5f5e5a' : '#1d1d1b',
+        border: on ? '1px solid ' + HECHO.border : sk ? '1px dashed #b9b6ab' : no ? '1px solid #c9c6bb' : '1px solid #e3e1da',
+        aria: it.name + (on ? ': hecho' : no ? ': no' : sk ? ': salteado' : ': sin marcar') + '. Mantener apretado para ver el detalle',
         anim: on && isToday && alg.indexOf('respiro') >= 0 ? 'breath 1.4s ease-in-out 1' : 'none',
         down: function () { self._lpFired = false; clearTimeout(self._lp); self._lp = setTimeout(function () { self._lpFired = true; save({ detail: it.id }); }, 500); },
         up: function () { clearTimeout(self._lp); },
@@ -453,9 +453,11 @@ class Component extends DCLogic {
         tap: function () {
           if (self._lpFired) { self._lpFired = false; return; }
           if (cf.tipo === 'val') { var c0 = valOn(it.id, sel), l0 = lastBefore(it.id, sel); save({ entry: it.id, entryV: c0 !== undefined ? c0 : l0 ? l0.v : (cf.unit === 'kg' ? 70 : 80) }); return; }
-          var d2 = done.filter(function (x) { return x !== it.id; }), s2 = skip.filter(function (x) { return x !== it.id; });
-          if (!on && !sk) d2 = d2.concat([it.id]); else if (on && isToday) s2 = s2.concat([it.id]);
-          if (isToday) save({ done: d2, skip: s2 }); else { var p2 = Object.assign({}, past); p2[sel] = d2.filter(function (x) { return skip.indexOf(x) < 0; }); save({ past: p2 }); }
+          // Hoy: sin marcar, hecho, no, salteado. En un día pasado no hay salteado.
+          var d2 = done.filter(function (x) { return x !== it.id; }), s2 = skip.filter(function (x) { return x !== it.id; }), n2 = nod.filter(function (x) { return x !== it.id; });
+          if (!on && !sk && !no) d2 = d2.concat([it.id]); else if (on) n2 = n2.concat([it.id]); else if (no && isToday) s2 = s2.concat([it.id]);
+          var nos2 = Object.assign({}, s.nos || {}); nos2[sel] = n2;
+          if (isToday) save({ done: d2, skip: s2, nos: nos2 }); else { var p2 = Object.assign({}, past); p2[sel] = d2.filter(function (x) { return skip.indexOf(x) < 0; }); save({ past: p2, nos: nos2 }); }
         } };
     };
     var lv = LV[ns];
