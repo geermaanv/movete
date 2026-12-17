@@ -14,7 +14,7 @@ Ayudar al dueño a tener días buenos, día por día, sin culpa ni obligación. 
 - **Extras:** hasta 6 activos, de 1 a 5 minutos. Hoy: Daily Reading, No Bread, Yoga Flow, White Noise, Comer Despacio (queda un lugar libre).
 - **Puntos del día:** cada foco hecho vale 2 y cada extra 1. Cuentan como máximo 2 focos y 3 extras, así que el máximo es 7. Si se hacen más, no suman. Un hábito salteado no suma ni resta. El toque recorre sin marcar, hecho, no, salteado; "no" cuenta como no hecho.
 - **Nivel del día y color:** 0 a 1 puntos = gris (sin tracción); 2 = rojo; 3 a 4 = amarillo; 5 a 6 = **verde (buen día)**; 7 = **celeste (excelente)**. Los colores son los del semáforo más el celeste. El nivel interno va de 0 a 4.
-- **Frase:** el título de Hoy dice "Hoy" (sin marcar), "Hoy vamos por N" (N = hábitos hechos), "Hoy es un buen día" (verde) y "Hoy es un excelente día" (celeste). No hay carita ni contador de puntos en pantalla.
+- **Frase:** el título de Hoy dice "Hoy" (sin marcar), "Hoy vamos N puntos" (N = puntos del día; "Hoy vamos 1 punto" en singular), "Hoy es un buen día" (verde) y "Hoy es un excelente día" (celeste). No hay carita ni contador de puntos en pantalla.
 - Cada día guarda los roles que tenían los hábitos ese día; cambiar roles después no recalcula días pasados.
 
 ## 3. Ciclo de vida de un hábito (decidido)

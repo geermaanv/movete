@@ -54,7 +54,7 @@ sv.focos[0].tap(); sv = sk.renderVals(); ok(!sv.focos[0].isSkip && !sv.focos[0].
 const fondos = [0, 1, 2, 3].map(function (k) { return mk({ escenario: ['sin marcar', '2 estrellas', '3 estrellas (buen día)', '4 estrellas (excelente)'][k], pantalla: 'Hoy' }).renderVals().bg; });
 ok(new Set(fondos).size === 4, 'el fondo cambia con el nivel');
 const pl = mk({ escenario: '4 estrellas (excelente)', pantalla: 'Hoy' }).renderVals(); ok(pl.phrase === 'Hoy es un excelente día' && pl.party && pl.confetti.length > 20, 'frase y más confeti en excelente');
-ok(mk({ escenario: '2 estrellas', pantalla: 'Hoy' }).renderVals().phrase === 'Hoy vamos por 3', 'frase de avance con la cuenta de hábitos');
+ok(mk({ escenario: '2 estrellas', pantalla: 'Hoy' }).renderVals().phrase === 'Hoy vamos 4 puntos', 'frase de avance con los puntos del día (1 foco y 2 extras = 4)');
 ok(mk({ escenario: '3 estrellas (buen día)', pantalla: 'Hoy' }).renderVals().phrase === 'Hoy es un buen día', 'frase de buen día');
 ok(mk({ escenario: 'sin marcar', pantalla: 'Hoy' }).renderVals().phrase === 'Hoy', 'sin marcar: Hoy');
 // estadísticas siguen al mes que se mira

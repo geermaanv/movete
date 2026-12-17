@@ -107,9 +107,9 @@ button{font:inherit;cursor:pointer;user-select:none}
     <sc-if value="{{showDatos}}" hint-placeholder-val="{{true}}">
     <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px">
       <sc-for list="{{datos}}" as="t" hint-placeholder-count="2">
-        <button onClick="{{t.tap}}" onPointerDown="{{t.down}}" onPointerUp="{{t.up}}" onPointerLeave="{{t.up}}" aria-label="{{t.aria}}" style="height: 56px; border: {{t.border}}; border-radius: 14px; background: {{t.bg}}; color: {{t.fg}}; padding: 6px 10px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left">
-          <span style="font-size: 12px; font-weight: 600; line-height: 1.2; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 100%">{{t.name}}</span>
-          <span style="font-size: 12px; opacity: {{t.subOp}}">{{t.sub}}</span>
+        <button onClick="{{t.tap}}" onPointerDown="{{t.down}}" onPointerUp="{{t.up}}" onPointerLeave="{{t.up}}" aria-label="{{t.aria}}" style="height: 36px; border: {{t.border}}; border-radius: 14px; background: {{t.bg}}; color: {{t.fg}}; padding: 0 10px; display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 6px; text-align: left">
+          <span style="font-size: 12px; font-weight: 600; line-height: 1.2; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0">{{t.name}}</span>
+          <span style="font-size: 12px; white-space: nowrap; opacity: {{t.subOp}}">{{t.sub}}</span>
         </button>
       </sc-for>
     </div>
@@ -489,7 +489,7 @@ class Component extends DCLogic {
     var nHechos = focosV.concat(extrasV).filter(function (f) { return done.indexOf(f.id) >= 0; }).length;
     var DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
     var selD = new Date(Date.UTC(+sel.slice(0,4), +sel.slice(5,7) - 1, +sel.slice(8,10)));
-    var phrase = !isToday ? DIAS[selD.getUTCDay()] + ' ' + selD.getUTCDate() + ' de ' + MESES[selD.getUTCMonth()].toLowerCase() : ns === 4 ? 'Hoy es un excelente día' : ns === 3 ? 'Hoy es un buen día' : nHechos > 0 ? 'Hoy vamos por ' + nHechos : 'Hoy';
+    var phrase = !isToday ? DIAS[selD.getUTCDay()] + ' ' + selD.getUTCDate() + ' de ' + MESES[selD.getUTCMonth()].toLowerCase() : ns === 4 ? 'Hoy es un excelente día' : ns === 3 ? 'Hoy es un buen día' : pts > 0 ? 'Hoy vamos ' + pts + (pts === 1 ? ' punto' : ' puntos') : 'Hoy';
     var CONF = ['#e8624a', '#f0c53d', '#2f9e6b', '#2a8bd6', '#ffffff'], confetti = [];
     var nconf = ns === 4 ? 44 : 18; for (var ci = 0; ci < nconf; ci++) confetti.push({ x: (2 + (ci * 97 / nconf)) + '%', w: (6 + (ci % 3) * 2) + 'px', h: (9 + (ci % 4) * (ns === 4 ? 3 : 2)) + 'px', c: CONF[ci % 5], t: (1.6 + (ci % 5) * 0.25) + 's', dl: ((ci * 37) % 10) / 20 + 's', n: ns === 4 ? 2 : 1 });
     var dItem = ALL.filter(function (x) { return x.id === detail; })[0], dIsFoco = !!detail && roleOf(detail) === 'foco';

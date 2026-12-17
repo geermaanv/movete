@@ -40,7 +40,7 @@ El color del día va solo en el menú inferior. Opción `paleta`: azules (por de
 - Generar el tablero: reemplazar `__STARS__`, `__YEAR__` y `__MONTHS__` de `plantilla.html` por `estrellas.json`, `anio.json` y `meses.json`.
 
 ## Frase y fondo pleno (2026-12-17)
-- Solo fondo pleno. El título de Hoy es una frase: "Hoy", "Hoy vamos por N" (N = hábitos hechos), "Hoy es un buen día", "Hoy es un excelente día". El ícono de ajustes tiene círculo propio para no perderse.
+- Solo fondo pleno. El título de Hoy es una frase: "Hoy", "Hoy vamos por N" (N = hábitos hechos; desde el 2026-12-17: "Hoy vamos N puntos", N = puntos del día), "Hoy es un buen día", "Hoy es un excelente día". El ícono de ajustes tiene círculo propio para no perderse.
 - Opción `alegría`: frase / frase y respiro (la casilla marcada "respira" una vez) / frase, respiro y confeti (más confeti y dos pasadas en excelente).
 
 ## Estadísticas y edición (2026-12-17)
@@ -85,10 +85,13 @@ Se llega con el ícono de ajustes, a la derecha de la frase de Hoy. Lista los fo
 - Nombres largos: tope de 2 líneas con puntos suspensivos. Meses de 6 filas probados (agosto 2026).
 
 ## Datos: tercer tipo de tarjeta (2026-12-17)
-- Los hábitos tienen tres lugares en Hoy: foco (grande, 2 por fila), extra (3 por fila) y **dato** (3 por fila pero más bajo, 56 px). El dato **no suma puntos, no cambia el color ni la frase del día y no tiene tope**. Pensado para lo que se registra como un valor (peso, cintura), sin tocar los topes de 4 y 6.
+- Los hábitos tienen tres lugares en Hoy: foco (grande, 2 por fila), extra (3 por fila) y **dato** (3 por fila pero la mitad de alto de un extra, 36 px, con el nombre a la izquierda y el valor a la derecha en una sola fila). El dato **no suma puntos, no cambia el color ni la frase del día y no tiene tope**. Pensado para lo que se registra como un valor (peso, cintura), sin tocar los topes de 4 y 6.
 - En el detalle, el selector de estado es: Foco, Extra, Dato, Incorporado, Abandonado. Pasar un hábito a Dato libera su lugar de foco o extra. Se puede volver a foco o extra si hay lugar.
 - Un dato se marca con Valor (o con Sí o No, si se prefiere): la casilla muestra el último valor con su unidad ("82,7 kg"). Al tocarla se abre un panel con − y + (paso 0,1 o 0,5) que arranca del último valor, con Guardar, Cancelar y "Quitar el valor de este día". Funciona también en días pasados. Cargado, queda en verde claro como hecho, pero no suma.
 - Detalle de un dato: gráfico de los últimos 26 registros, último valor y cambio en 30 días. Ajustes: Se marca con Sí o No, Cantidad o Valor, con unidad (kg, cm, %) y paso al cargar.
 - La lista de Hábitos tiene la sección "Datos, no suman al color del día" con "+ Dato nuevo" (un dato nuevo arranca como Valor en kg).
 - La propiedad `valores` (peso y cintura / sin) del canvas activa el ejemplo: Peso y Cintura como datos. Los valores son de ejemplo, no datos reales. Las pruebas corren con `valores: sin` salvo los grupos 20 y 21.
 - Este prototipo todavía no tiene lo que se hizo directo en la app: el menú en lugar del ícono de ajustes, el calendario unido a las estadísticas del mes, el gráfico de 12 meses y el estado "no" del toque.
+
+- Frase de avance (2026-12-17): "Hoy vamos 4 puntos" (sin "por", con la palabra puntos; "1 punto" en singular). N son los puntos del día.
+- Tarjeta de dato: 36 px de alto (la mitad de un extra), nombre a la izquierda y valor a la derecha en una sola fila.
