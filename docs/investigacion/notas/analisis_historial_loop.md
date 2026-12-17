@@ -18,3 +18,19 @@ Límites: lo que se hizo desde que se usa movete queda en la app, no en este exp
 - Como los hábitos son prácticamente independientes, "todos hechos" mezcla cosas que no se mueven juntas. Un núcleo chico definido por vos tiene más sentido que el total.
 - La cantidad de hábitos subió en pocos meses (de 5 a 11) y 3 se cayeron. Cada hábito nuevo baja la probabilidad de un día completo.
 - Falta lo principal: sin el cierre del día no se sabe qué días se sintieron buenos.
+
+## Modelo 2+3 (Anclas y Mantenimiento) probado con el historial
+
+Propuesta del dueño: 2 Anclas y 2 o 3 de Mantenimiento; estados Rojo, Amarillo, Verde y Completo; una Ancla puede pasar a su versión chica en días de baja energía. Script: `herramientas/analisis/modelo_2mas3.py`, salida en `modelo_2mas3_salida.txt`. Los mapeos de hábitos a Ancla o Mantenimiento son hipotéticos, solo para probar las reglas. Ventana: 30 días (16-nov al 15-dic), poca muestra.
+
+| Mapeo (Anclas) | Completo | Verde | Amarillo | Rojo |
+|---|---|---|---|---|
+| Sentadillas + Bici Fija | 30% | 16% | 40% | 13% |
+| Sentadillas + Daily Steps | 33% | 13% | 30% | 23% |
+| Malasana + Bici Fija | 36% | 10% | 33% | 20% |
+
+Lectura:
+- Con "todos los hábitos" hubo 0 días completos en esos mismos 30 días. Con 2+3 hay entre 30% y 36% de días Completos y entre 40% y 49% entre Verde y Completo: el objetivo pasa a ser alcanzable sin bajar el nivel de lo que se pide.
+- Hueco en las reglas: una Ancla hecha con menos de 2 chicas, o 1 Ancla con 2 chicas, no llega a Verde. Un día con 1 Ancla y 0 o 1 chicas es Rojo. En los mapeos probados fueron 2 a 5 días de 30 (Rojo con al menos una Ancla hecha).
+- Falta resolver qué cuenta la versión chica: si una Ancla pasada a su versión chica cuenta como chica o como Ancla.
+- Sigue sin medirse si Verde o Completo coincide con un día que se sintió bueno (falta el cierre del día).

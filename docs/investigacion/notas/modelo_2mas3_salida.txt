@@ -1,0 +1,6 @@
+Mapeo 1 (30 días desde 2026-11-16): Completo 9 (30%), Verde 5 (16%), Amarillo 12 (40%), Rojo 4 (13%)
+  Anclas: ['Sentadillas', 'Bici Fija'] | Chicas: ['Daily Reading', 'No Bread', 'Daily Steps']
+Mapeo 2 (30 días desde 2026-11-16): Completo 10 (33%), Verde 4 (13%), Amarillo 9 (30%), Rojo 7 (23%)
+  Anclas: ['Sentadillas', 'Daily Steps'] | Chicas: ['No Bread', 'Daily Reading', 'Malasana']
+Mapeo 3 (30 días desde 2026-11-16): Completo 11 (36%), Verde 3 (10%), Amarillo 10 (33%), Rojo 6 (20%)
+  Anclas: ['Malasana', 'Bici Fija'] | Chicas: ['No Bread', 'Daily Steps', 'Sentadillas']
