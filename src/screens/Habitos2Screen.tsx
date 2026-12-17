@@ -40,6 +40,7 @@ export function Habitos2Screen({ now, openDetail, volver }: { now: Date; openDet
   const [slot, setSlot] = useState<'foco' | 'extra' | 'dato' | null>(null);
   const [nombre, setNombre] = useState('');
   const [aviso, setAviso] = useState('');
+  const [unidad, setUnidad] = useState('kg');
 
   const meta = (h: Habito) => {
     const it = items.get(h.id);
@@ -66,7 +67,7 @@ export function Habitos2Screen({ now, openDetail, volver }: { now: Date; openDet
 
   const crearEn = () => {
     if (!slot) return;
-    const r = nuevoHabito(state, nombre, slot, hoy);
+    const r = nuevoHabito(state, nombre, slot, hoy, unidad);
     if (!r.ok) {
       setAviso(r.motivo === 'falta el nombre' ? 'Escribí un nombre' : (r.motivo ?? ''));
       return;
@@ -90,6 +91,18 @@ export function Habitos2Screen({ now, openDetail, volver }: { now: Date; openDet
         <Tarjeta>
           <Text style={{ fontSize: 15, fontWeight: '700', color: INK }}>{slot === 'dato' ? 'Dato nuevo' : 'Hábito nuevo'}</Text>
           <TextInput value={nombre} onChangeText={setNombre} placeholder="Nombre" style={{ borderWidth: 1, borderColor: '#d9d6cc', borderRadius: 10, padding: 10, fontSize: 15, color: INK }} />
+          {slot === 'dato' && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Text style={{ fontSize: 15, color: INK }}>Unidad</Text>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {['kg', 'cm', '%'].map((u) => (
+                  <Pressable key={u} onPress={() => setUnidad(u)} style={{ paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: unidad === u ? INK : '#d9d6cc', backgroundColor: unidad === u ? INK : '#ffffff' }}>
+                    <Text style={{ fontSize: 15, fontWeight: '600', color: unidad === u ? '#ffffff' : INK }}>{u}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          )}
           <Pressable onPress={crearEn} style={{ padding: 10, borderRadius: 10, backgroundColor: INK, alignItems: 'center' }}>
             <Text style={{ fontSize: 15, fontWeight: '600', color: '#ffffff' }}>{slot === 'dato' ? 'Crear dato' : 'Crear en este lugar'}</Text>
           </Pressable>

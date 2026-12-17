@@ -113,6 +113,7 @@ ok(boardItems(s0).length > 0, 'el tablero sigue leyendo igual');
   const hoy = '2026-12-16';
   const sin = nuevoHabito(s0, 'Caminar', 'extra', hoy);
   ok(sin.ok && sin.state.dia2!.habitos.some((h) => h.nombre === 'Caminar' && h.estado === 'extra') && boardItems(sin.state).some((i) => i.label === 'Caminar'), 'un hábito nuevo entra al lugar libre de extra y al tablero');
+  { const c = nuevoHabito(s0, 'Cintura', 'dato', hoy, 'cm'); ok(c.ok && c.state.habits.some((x) => x.name === 'Cintura' && x.valor?.unit === 'cm'), 'dato nuevo con la unidad elegida (cm)'); }
   ok(!nuevoHabito(s0, 'Otro', 'foco', hoy).ok, 'sin lugar libre de foco no se crea');
   ok(!nuevoHabito(s0, '  ', 'extra', hoy).ok, 'sin nombre no se crea');
   const dos = nuevoHabito(sin.state, 'Otro más', 'extra', hoy);
