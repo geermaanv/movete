@@ -19,7 +19,7 @@ App Android personal de movimiento y hábitos (Expo / React Native). Estado y ho
 ## Comandos
 
 - Tipos y lint: `npx tsc --noEmit` y `npx expo lint`.
-- Pruebas de lógica: `npx tsx pruebas/v14_motivacion.ts`, `npx tsx pruebas/v15_editor.ts`, `node pruebas/proto14_test.js`, `node pruebas/proto20_test.js`, `npx tsx pruebas/v20_dia.ts`, `npx tsx pruebas/v20_estado.ts`.
+- Pruebas de lógica: `npx tsx pruebas/v14_motivacion.ts`, `npx tsx pruebas/v15_editor.ts`, `node pruebas/proto14_test.js`, `node pruebas/proto20_test.js`, `npx tsx pruebas/v20_dia.ts`, `npx tsx pruebas/v20_estado.ts`, `npx tsx pruebas/v20_estadisticas.ts`.
 - APK: `export ANDROID_HOME=$HOME/android-sdk JAVA_HOME=$(dirname $(dirname $(readlink -f $(which java)))) SIGNING_DIR=$HOME/movete-signing && ./scripts/build-apk.sh`. Subir versión en `app.json` (`version` y `versionCode`) antes. Siempre firmar con la misma clave (certificado SHA-256 `d56b4a07f8e87fef363615734f4adf96bd1e428765b315de0eacf68c6de0c1c0`).
 - Después de compilar: verificar la firma con `apksigner verify --print-certs`, copiar el APK a la rama `apk` y actualizar su README. Enlace: `https://github.com/geermaanv/movete/raw/apk/movete-<versión>.apk`.
 - `/android` se genera (CNG): no se edita a mano.
@@ -33,4 +33,4 @@ App Android personal de movimiento y hábitos (Expo / React Native). Estado y ho
 ## Límites en el código
 
 - Los ejercicios son solo los del catálogo (`src/data/exercises.ts`). El editor de texto (`src/logic/catalogo.ts`) no permite cambiar unidad ni técnica, limita el incremento a 2 veces el del catálogo y no deja subir el objetivo a mano (solo bajar).
-- La progresión semanal solo sube si la técnica fue limpia y no costó.
+- La progresión semanal sube si la semana tuvo al menos 5 de 7 días cumplidos (2.0). No hay "costó" ni retroceso automático.

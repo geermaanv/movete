@@ -67,13 +67,16 @@ ok(r2.errors.length === 0 && r2.state.exercises.menton.enabled, 'sacar el # reac
 const r3 = applyText(s0, txt.replace(/Sentadillas: rep, 21, \+1, semana, mín 5/, 'Sentadillas: rep, 21'), today, now);
 ok(r3.errors.length === 0 && r3.state.exercises.sentadilla.inc === 0 && minimumOf(r3.state, 'sentadilla') === undefined, 'sin incremento ni mínimo');
 
-// Hábito numérico con incremento: sube si la semana se cumplió 4+ días.
+// Hábito numérico con incremento: sube si la semana se cumplió 5 de 7 días (2.0).
 let w = r1.state;
 const p2 = boardItems(w).find((i) => i.label === 'Pasos 2')!;
 for (const d of ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10']) w = setMark(w, p2, d, 'ok', now);
+const w4 = applyWeekly({ ...w, lastProgressionWeek: '2026-W50' }, new Date(2026, 11, 14, 9));
+ok(w4.habits.find((h) => h.name === 'Pasos 2')!.target === 8000, 'pasos no suben con 4 días cumplidos');
+w = setMark(w, p2, '2026-12-11', 'ok', now);
 w = { ...w, lastProgressionWeek: '2026-W50' };
 w = applyWeekly(w, new Date(2026, 11, 14, 9));
-ok(w.habits.find((h) => h.name === 'Pasos 2')!.target === 8500, 'pasos suben +500 tras 4 días cumplidos');
+ok(w.habits.find((h) => h.name === 'Pasos 2')!.target === 8500, 'pasos suben +500 tras 5 días cumplidos');
 
 console.log(fails ? fails + ' fallas' : 'todo OK');
 process.exit(fails ? 1 : 0);

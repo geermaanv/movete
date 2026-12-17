@@ -6,6 +6,7 @@
  */
 import { boardItems, markOf, type BoardItem } from './board';
 import { addDaysKey } from './dates';
+import { newId } from './plan';
 import {
   SEMANAS_SIN_HECHOS_PARA_PREGUNTAR, cambiarEstado, crearHabito, registrarRespuesta, resumenDia,
   type Cambio, type Estado, type Habito, type HabitoDia, type ResumenDia, type RespuestasSoltar, type Rol,
@@ -141,4 +142,15 @@ export function preguntasSoltar(state: AppState, e: Estado2, hoy: string): Pregu
     if (dias >= limite) out.push({ id: h.id, nombre: h.nombre, semanas: Math.floor(dias / 7) });
   }
   return out;
+}
+
+/** Hábito nuevo (sí/no) en un lugar libre de foco o extra. Si no hay lugar, no se crea. Pone el nombre en el tablero y en la 2.0. */
+export function nuevoHabito(state: AppState, nombre: string, rol: Rol, hoy: string): { ok: boolean; motivo?: string; state: AppState } {
+  const e = state.dia2 ?? migrar(state, hoy);
+  const id = newId();
+  const r = crear(e, `h:${id}`, nombre, rol);
+  if (!r.ok) return { ok: false, motivo: r.motivo, state };
+  const nm = nombre.trim();
+  const habits = [...state.habits, { id, name: nm, kind: 'hacer' as const, archived: false, createdAt: hoy, days: [] }];
+  return { ok: true, state: { ...state, habits, dia2: r.e } };
 }

@@ -3,8 +3,9 @@
 import { defaultState } from '../src/logic/plan';
 import { boardItems, markOf, setMark, itemById } from '../src/logic/board';
 import { addDaysKey } from '../src/logic/dates';
-import { cambiar, contestarRepaso, crear, hayRepasoDelMes, preguntasSoltar, dia2De, habitosDelDia, migrar, resumenDelDia, responder, rolesDelDia, tomarFoto } from '../src/logic/estado2';
+import { nuevoHabito, cambiar, contestarRepaso, crear, hayRepasoDelMes, preguntasSoltar, dia2De, habitosDelDia, migrar, resumenDelDia, responder, rolesDelDia, tomarFoto } from '../src/logic/estado2';
 import { lugares } from '../src/logic/dia';
+import { ajustar, ajustesDe } from '../src/logic/ajustes2';
 
 let fails = 0;
 const ok = (c: boolean, m: string) => { if (!c) { fails++; console.log('FALLA', m); } else console.log('OK  ', m); };
@@ -84,5 +85,48 @@ ok(boardItems(s0).length > 0, 'el tablero sigue leyendo igual');
   const t1 = responder(e0, 'h:loop_44', 'todavia', hoy);
   ok(!preguntasSoltar(s0, t1.e, hoy).some((p) => p.id === 'h:loop_44'), '"todavía no" calla la pregunta por 4 semanas');
   ok(preguntasSoltar(s0, t1.e, '2027-01-20').some((p) => p.id === 'h:loop_44'), 'y vuelve a aparecer pasadas 4 semanas');
+}
+// Ajustes del detalle
+{
+  const sq = ajustesDe(s0, 'ex:sentadilla')!;
+  ok(sq.catalogo && sq.tipo === 'num' && sq.cant === 21 && sq.inc === 1 && sq.maxInc === 2, 'sentadillas: cantidad 21, +1, tope de incremento 2');
+  ok(!ajustar(s0, 'ex:sentadilla', { cant: 22 }).ok, 'la cantidad de un ejercicio del catálogo no sube a mano');
+  const baja = ajustar(s0, 'ex:sentadilla', { cant: 18 });
+  ok(baja.ok && baja.state.exercises.sentadilla.dailyTarget === 18, 'baja a mano');
+  ok(!ajustar(s0, 'ex:sentadilla', { inc: 3 }).ok && ajustar(s0, 'ex:sentadilla', { inc: 2 }).ok, 'incremento hasta 2 veces el del catálogo');
+  ok(!ajustar(s0, 'ex:malasana', { tipo: 'yn' }).ok, 'un ejercicio del catálogo no pasa a Sí/No');
+  ok(ajustesDe(s0, 'ex:malasana')!.cant === 60 && ajustesDe(s0, 'ex:malasana')!.inc === 10 && ajustesDe(s0, 'ex:malasana')!.unidad === 's', 'malasana: 60 s, +10');
+  const yn = ajustesDe(s0, 'h:loop_26')!;
+  ok(yn.tipo === 'yn' && !yn.catalogo, 'lectura es Sí/No');
+  const num = ajustar(s0, 'h:loop_26', { tipo: 'num', cant: 20, inc: 5 });
+  ok(num.ok && ajustesDe(num.state, 'h:loop_26')!.tipo === 'num' && ajustesDe(num.state, 'h:loop_26')!.cant === 20, 'un hábito pasa a Cantidad y sube a mano');
+  const vuelta = ajustar(num.state, 'h:loop_26', { tipo: 'yn' });
+  ok(vuelta.ok && ajustesDe(vuelta.state, 'h:loop_26')!.tipo === 'yn', 'y vuelve a Sí/No');
+  ok(vuelta.ok && vuelta.state.habits.find((h) => h.id === 'loop_26')!.days.length === s0.habits.find((h) => h.id === 'loop_26')!.days.length, 'cambiar los ajustes no toca el historial');
+  const g = ajustar(s0, 'h:loop_26', { grupo: 'mente' });
+  ok(g.ok && ajustesDe(g.state, 'h:loop_26')!.grupo === 'mente', 'grupo');
+}
+// Hábito nuevo: ocupa un lugar libre y aparece en el tablero
+{
+  const hoy = '2026-12-16';
+  const sin = nuevoHabito(s0, 'Caminar', 'extra', hoy);
+  ok(sin.ok && sin.state.dia2!.habitos.some((h) => h.nombre === 'Caminar' && h.estado === 'extra') && boardItems(sin.state).some((i) => i.label === 'Caminar'), 'un hábito nuevo entra al lugar libre de extra y al tablero');
+  ok(!nuevoHabito(s0, 'Otro', 'foco', hoy).ok, 'sin lugar libre de foco no se crea');
+  ok(!nuevoHabito(s0, '  ', 'extra', hoy).ok, 'sin nombre no se crea');
+  const dos = nuevoHabito(sin.state, 'Otro más', 'extra', hoy);
+  ok(!dos.ok && dos.state.habits.length === sin.state.habits.length, 'el segundo extra no entra (6 de 6)');
+}
+// Retirar lo viejo no pierde datos: con todos los campos opcionales cargados, la 2.0 solo agrega dia2
+{
+  const hoy = '2026-12-16';
+  let st = defaultState();
+  st = { ...st, marks: { 'h:loop_26': { '2026-12-01': 'no' } }, reveals: { '2026-12-01': { dato: 'x' } }, anchors: { 'h:loop_26': 'después del café' }, order: ['h:loop_26'], experiments: [], skipped: [{ date: '2026-12-01', slot: 1 }] };
+  const antes = JSON.stringify(st);
+  let e1 = migrar(st, hoy);
+  e1 = tomarFoto(e1, hoy);
+  const r = cambiar(e1, 'h:loop_56', 'abandonado', hoy);
+  const despues = JSON.stringify({ ...st, dia2: r.e });
+  const sin = { ...JSON.parse(despues) }; delete sin.dia2;
+  ok(JSON.stringify(sin) === antes, 'marcas, datos del día, anclas, orden, experimentos, snacks y días de hábitos quedan igual');
 }
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);

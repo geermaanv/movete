@@ -317,34 +317,22 @@ export function habitStrength(days: Set<string>, now: Date, lookback = 120): num
 
 // ---------- Progresión semanal ----------
 
-export const MIN_DAYS_MET = 4;
+export const MIN_DAYS_MET = 5;
 
 /**
- * +incremento: ≥4 días con el objetivo cumplido, técnica limpia y nada "costó".
- * −2 incrementos: 2 o más series que costaron. Si no, se mantiene.
+ * 2.0: sube el incremento si la semana tuvo al menos 5 de 7 días con el objetivo cumplido. No hay "costó" ni
+ * retroceso: la cantidad solo baja a mano. Sin técnica ni esfuerzo (el toque en Hoy es "hecho").
  */
 export function evaluateExercise(logs: SnackLog[], exerciseId: string, target: number, weekStart: Date, inc = EXERCISE_BY_ID[exerciseId].weeklyIncrement): { to: number; reason: string } {
   const keys = weekDays(weekStart);
   const weekLogs = logs.filter((l) => keys.includes(l.date) && l.sets.some((s) => s.exerciseId === exerciseId));
-  const bad = weekLogs.filter((l) => l.effort === 'costo').length;
-  const regular = weekLogs.filter((l) => l.technique === 'regular').length;
   const daysMet = keys.filter((k) => {
     let sum = 0;
     for (const l of weekLogs) if (l.date === k) for (const s of l.sets) if (s.exerciseId === exerciseId) sum += s.amount;
     return sum >= target;
   }).length;
-
-  if (bad >= 2) {
-    return { to: Math.max(Math.max(1, inc), target - 2 * inc), reason: `${bad} series costaron: retrocede` };
-  }
-  if (bad === 0 && regular === 0 && daysMet >= MIN_DAYS_MET) {
-    return { to: target + inc, reason: `${daysMet} días cumplidos con técnica limpia` };
-  }
-  const why: string[] = [];
-  if (daysMet < MIN_DAYS_MET) why.push(`${daysMet}/${MIN_DAYS_MET} días cumplidos`);
-  if (regular > 0) why.push(`${regular} series con técnica regular`);
-  if (bad === 1) why.push('1 serie costó');
-  return { to: target, reason: `se mantiene (${why.join(', ')})` };
+  if (daysMet >= MIN_DAYS_MET) return { to: target + inc, reason: `${daysMet} de 7 días cumplidos` };
+  return { to: target, reason: `se mantiene (${daysMet} de ${MIN_DAYS_MET} días necesarios)` };
 }
 
 /** Una vez por semana nueva: progresión y desbloqueo. Puro. */

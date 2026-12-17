@@ -12,19 +12,15 @@ import { applyWeekly } from './src/logic/plan';
 import { LabScreen } from './src/screens/LabScreen';
 import { StoreProvider, useStore } from './src/logic/store';
 import { AjustesScreen } from './src/screens/AjustesScreen';
-import { DetalleScreen } from './src/screens/DetalleScreen';
-import { HabitosScreen } from './src/screens/HabitosScreen';
+import { Detalle2Screen } from './src/screens/Detalle2Screen';
+import { Habitos2Screen } from './src/screens/Habitos2Screen';
 import { colorDeHoy, Hoy2Screen } from './src/screens/Hoy2Screen';
-import { ProgresoScreen } from './src/screens/ProgresoScreen';
-import { SemanaScreen } from './src/screens/SemanaScreen';
 import { C, s } from './src/ui/theme';
 
-type Tab = 'hoy' | 'semana' | 'habitos' | 'progreso' | 'lab' | 'ajustes';
+type Tab = 'hoy' | 'habitos' | 'lab' | 'ajustes';
 const TABS: [Tab, string][] = [
   ['hoy', 'Hoy'],
-  ['semana', 'Semana'],
   ['habitos', 'Hábitos'],
-  ['progreso', 'Progreso'],
   ['lab', 'Lab'],
   ['ajustes', 'Ajustes'],
 ];
@@ -124,7 +120,7 @@ function Main() {
   if (detail)
     return (
       <Marco>
-        <DetalleScreen itemId={detail} now={now} close={() => setDetail(null)} />
+        <Detalle2Screen itemId={detail} now={now} close={() => setDetail(null)} />
       </Marco>
     );
 
@@ -135,9 +131,7 @@ function Main() {
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1 }}>
         {tab === 'hoy' && <Hoy2Screen now={now} openDetail={setDetail} openHabitos={() => setTab('habitos')} />}
-        {tab === 'semana' && <SemanaScreen now={now} />}
-        {tab === 'habitos' && <HabitosScreen now={now} />}
-        {tab === 'progreso' && <ProgresoScreen now={now} />}
+        {tab === 'habitos' && <Habitos2Screen now={now} openDetail={setDetail} volver={() => setTab('hoy')} />}
         {tab === 'lab' && <LabScreen now={now} />}
         {tab === 'ajustes' && <AjustesScreen now={now} />}
       </View>
