@@ -83,3 +83,10 @@ Veredicto provisional sobre lo existente. No hay datos de uso, así que "cuestio
 2. ¿Opción A, B o C?
 3. Definición de hecho (§4): ¿correcta, o qué cambiás? ¿Cuántas semanas hasta decidir?
 4. ¿Qué de la tabla de §6 querés esconder desde ya y qué esperar a ver el log?
+
+## 10. Modelo 2+3: nombres decididos (2026-12-17)
+
+- **Focos**: los 2 hábitos grandes (límite duro de 2). Antes "Anclas"; se descartó porque "ancla" ya se usa en la app para "Lo hago después de…".
+- **Extras**: los 2 o 3 hábitos chicos de 1 a 5 min.
+- Estados propuestos por el dueño: Rojo (no se cumplió el mínimo), Amarillo (2 extras), Verde (2 focos, o 1 foco y 3 extras), Completo (2 focos y 2 o 3 extras). Prueba con el historial: `docs/investigacion/notas/analisis_historial_loop.md`.
+- Pendiente de definir: qué focos y extras, la regla para 1 foco con pocos extras, y cómo cuenta la versión chica de un foco.
