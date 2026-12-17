@@ -50,3 +50,6 @@ El color del día va solo en el menú inferior. Opción `paleta`: azules (por de
 
 ## Espaciado (2026-12-17)
 Todo en 16 px (márgenes de pantalla, entre bloques, padding de tarjetas y separación interna), salvo 8 px entre casillas.
+
+## Tipografía (2026-12-17)
+Tres tamaños: 12 (etiquetas, subtítulos, extras, días), 15 (texto, nombres de focos, botones), 24 (frase, títulos de pantalla, números de estadísticas, flechas del mes). Dos pesos: 600 y 700.

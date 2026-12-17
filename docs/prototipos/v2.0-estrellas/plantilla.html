@@ -47,11 +47,11 @@ button{font:inherit;cursor:pointer;user-select:none}
         <sc-for list="{{extras}}" as="t" hint-placeholder-count="6">
           <button onClick="{{t.tap}}" onPointerDown="{{t.down}}" onPointerUp="{{t.up}}" onPointerLeave="{{t.up}}" aria-label="{{t.aria}}" style="animation: {{t.anim}}; height: 72px; border: {{t.border}}; border-radius: 14px; background: {{t.bg}}; color: {{t.fg}}; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left">
             <span style="width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 4px">
-              <span style="font-size: 13px; font-weight: 600; line-height: 1.2">{{t.name}}</span>
+              <span style="font-size: 12px; font-weight: 600; line-height: 1.2">{{t.name}}</span>
               <sc-if value="{{t.isOk}}" hint-placeholder-val="{{false}}"><svg class="pop" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg></sc-if>
               <sc-if value="{{t.isSkip}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"></path></svg></sc-if>
             </span>
-            <span style="font-size: 11px; opacity: {{t.subOp}}">{{t.sub}}</span>
+            <span style="font-size: 12px; opacity: {{t.subOp}}">{{t.sub}}</span>
           </button>
         </sc-for>
       </div>
@@ -59,14 +59,14 @@ button{font:inherit;cursor:pointer;user-select:none}
 
     <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 16px; background: #ffffff; color: #1d1d1b; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px">
       <div style="display: flex; align-items: center; justify-content: space-between">
-        <button onClick="{{prevMonth}}" aria-label="Mes anterior" style="width: 36px; height: 32px; border: 0; background: transparent; font-size: 20px; color: {{prevColor}}">‹</button>
-        <button onClick="{{thisMonth}}" aria-label="Volver al mes actual" style="border: 0; background: transparent; font-size: 14px; font-weight: 700; color: #1d1d1b">{{monthTitle}}</button>
-        <button onClick="{{nextMonth}}" aria-label="Mes siguiente" style="width: 36px; height: 32px; border: 0; background: transparent; font-size: 20px; color: {{nextColor}}">›</button>
+        <button onClick="{{prevMonth}}" aria-label="Mes anterior" style="width: 36px; height: 32px; border: 0; background: transparent; font-size: 24px; color: {{prevColor}}">‹</button>
+        <button onClick="{{thisMonth}}" aria-label="Volver al mes actual" style="border: 0; background: transparent; font-size: 15px; font-weight: 700; color: #1d1d1b">{{monthTitle}}</button>
+        <button onClick="{{nextMonth}}" aria-label="Mes siguiente" style="width: 36px; height: 32px; border: 0; background: transparent; font-size: 24px; color: {{nextColor}}">›</button>
       </div>
       <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
-        <sc-for list="{{dows}}" as="w" hint-placeholder-count="7"><span style="text-align: center; font-size: 10px; color: #8c8a83">{{w}}</span></sc-for>
+        <sc-for list="{{dows}}" as="w" hint-placeholder-count="7"><span style="text-align: center; font-size: 12px; color: #8c8a83">{{w}}</span></sc-for>
         <sc-for list="{{monthCells}}" as="c" hint-placeholder-count="35">
-          <div style="height: 32px; border-radius: 8px; background: {{c.bg}}; border: {{c.border}}; color: {{c.fg}}; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: {{c.w}}">{{c.d}}</div>
+          <div style="height: 32px; border-radius: 8px; background: {{c.bg}}; border: {{c.border}}; color: {{c.fg}}; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: {{c.w}}">{{c.d}}</div>
         </sc-for>
       </div>
     </div>
@@ -75,7 +75,7 @@ button{font:inherit;cursor:pointer;user-select:none}
       <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
         <sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
           <div style="display: flex; flex-direction: column; gap: 2px">
-            <span style="font-size: 22px; font-weight: 700; font-family: 'Space Grotesk', system-ui, sans-serif">{{s.v}}</span>
+            <span style="font-size: 24px; font-weight: 700; font-family: 'Space Grotesk', system-ui, sans-serif">{{s.v}}</span>
             <span style="font-size: 12px; color: #5f5e5a; line-height: 1.3">{{s.k}}</span>
           </div>
         </sc-for>
@@ -86,14 +86,14 @@ button{font:inherit;cursor:pointer;user-select:none}
       <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
         <sc-for list="{{statsYear}}" as="s" hint-placeholder-count="4">
           <div style="display: flex; flex-direction: column; gap: 2px">
-            <span style="font-size: 22px; font-weight: 700; font-family: 'Space Grotesk', system-ui, sans-serif">{{s.v}}</span>
+            <span style="font-size: 24px; font-weight: 700; font-family: 'Space Grotesk', system-ui, sans-serif">{{s.v}}</span>
             <span style="font-size: 12px; color: #5f5e5a; line-height: 1.3">{{s.k}}</span>
           </div>
         </sc-for>
       </div>
     </div>
 
-    <button onClick="{{goHabitos}}" style="align-self: center; border: 0; background: rgba(255,255,255,0.65); color: #1d1d1b; border-radius: 12px; padding: 10px 18px; font-size: 14px; font-weight: 600; margin-top: 16px; position: relative">
+    <button onClick="{{goHabitos}}" style="align-self: center; border: 0; background: rgba(255,255,255,0.65); color: #1d1d1b; border-radius: 12px; padding: 10px 18px; font-size: 15px; font-weight: 600; margin-top: 16px; position: relative">
       Editar hábitos
       <sc-if value="{{hasAsk}}" hint-placeholder-val="{{false}}"><span style="position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 4px; background: #1d1d1b"></span></sc-if>
     </button>
@@ -103,12 +103,12 @@ button{font:inherit;cursor:pointer;user-select:none}
   <sc-if value="{{isDetalle}}" hint-placeholder-val="{{false}}">
   <div class="sc" style="flex-grow: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px">
     <button onClick="{{back}}" style="align-self: flex-start; border: 0; background: transparent; padding: 4px 0; font-size: 15px; color: #5f5e5a">‹ Hoy</button>
-    <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 28px; font-weight: 700">{{dName}}</h1>
-    <span style="font-size: 13px; color: #5f5e5a">{{dRole}}</span>
+    <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 24px; font-weight: 700">{{dName}}</h1>
+    <span style="font-size: 12px; color: #5f5e5a">{{dRole}}</span>
     <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px">
       <sc-for list="{{dStats}}" as="s" hint-placeholder-count="2">
         <div style="display: flex; flex-direction: column; gap: 2px">
-          <span style="font-size: 22px; font-weight: 700; font-family: 'Space Grotesk', system-ui, sans-serif">{{s.v}}</span>
+          <span style="font-size: 24px; font-weight: 700; font-family: 'Space Grotesk', system-ui, sans-serif">{{s.v}}</span>
           <span style="font-size: 12px; color: #5f5e5a; line-height: 1.3">{{s.k}}</span>
         </div>
       </sc-for>
@@ -127,12 +127,12 @@ button{font:inherit;cursor:pointer;user-select:none}
   <sc-if value="{{isHabitos}}" hint-placeholder-val="{{false}}">
   <div class="sc" style="flex-grow: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px">
     <button onClick="{{back}}" style="align-self: flex-start; border: 0; background: transparent; padding: 4px 0; font-size: 15px; color: #5f5e5a">‹ Hoy</button>
-    <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 28px; font-weight: 700">Hábitos</h1>
+    <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 24px; font-weight: 700">Hábitos</h1>
 
     <sc-if value="{{showMonth}}" hint-placeholder-val="{{true}}">
     <div style="background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
       <h2 style="margin: 0; font-size: 15px; font-weight: 700">Empieza enero. ¿Seguís con los mismos focos?</h2>
-      <p style="margin: 0; font-size: 14px; color: #3d3c39">Sentadillas, Bici Fija, Daily Steps y Malasana.</p>
+      <p style="margin: 0; font-size: 15px; color: #3d3c39">Sentadillas, Bici Fija, Daily Steps y Malasana.</p>
       <div style="display: flex; gap: 8px">
         <button onClick="{{keepFocos}}" style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #1d1d1b; background: #1d1d1b; color: #fff; font-weight: 600">Sigo con estos</button>
         <button onClick="{{changeFocos}}" style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #d9d6cc; background: #fff; color: #1d1d1b; font-weight: 600">Cambiar</button>
@@ -140,13 +140,13 @@ button{font:inherit;cursor:pointer;user-select:none}
     </div>
     </sc-if>
     <sc-if value="{{monthDone}}" hint-placeholder-val="{{false}}">
-      <p style="margin: 0; font-size: 13px; color: #5f5e5a">{{monthMsg}}</p>
+      <p style="margin: 0; font-size: 12px; color: #5f5e5a">{{monthMsg}}</p>
     </sc-if>
 
     <sc-for list="{{asks}}" as="a" hint-placeholder-count="2">
       <div style="background: #ffffff; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
         <h2 style="margin: 0; font-size: 15px; font-weight: 700">{{a.title}}</h2>
-        <p style="margin: 0; font-size: 14px; color: #3d3c39">{{a.sub}}</p>
+        <p style="margin: 0; font-size: 15px; color: #3d3c39">{{a.sub}}</p>
         <sc-if value="{{a.choosing}}" hint-placeholder-val="{{false}}">
           <div style="display: flex; gap: 8px">
             <button onClick="{{a.incorp}}" style="flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #2f9e6b; background: #2f9e6b; color: #fff; font-weight: 600">Incorporado</button>
@@ -165,12 +165,12 @@ button{font:inherit;cursor:pointer;user-select:none}
 
     <div style="display: flex; flex-direction: column; gap: 6px">
       <h2 style="margin: 0; font-size: 15px; font-weight: 700">Focos (hasta 4)</h2>
-      <sc-for list="{{roleFocos}}" as="r" hint-placeholder-count="4"><span style="font-size: 14px; padding: 8px 12px; background: #fff; border: 1px solid #e3e1da; border-radius: 10px">{{r}}</span></sc-for>
+      <sc-for list="{{roleFocos}}" as="r" hint-placeholder-count="4"><span style="font-size: 15px; padding: 8px 12px; background: #fff; border: 1px solid #e3e1da; border-radius: 10px">{{r}}</span></sc-for>
       <h2 style="margin: 8px 0 0; font-size: 15px; font-weight: 700">Extras (hasta 6)</h2>
-      <sc-for list="{{roleExtras}}" as="r" hint-placeholder-count="5"><span style="font-size: 14px; padding: 8px 12px; background: #fff; border: 1px solid #e3e1da; border-radius: 10px">{{r}}</span></sc-for>
-      <span style="font-size: 13px; color: #5f5e5a; padding: 8px 12px; border: 1px dashed #d9d6cc; border-radius: 10px">Un lugar libre</span>
+      <sc-for list="{{roleExtras}}" as="r" hint-placeholder-count="5"><span style="font-size: 15px; padding: 8px 12px; background: #fff; border: 1px solid #e3e1da; border-radius: 10px">{{r}}</span></sc-for>
+      <span style="font-size: 12px; color: #5f5e5a; padding: 8px 12px; border: 1px dashed #d9d6cc; border-radius: 10px">Un lugar libre</span>
       <h2 style="margin: 8px 0 0; font-size: 15px; font-weight: 700">Archivados</h2>
-      <sc-for list="{{archived}}" as="r" hint-placeholder-count="2"><span style="font-size: 14px; padding: 8px 12px; background: #ece9e1; border-radius: 10px; display: flex; justify-content: space-between"><span>{{r.name}}</span><span style="color: #5f5e5a">{{r.why}}</span></span></sc-for>
+      <sc-for list="{{archived}}" as="r" hint-placeholder-count="2"><span style="font-size: 15px; padding: 8px 12px; background: #ece9e1; border-radius: 10px; display: flex; justify-content: space-between"><span>{{r.name}}</span><span style="color: #5f5e5a">{{r.why}}</span></span></sc-for>
     </div>
   </div>
   </sc-if>
