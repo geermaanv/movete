@@ -116,3 +116,6 @@ Desde la primera marca del día, la tarjeta del plan se compacta sola: título, 
 ## Corazón verde (propuesta, 2026-12-19)
 Reemplaza la tarjeta del plan, que el dueño dejó de usar a los 3 días por obvia. Un corazón verde (♥) aparece antes del nombre en UNA tarjeta de hábito por día (el check queda a la derecha). Criterio: el hábito se hace bien ese día de la semana (tasa >= 40% en el historial de Loop, `plan.json`) y hace 3 días o más que no se hace; el elegido cambia según el día. El orden de las tarjetas no cambia. Al hacer el hábito, el corazón salta y pasa a verde más oscuro; no se reasigna a otro hábito ese día. Idea para la app: se apaga solo si se ignora 7 días seguidos. Pendiente de decisión del dueño: mantener o quitar los avisos de las 9:00 y 18:00.
 - **Tweaks:** corazón (con/sin) y día (para ver cómo cambia).
+
+## Realce del corazón (6 variantes, 2026-12-19)
+El corazón inicial no sobresalía. Tweak `realce` para comparar: 1 halo verde que respira y borde grueso; 2 corazón grande blanco en círculo verde, con latido; 3 la tarjeta sube al primer lugar de su grupo; 4 tarjeta distinta (fondo verde claro, sombra, un poco más grande); 5 línea de dato ("hace 5 días", en focos también "67% los jueves"); 6 el corazón es una insignia en una esquina que cambia según el día. También `combo 1+2+3+5` (por defecto) y `las seis juntas`.

@@ -88,7 +88,7 @@ rv.extras[0].open(); rv = rl.renderVals(); rv.states[0].tap(); rv = rl.renderVal
 rv.states[4].tap(); rv = rl.renderVals(); ok(rv.dRole === 'Abandonado' && rv.states[4].on, 'abandonar deja marcado Abandonado'); rv.states[3].tap(); rv = rl.renderVals(); ok(rv.dRole === 'Incorporado', 'se puede cambiar a Incorporado'); rv.back(); rv = rl.renderVals(); ok(rv.extras.length === 5 && rv.plusE.length === 1, 'al archivar se libera un lugar');
 rv.plusE[0].tap(); rv = rl.renderVals(); const nz = rv.archived.filter(x => x.name === 'No Azúcar++')[0]; nz.back(); rv = rl.renderVals(); ok(rv.isHoy && rv.extras.length === 6 && rv.extras.some(x => x.name === 'No Azúcar++'), 'un archivado histórico vuelve a ocupar el lugar libre');
 // 13. Ajustes del hábito
-const aj = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let av = aj.renderVals();
+const aj = mk({ escenario: 'sin marcar', pantalla: 'Hoy', realce: 'actual' }); let av = aj.renderVals();
 av.focos[0].open(); av = aj.renderVals(); ok(av.isNum && av.steppers.length === 2 && av.catHint, 'sentadillas: cantidad y sube por semana');
 av.steppers[0].inc(); av = aj.renderVals(); ok(av.steppers[0].v === '21', 'catálogo: la cantidad no sube a mano');
 av.steppers[0].dec(); av = aj.renderVals(); ok(av.steppers[0].v === '20', 'catálogo: la cantidad baja a mano');
@@ -208,5 +208,24 @@ ok(cv.isLista && !cv.showMonth, '"Cambiar" abre la lista y el repaso desaparece'
     ok(v1.focos.concat(v1.extras).filter((x) => x.heartOn).length === 0, 'corazón: no salta a otro hábito al marcar');
   }
   ok(!hearts(pj({ escenario: '3 estrellas (buen día)', 'día': 'Jueves' }).renderVals()).some((x) => x.isOk), 'corazón: un hábito ya hecho no recibe corazón nuevo');
+}
+// Realce del corazón: 6 variantes para probar en el canvas
+{
+  const dias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+  const con = (r, d) => mk({ escenario: 'sin marcar', pantalla: 'Hoy', 'día': d, realce: r }).renderVals();
+  const todos = (v) => v.focos.concat(v.extras);
+  const d0 = dias.find((d) => todos(con('actual', d)).some((x) => x.heartOn));
+  ok(!!d0, 'realce: hay un día con corazón (' + d0 + ')');
+  const th = (r) => todos(con(r, d0)).find((x) => x.heartOn);
+  ok(/halo/.test(th('1 halo').anim) && th('1 halo').extra !== undefined, 'realce 1: halo animado en la tarjeta');
+  ok(th('2 corazón grande').hs > th('actual').hs && th('2 corazón grande').hfg === '#ffffff', 'realce 2: corazón más grande, blanco sobre círculo');
+  const v3 = con('3 subir arriba', d0); const g = v3.focos.some((x) => x.heartOn) ? v3.focos : v3.extras;
+  ok(g[0].heartOn, 'realce 3: la tarjeta con corazón va primera de su grupo');
+  ok(/box-shadow/.test(th('4 tarjeta distinta').extra) && th('4 tarjeta distinta').bg !== '#ffffff', 'realce 4: tarjeta con sombra y fondo propio');
+  ok(/hace \d+ días|sin registro/.test(th('5 dato').sub), 'realce 5: línea "hace N días" (' + th('5 dato').sub + ')');
+  ok(th('6 lugar cambia').heartAbs && !th('6 lugar cambia').heartInl, 'realce 6: corazón como insignia en la esquina');
+  const esq = new Set(dias.map((d) => { const x = todos(con('6 lugar cambia', d)).find((y) => y.heartOn); return x ? x.hAbsStyle.replace(/animation:[^;]*;/, '') : null; }).filter(Boolean));
+  ok(esq.size > 1, 'realce 6: la esquina cambia con el día (' + esq.size + ' posiciones)');
+  ok(todos(con('las seis juntas', d0)).filter((x) => x.heartOn).length === 1, 'realce: las seis juntas siguen siendo un solo corazón');
 }
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);
