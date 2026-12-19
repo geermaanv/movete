@@ -76,6 +76,13 @@ Brecha conocida: no se pudo ver la app ni el prototipo en pantalla; la lógica e
 - Se sacó el aviso de las 18:00 y la tarjeta del plan.
 - Pendiente: medir si el corazón cambia lo que se hace (semanas con y sin corazón).
 
+## Festejos variables (2.0.8)
+
+- Al llegar a verde sale un festejo distinto cada día (`src/logic/festejos.ts`): 14 comunes (confeti, ositos, globos, donas, estrellas, pizzas, fuegos artificiales, gatitos, ola de color, ranitas, meteoritos, flores, luciérnagas, burbujas) elegidos por la fecha, sin repetir el del día anterior. En celeste, el mismo festejo más grande. Cerca de 1 de cada 10 días sale el raro: lluvia de monedas, con la frase "Hoy llueven monedas".
+- Con cada hábito marcado, destello corto en la tarjeta.
+- Emojis del sistema, sin imágenes ni personajes con derechos.
+- Pendiente: ver cómo se ven en el teléfono (las animaciones y los emojis dependen del dispositivo).
+
 ## Ideas a futuro (no ahora)
 
 - Poder apagar el corazón en las tarjetas (hoy solo se apaga el aviso).

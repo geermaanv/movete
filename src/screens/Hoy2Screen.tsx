@@ -14,6 +14,7 @@ import { type ComparativoMes, celdasMes, comparativoMes, estadisticas12Meses, es
 import { ajustesDe } from '../logic/ajustes2';
 import { logEvent } from '../logic/eventlog';
 import { corazonDelDia, textoTarjeta } from '../logic/corazon';
+import { DURACION_MS, type Festejo as FestejoTipo, festejoDelDia, piezas } from '../logic/festejos';
 import { useStore } from '../logic/store';
 import { formatoValor, guardarValor, quitarValor, ultimoAntes, valorDe } from '../logic/valores2';
 import type { AppState, Mark } from '../logic/types';
@@ -99,17 +100,26 @@ function Tile({ item, mark, sub, corazon, grande, onPress, onLong }: { item: Boa
   // Alegría: el check "salta" un instante al marcar (una vez por marca).
   const [escala] = useState(() => new Animated.Value(1));
   const antes = useRef(mark);
+  const [destello] = useState(() => new Animated.Value(0));
   useEffect(() => {
+    if (mark === 'ok' && antes.current !== 'ok') {
+      destello.setValue(1);
+      Animated.timing(destello, { toValue: 0, duration: 700, useNativeDriver: true }).start();
+    }
     if (mark === 'ok' && antes.current !== 'ok')
       Animated.sequence([
         Animated.timing(escala, { toValue: 1.06, duration: 120, useNativeDriver: true }),
         Animated.spring(escala, { toValue: 1, useNativeDriver: true }),
       ]).start();
     antes.current = mark;
-  }, [mark, escala]);
+  }, [mark, escala, destello]);
   return (
     <Animated.View style={{ flex: 1, transform: [{ scale: escala }] }}>
       {corazon === 'activo' && !ok && <Halo />}
+      <Animated.View
+        pointerEvents="none"
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 12, borderWidth: 3, borderColor: '#ffffff', opacity: destello, transform: [{ scale: destello.interpolate({ inputRange: [0, 1], outputRange: [1.1, 1] }) }] }}
+      />
       <Pressable
         onPress={onPress}
         onLongPress={onLong}
@@ -203,43 +213,48 @@ function Grilla<T>({ celdas, columnas, render }: { celdas: T[]; columnas: number
   );
 }
 
-const CONFETI = ['#e8624a', '#f0c53d', '#2f9e6b', '#2a8bd6', '#ffffff'];
-
-/** Confeti: 18 piezas una vez en verde; 44 piezas en dos pasadas en celeste. Se muestra al subir de nivel hoy. */
-function Confeti({ nivel, disparo }: { nivel: Nivel; disparo: number }) {
+/** Festejo: una sola animación (0 a 1) mueve todas las piezas, cada una con su retraso y duración. Se muestra al subir de nivel hoy. */
+function Festejo({ tipo, nivel }: { tipo: FestejoTipo; nivel: Nivel }) {
   const { width, height } = useWindowDimensions();
-  const n = nivel === 4 ? 44 : 18;
-  const pasadas = nivel === 4 ? 2 : 1;
+  const [ps] = useState(() => piezas(tipo, nivel === 4, width, height));
   const [anim] = useState(() => new Animated.Value(0));
+  const [fin, setFin] = useState(false);
   useEffect(() => {
-    if (!disparo) return;
-    anim.setValue(0);
-    Animated.sequence(
-      Array.from({ length: pasadas }, () => Animated.timing(anim, { toValue: 1, duration: 1800, easing: Easing.out(Easing.quad), useNativeDriver: true })).flatMap((a, i) => (i ? [Animated.timing(anim, { toValue: 0, duration: 0, useNativeDriver: true }), a] : [a])),
-    ).start();
-  }, [disparo, pasadas, anim]);
-  if (!disparo) return null;
+    Animated.timing(anim, { toValue: 1, duration: DURACION_MS, easing: Easing.linear, useNativeDriver: true }).start(() => setFin(true));
+  }, [anim]);
+  if (fin) return null;
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden' }}>
-      {Array.from({ length: n }, (_, i) => (
-        <Animated.View
-          key={i}
-          style={{
-            position: 'absolute',
-            left: (2 + (i * 97) / n) * (width / 100),
-            top: -20,
-            width: 6 + (i % 3) * 2,
-            height: 9 + (i % 4) * (nivel === 4 ? 3 : 2),
-            borderRadius: 2,
-            backgroundColor: CONFETI[i % 5],
-            opacity: anim.interpolate({ inputRange: [0, 0.1, 0.85, 1], outputRange: [0, 1, 1, 0] }),
-            transform: [
-              { translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [0, height * (0.55 + (i % 5) * 0.08)] }) },
-              { rotate: anim.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${(i % 2 ? 1 : -1) * (180 + i * 13)}deg`] }) },
-            ],
-          }}
-        />
-      ))}
+    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden' }}>
+      {ps.map((p, i) => {
+        const a = Math.min(p.d, 0.999), z = Math.min(1, p.d + p.dur), e = Math.max(a + 0.0001, z);
+        const op = anim.interpolate({ inputRange: [0, a, Math.min(e, a + p.dur * 0.1 + 0.0001), Math.max(a + 0.0002, e - p.dur * 0.15), e, 1].reduce<number[]>((r, v) => [...r, Math.max(v, r[r.length - 1] ?? 0)], []), outputRange: [0, 0, p.op, p.op, 0, 0] });
+        const f = (de: number, a2: number) => anim.interpolate({ inputRange: [0, a, e, 1], outputRange: [de, de, a2, a2] });
+        const trans: object[] = p.k === 'estela' ? [{ rotate: `${p.rot}deg` }, { translateX: f(0, p.dx) }] : [{ translateX: f(0, p.dx) }, { translateY: f(0, p.dy) }, { rotate: p.rot ? anim.interpolate({ inputRange: [0, a, e, 1], outputRange: ['0deg', '0deg', `${p.rot}deg`, `${p.rot}deg`] }) : '0deg' }];
+        if (p.esc0 !== 1) trans.push({ scale: f(p.esc0, 1) });
+        if (p.k === 'moneda') trans.push({ scaleX: anim.interpolate({ inputRange: [0, a, a + (e - a) * 0.25, a + (e - a) * 0.5, a + (e - a) * 0.75, e, 1].reduce<number[]>((r, v) => [...r, Math.max(v, r[r.length - 1] ?? 0)], []), outputRange: [1, 1, 0.15, 1, 0.15, 1, 1] }) });
+        const base = { position: 'absolute' as const, left: p.x, top: p.y, opacity: op, transform: trans };
+        if (p.k === 'txt')
+          return <Animated.Text key={i} style={{ ...base, fontSize: p.fs, lineHeight: (p.fs ?? 20) * 1.2, color: p.color, textShadowColor: 'rgba(29,29,27,.7)', textShadowRadius: 2, textShadowOffset: { width: 0, height: 1 } }}>{p.txt}</Animated.Text>;
+        if (p.k === 'estela')
+          return (
+            <Animated.View key={i} style={{ ...base, width: p.w, height: p.h, flexDirection: 'row' }}>
+              {[0.1, 0.25, 0.4, 0.6, 0.8, 1].map((o, j) => <View key={j} style={{ flex: 1, backgroundColor: j === 5 ? '#fff3b0' : p.color, opacity: o, borderRadius: j === 5 ? 5 : 0 }} />)}
+            </Animated.View>
+          );
+        return (
+          <Animated.View
+            key={i}
+            style={{
+              ...base, width: p.w, height: p.h, backgroundColor: p.color, alignItems: 'center', justifyContent: 'center',
+              borderRadius: p.k === 'circ' || p.k === 'moneda' ? p.w / 2 : p.k === 'rect' ? 2 : 0,
+              borderWidth: p.borde ? (p.k === 'moneda' ? 3 : p.halo ? 2 : 1.5) : 0, borderColor: p.borde,
+              ...(p.halo ? { elevation: 6, shadowColor: '#ffe14d' } : null),
+            }}
+          >
+            {p.k === 'moneda' && <Text style={{ color: '#8a6508', fontSize: 17, fontWeight: '800', lineHeight: 22 }}>$</Text>}
+          </Animated.View>
+        );
+      })}
     </View>
   );
 }
@@ -320,7 +335,8 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
   const color = COLOR_NIVEL[resumen.nivel];
   const resumenHoy = esHoy ? resumen : resumenDelDia(state, e, hoy);
 
-  // Confeti solo al subir a verde o celeste en el día de hoy.
+  // Festejo solo al subir a verde o celeste en el día de hoy; cambia cada día (src/logic/festejos.ts).
+  const festejo = festejoDelDia(hoy);
   const nivelAntes = useRef(resumenHoy.nivel);
   useEffect(() => {
     if (esHoy && resumenHoy.nivel >= 3 && resumenHoy.nivel > nivelAntes.current) setDisparo((d) => d + 1);
@@ -378,7 +394,7 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 36 }}>
           <Text accessibilityRole="header" style={{ flex: 1, fontSize: 24, fontWeight: '700', color: color.fg }}>
-            {esHoy ? frase(resumen.nivel, resumen.hechos) : fechaLarga(sel)}
+            {esHoy ? (festejo.raro && resumen.nivel >= 3 ? 'Hoy llueven monedas' : frase(resumen.nivel, resumen.hechos)) : fechaLarga(sel)}
           </Text>
           <Pressable
             onPress={() => setMenu(true)}
@@ -571,7 +587,7 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
           </View>
         </Tarjeta>
       </ScrollView>
-      <Confeti nivel={resumenHoy.nivel} disparo={disparo} />
+      {disparo > 0 && <Festejo key={disparo} tipo={festejo.tipo} nivel={resumenHoy.nivel} />}
       <Modal visible={menu} transparent animationType="fade" onRequestClose={() => setMenu(false)}>
         <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.25)' }} onPress={() => setMenu(false)} accessibilityLabel="Cerrar menú">
           <View style={{ position: 'absolute', top: 64, right: 16, backgroundColor: '#ffffff', borderRadius: 14, padding: 8, minWidth: 200 }}>
