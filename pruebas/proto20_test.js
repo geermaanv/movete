@@ -188,24 +188,25 @@ ok(cv.isLista && !cv.showMonth, '"Cambiar" abre la lista y el repaso desaparece'
   ok(x.listDatos.length === 6 && x.datos === undefined || x.listDatos.length === 6, 'se pueden crear más datos: no tienen tope (' + x.listDatos.length + ')');
 }
 
-// Plan del día, avisos y sorpresa (prototipo 2.1)
+// Corazón verde (prototipo 2.1): 1 hábito por día que cambia; reemplaza a la tarjeta del plan
 {
   const pj = (o) => mk(Object.assign({ escenario: 'sin marcar', pantalla: 'Hoy' }, o));
-  let c = pj({ 'día del plan': 'Jueves' }); let v = c.renderVals();
-  ok(v.showPlan && v.planChips.length === 5 && /llegar a verde hoy/.test(v.planTitle), 'plan: jueves propone 5 hábitos para llegar a verde');
-  ok(v.planChips.slice(0, 2).every((x) => /Sentadillas|Daily Steps|Malasana|Bici/.test(x.t)), 'plan: los 2 primeros son focos');
-  c = pj({ 'día del plan': 'Domingo' }); v = c.renderVals();
-  ok(/tranquilo/.test(v.planWhy) && v.planChips.length === 2 && /amarillo/.test(v.planWhy), 'plan: domingo es suave (2 hábitos, apunta a amarillo)');
-  { // Plan compacto: desde la primera marca, con el avance (segmentos y "n de 5")
-    let c = pj({}); let v = c.renderVals();
-    ok(!v.planCompact && v.planOpen && v.planSegs.length === 5, 'plan: sin marcas se ve completo');
-    c = pj({ escenario: '2 estrellas' }); v = c.renderVals();
-    ok(v.planCompact && !v.planOpen && /^\d de 5$/.test(v.planCount) && v.planSegs.filter(function (g) { return g.bg === '#2f9e6b'; }).length === Math.min(5, parseInt(v.planCount, 10)), 'plan: con la primera marca se compacta y muestra el avance');
-    v.togglePlan(); v = c.renderVals(); ok(v.planOpen && !v.planCompact, 'plan: tocar el encabezado lo vuelve a abrir');
-    v.togglePlan(); v = c.renderVals(); ok(v.planCompact, 'plan: tocar de nuevo lo compacta');
+  const hearts = (v) => v.focos.concat(v.extras).filter((x) => x.heartOn);
+  let v = pj({ 'día': 'Jueves' }).renderVals();
+  ok(hearts(v).length <= 1, 'corazón: nunca más de uno por día');
+  ok(v.showPlan === undefined && v.planChips === undefined, 'corazón: ya no hay tarjeta del plan');
+  const por = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'].map((d) => { const h = hearts(pj({ 'día': d }).renderVals())[0]; return h ? h.name : '-'; });
+  ok(new Set(por).size > 1, 'corazón: cambia según el día (' + por.join(', ') + ')');
+  ok(hearts(pj({ corazón: 'sin corazón' }).renderVals()).length === 0, 'corazón: se puede apagar');
+  const algun = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'].map((d) => ({ d, v: pj({ 'día': d }) })).find((x) => hearts(x.v.renderVals()).length === 1);
+  ok(!!algun, 'corazón: algún día tiene hábito con corazón');
+  if (algun) {
+    let v1 = algun.v.renderVals(); const h = hearts(v1)[0];
+    h.tap(); v1 = algun.v.renderVals();
+    const t2 = v1.focos.concat(v1.extras).find((x) => x.name === h.name);
+    ok(t2.isOk && t2.heartDone && !t2.heartOn, 'corazón: al hacer el hábito el corazón queda y pasa a "hecho"');
+    ok(v1.focos.concat(v1.extras).filter((x) => x.heartOn).length === 0, 'corazón: no salta a otro hábito al marcar');
   }
-  ok(!pj({ plan: 'sin plan' }).renderVals().showPlan, 'plan: se puede apagar');
-  c = pj({}); v = c.renderVals(); ok(!v.avisosOn, 'avisos del plan arrancan apagados'); v.toggleAvisos(); v = c.renderVals(); ok(v.avisosOn, 'avisos del plan se activan');
-  const ev = pj({ escenario: '3 estrellas (buen día)' }).renderVals(); ok(!ev.showPlan, 'plan: con el día en verde la tarjeta no aparece');
+  ok(!hearts(pj({ escenario: '3 estrellas (buen día)', 'día': 'Jueves' }).renderVals()).some((x) => x.isOk), 'corazón: un hábito ya hecho no recibe corazón nuevo');
 }
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);

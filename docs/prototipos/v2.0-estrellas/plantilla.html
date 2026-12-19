@@ -64,43 +64,12 @@ button{font:inherit;cursor:pointer;user-select:none}
     </div>
     </sc-if>
 
-    <sc-if value="{{showPlan}}" hint-placeholder-val="{{true}}">
-    <div style="background: #ffffff; color: #1d1d1b; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 16px">
-      <button onClick="{{togglePlan}}" aria-expanded="{{planOpen}}" aria-label="{{planAria}}" style="border: 0; background: transparent; padding: 0; color: inherit; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 8px">
-        <span style="font-size: 15px; font-weight: 700; font-family: 'Space Grotesk', system-ui, sans-serif">{{planTitle}}</span>
-        <span style="display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0"><sc-if value="{{planCompact}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums">{{planCount}}</span></sc-if><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate({{planArrow}}); transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg></span>
-      </button>
-      <sc-if value="{{planCompact}}" hint-placeholder-val="{{false}}">
-      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px" role="img" aria-label="{{planCount}}">
-        <sc-for list="{{planSegs}}" as="g" hint-placeholder-count="5"><div style="height: 8px; border-radius: 4px; background: {{g.bg}}"></div></sc-for>
-      </div>
-      </sc-if>
-      <sc-if value="{{planOpen}}" hint-placeholder-val="{{true}}">
-      <sc-if value="{{planChips.length}}" hint-placeholder-val="{{true}}">
-      <div style="display: flex; flex-wrap: wrap; gap: 8px">
-        <sc-for list="{{planChips}}" as="c" hint-placeholder-count="5">
-          <span style="padding: 6px 10px; border-radius: 10px; border: 1px solid {{c.bd}}; background: {{c.bg}}; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px">{{c.t}}<span aria-hidden="true">{{c.ck}}</span></span>
-        </sc-for>
-      </div>
-      </sc-if>
-      <span style="font-size: 12px; color: #5f5e5a; line-height: 1.3">{{planWhy}}</span>
-      <div style="display: flex; flex-direction: column; gap: 4px">
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
-        <span style="font-size: 15px">Avisarme</span>
-        <button onClick="{{toggleAvisos}}" role="switch" aria-checked="{{avisosOn}}" aria-label="Avisos del plan" style="flex-shrink: 0; width: 52px; height: 32px; border: 0; border-radius: 16px; background: {{avisosBg}}; position: relative"><span style="position: absolute; top: 4px; left: {{avisosLeft}}; width: 24px; height: 24px; border-radius: 12px; background: #fff; transition: left .15s"></span></button>
-      </div>
-      <span style="font-size: 12px; color: #5f5e5a; line-height: 1.3">Hasta 2 avisos por día, a las 9:00 y a las 18:00.</span>
-      </div>
-      </sc-if>
-    </div>
-    </sc-if>
-
     <div style="display: flex; flex-direction: column; gap: 8px">
       <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
         <sc-for list="{{focos}}" as="t" hint-placeholder-count="4">
           <button onClick="{{t.tap}}" onPointerDown="{{t.down}}" onPointerUp="{{t.up}}" onPointerLeave="{{t.up}}" aria-label="{{t.aria}}" style="animation: {{t.anim}}; height: 84px; border: {{t.border}}; border-radius: 14px; background: {{t.bg}}; color: {{t.fg}}; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left">
             <span style="width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 4px">
-              <span style="font-size: 15px; font-weight: 600; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word">{{t.name}}</span>
+              <sc-if value="{{t.heartOn}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" aria-label="Hoy el corazón está acá" role="img" style="flex-shrink: 0; margin-right: 2px"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.2 3 4.5 6.6 4.5c2 0 3.5 1 5.4 3 1.9-2 3.4-3 5.4-3 3.6 0 5.7 3.7 4.2 7.3C19.5 16.4 12 21 12 21z" fill="#2f9e6b"></path></svg></sc-if><sc-if value="{{t.heartDone}}" hint-placeholder-val="{{false}}"><svg class="pop" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0; margin-right: 2px"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.2 3 4.5 6.6 4.5c2 0 3.5 1 5.4 3 1.9-2 3.4-3 5.4-3 3.6 0 5.7 3.7 4.2 7.3C19.5 16.4 12 21 12 21z" fill="#1f7a50"></path></svg></sc-if><span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word">{{t.name}}</span>
               <sc-if value="{{t.isOk}}" hint-placeholder-val="{{false}}"><svg class="pop" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg></sc-if>
               <sc-if value="{{t.isSkip}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"></path></svg></sc-if>
               <sc-if value="{{t.isNo}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c2412c" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if>
@@ -121,7 +90,7 @@ button{font:inherit;cursor:pointer;user-select:none}
         <sc-for list="{{extras}}" as="t" hint-placeholder-count="6">
           <button onClick="{{t.tap}}" onPointerDown="{{t.down}}" onPointerUp="{{t.up}}" onPointerLeave="{{t.up}}" aria-label="{{t.aria}}" style="animation: {{t.anim}}; height: 72px; border: {{t.border}}; border-radius: 14px; background: {{t.bg}}; color: {{t.fg}}; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left">
             <span style="width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 4px">
-              <span style="font-size: 12px; font-weight: 600; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word">{{t.name}}</span>
+              <sc-if value="{{t.heartOn}}" hint-placeholder-val="{{false}}"><svg width="13" height="13" viewBox="0 0 24 24" aria-label="Hoy el corazón está acá" role="img" style="flex-shrink: 0; margin-right: 2px"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.2 3 4.5 6.6 4.5c2 0 3.5 1 5.4 3 1.9-2 3.4-3 5.4-3 3.6 0 5.7 3.7 4.2 7.3C19.5 16.4 12 21 12 21z" fill="#2f9e6b"></path></svg></sc-if><sc-if value="{{t.heartDone}}" hint-placeholder-val="{{false}}"><svg class="pop" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0; margin-right: 2px"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.2 3 4.5 6.6 4.5c2 0 3.5 1 5.4 3 1.9-2 3.4-3 5.4-3 3.6 0 5.7 3.7 4.2 7.3C19.5 16.4 12 21 12 21z" fill="#1f7a50"></path></svg></sc-if><span style="flex: 1; min-width: 0; font-size: 12px; font-weight: 600; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word">{{t.name}}</span>
               <sc-if value="{{t.isOk}}" hint-placeholder-val="{{false}}"><svg class="pop" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg></sc-if>
               <sc-if value="{{t.isSkip}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"></path></svg></sc-if>
               <sc-if value="{{t.isNo}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c2412c" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if>
@@ -372,7 +341,7 @@ button{font:inherit;cursor:pointer;user-select:none}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"escenario":{"editor":"enum","options":["sin marcar","2 estrellas","3 estrellas (buen día)","4 estrellas (excelente)"],"default":"3 estrellas (buen día)"},"alegría":{"editor":"enum","options":["frase","frase y respiro","frase, respiro y confeti"],"default":"frase, respiro y confeti"},"valores":{"editor":"enum","options":["peso y cintura","sin"],"default":"peso y cintura"},"plan":{"editor":"enum","options":["con plan","sin plan"],"default":"con plan"},"día del plan":{"editor":"enum","options":["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"],"default":"Miércoles"},"pantalla":{"editor":"enum","options":["Hoy","Hábitos"],"default":"Hoy"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"escenario":{"editor":"enum","options":["sin marcar","2 estrellas","3 estrellas (buen día)","4 estrellas (excelente)"],"default":"3 estrellas (buen día)"},"alegría":{"editor":"enum","options":["frase","frase y respiro","frase, respiro y confeti"],"default":"frase, respiro y confeti"},"valores":{"editor":"enum","options":["peso y cintura","sin"],"default":"peso y cintura"},"corazón":{"editor":"enum","options":["con corazón","sin corazón"],"default":"con corazón"},"día":{"editor":"enum","options":["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"],"default":"Miércoles"},"pantalla":{"editor":"enum","options":["Hoy","Hábitos"],"default":"Hoy"},"$preview":{"width":390,"height":844}}'>
 var STARS = __STARS__;
 var YEAR = __YEAR__;
 var PLAN = __PLAN__;
@@ -489,12 +458,22 @@ class Component extends DCLogic {
       var d2 = done.filter(function (x) { return x !== id; }); if (on) d2 = d2.concat([id]);
       if (isToday) save(Object.assign({ done: d2 }, extra)); else { var p2 = Object.assign({}, past); p2[sel] = d2.filter(function (x) { return skip.indexOf(x) < 0; }); save(Object.assign({ past: p2 }, extra)); }
     };
+    // Corazón verde: 1 hábito por día, que cambia. Criterio: lo hacés bien ese día de la semana pero hace 3 días o más que no lo hacés. Solo hoy.
+    var DIAS_C = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    var cdia = DIAS_C.indexOf(this.props['día'] ?? 'Miércoles'); if (cdia < 0) cdia = 3;
+    var desde = function (id) { var r = REG[id]; if (!r) return 99; var i = r.lastIndexOf('1'); return i < 0 ? 99 : 30 - i; };
+    var heartId = null;
+    if (isToday && (this.props['corazón'] ?? 'con corazón') === 'con corazón') {
+      var cands = focosV.concat(extrasV).filter(function (f) { return ((PLAN.tasa[cdia][f.id] || 0) >= 40) && desde(f.id) >= 3 && (todayDone.indexOf(f.id) < 0 || (s.heart === f.id)); });
+      if (cands.length) heartId = s.heart && cands.some(function (f) { return f.id === s.heart; }) ? s.heart : cands[(cdia * 7 + 3) % cands.length].id;
+    }
     var tile = function (it) {
       var on = done.indexOf(it.id) >= 0, sk = skip.indexOf(it.id) >= 0, nod = ((s.nos || {})[sel] || []), no = nod.indexOf(it.id) >= 0, n = (YEAR[it.id] || 0) + (on && isToday ? 1 : 0), dias = YEAR.dias + (isToday ? 1 : 0);
       var cf = cfgOf(it.id), qty = cf.tipo === 'num' ? cf.cant + (cf.unit === 's' ? ' s' : '') : '';
       var line = [qty, Math.round(100 * n / dias) + '% - ' + n].filter(Boolean).join(' / ');
       if (cf.tipo === 'val') { var cur = valOn(it.id, sel), lastv = lastBefore(it.id, sel + '~'); line = cur !== undefined ? fmtV(cur, cf.unit) : lastv ? fmtV(lastv.v, cf.unit) : ''; }
-      return { name: it.name, sub: line, subOp: on ? '1' : '0.85', isOk: on, isSkip: sk, isNo: no,
+      var hOn = heartId === it.id && !on, hDone = heartId === it.id && on;
+      return { heartOn: hOn, heartDone: hDone, name: it.name, sub: line, subOp: on ? '1' : '0.85', isOk: on, isSkip: sk, isNo: no,
         bg: on ? HECHO.bg : sk || no ? '#ece9e1' : '#ffffff', fg: on ? '#1d1d1b' : sk || no ? '#5f5e5a' : '#1d1d1b',
         border: on ? '1px solid ' + HECHO.border : sk ? '1px dashed #b9b6ab' : no ? '1px solid #c9c6bb' : '1px solid #e3e1da',
         aria: it.name + (on ? ': hecho' : no ? ': no' : sk ? ': salteado' : ': sin marcar') + '. Mantener apretado para ver el detalle',
@@ -509,7 +488,7 @@ class Component extends DCLogic {
           var d2 = done.filter(function (x) { return x !== it.id; }), s2 = skip.filter(function (x) { return x !== it.id; }), n2 = nod.filter(function (x) { return x !== it.id; });
           if (!on && !sk && !no) d2 = d2.concat([it.id]); else if (on) n2 = n2.concat([it.id]); else if (no && isToday) s2 = s2.concat([it.id]);
           var nos2 = Object.assign({}, s.nos || {}); nos2[sel] = n2;
-          if (isToday) save({ done: d2, skip: s2, nos: nos2 }); else { var p2 = Object.assign({}, past); p2[sel] = d2.filter(function (x) { return skip.indexOf(x) < 0; }); save({ past: p2, nos: nos2 }); }
+          if (isToday) save({ done: d2, skip: s2, nos: nos2, heart: heartId === it.id ? it.id : s.heart }); else { var p2 = Object.assign({}, past); p2[sel] = d2.filter(function (x) { return skip.indexOf(x) < 0; }); save({ past: p2, nos: nos2 }); }
         } };
     };
     var lv = LV[ns];
@@ -553,19 +532,6 @@ class Component extends DCLogic {
     var nHechos = focosV.concat(extrasV).filter(function (f) { return done.indexOf(f.id) >= 0; }).length;
     var DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
     var selD = new Date(Date.UTC(+sel.slice(0,4), +sel.slice(5,7) - 1, +sel.slice(8,10)));
-    var DIAS_PLAN = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-    var pdia = DIAS_PLAN.indexOf(this.props['día del plan'] ?? 'Miércoles'); if (pdia < 0) pdia = 3;
-    var planCompact = s.planOpen === undefined ? todayDone.length > 0 : !s.planOpen;
-    var planOn = (this.props['plan'] ?? 'con plan') === 'con plan' && isToday;
-    var byRate = function (list) { return list.slice().sort(function (a, b) { return (PLAN.tasa[pdia][b.id] || 0) - (PLAN.tasa[pdia][a.id] || 0); }); };
-    var suave = PLAN.bueno[pdia] < 40;
-    var pickF = byRate(focosV).slice(0, suave ? 1 : 2), pickE = byRate(extrasV).slice(0, suave ? 1 : 3);
-    var planItems = pickF.concat(pickE);
-    var planChips = planItems.map(function (f) { var d = todayDone.indexOf(f.id) >= 0; return { t: NAMES[f.id], ck: d ? '✓' : '', bg: d ? '#bfe3cf' : '#ffffff', bd: d ? '#6fb78f' : '#d9d6cc' }; });
-    var enVerde = ns >= 3;
-    var planTitle = suave ? 'Propuesta para hoy' : 'Propuesta para llegar a verde hoy';
-    var planWhy = suave ? DIAS_PLAN[pdia] + ' suele ser más tranquilo. Con ' + planItems.map(function (f) { return NAMES[f.id]; }).join(' y ') + ' ya es amarillo. El verde queda como posibilidad: ese día lo lograste el ' + PLAN.bueno[pdia] + '% de las veces.' : 'Los que más hacés los ' + DIAS_PLAN[pdia].toLowerCase() + 's. Con estos cinco llegás a verde, pero cualquier combinación de 5 puntos sirve.';
-    var avisosOn = !!s.avisos;
     var phrase = !isToday ? DIAS[selD.getUTCDay()] + ' ' + selD.getUTCDate() + ' de ' + MESES[selD.getUTCMonth()].toLowerCase() : ns === 4 ? 'Hoy es un excelente día' : ns === 3 ? 'Hoy es un buen día' : nHechos > 0 ? 'Hoy vamos ' + nHechos + (nHechos === 1 ? ' hábito' : ' hábitos') : 'Hoy';
     var CONF = ['#e8624a', '#f0c53d', '#2f9e6b', '#2a8bd6', '#ffffff'], confetti = [];
     var nconf = ns === 4 ? 44 : 18; for (var ci = 0; ci < nconf; ci++) confetti.push({ x: (2 + (ci * 97 / nconf)) + '%', w: (6 + (ci % 3) * 2) + 'px', h: (9 + (ci % 4) * (ns === 4 ? 3 : 2)) + 'px', c: CONF[ci % 5], t: (1.6 + (ci % 5) * 0.25) + 's', dl: ((ci * 37) % 10) / 20 + 's', n: ns === 4 ? 2 : 1 });
@@ -654,11 +620,6 @@ class Component extends DCLogic {
       roleHintOn: focoFull || extraFull, roleHint: focoFull ? 'Ya hay 4 focos. Pasá uno a extra para hacer lugar.' : 'Ya hay 6 extras. Pasá uno a foco para hacer lugar.', dLog: dLog,
       dStats: isValDetail ? dStatsV : dItem ? [{ v: String(dn), k: 'veces en el año' }, { v: Math.round(100 * dn / YEAR.dias) + '%', k: 'del año' }] : [],
       pts: pts, level: ns, rowBg: 'transparent', rowFg: fgDay, bg: bgDay, fg: fgDay, phrase: phrase, party: isToday && alg.indexOf('confeti') >= 0 && ns >= 3, confetti: confetti, dayAria: (isToday ? 'Hoy' : phrase) + ': ' + NOMBRES[ns], stats: stats, statsYear: statsYear, bars: bars, bars: bars,
-      planCompact: planCompact, planOpen: !planCompact, planArrow: planCompact ? '0deg' : '180deg', planAria: planCompact ? 'Abrir la propuesta' : 'Cerrar la propuesta',
-      planCount: Math.min(5, pts) + ' de 5', planSegs: [0, 1, 2, 3, 4].map(function (i) { return { bg: i < Math.min(5, pts) ? '#2f9e6b' : '#e3e1da' }; }),
-      togglePlan: function () { save({ planOpen: planCompact }); },
-      showPlan: planOn && !enVerde, planTitle: planTitle, planChips: planChips, planWhy: planWhy,
-      avisosOn: avisosOn, avisosBg: avisosOn ? '#2f9e6b' : '#d9d6cc', avisosLeft: avisosOn ? '24px' : '4px', toggleAvisos: function () { save({ avisos: !avisosOn }); },
       focos: focosV.map(tile), extras: extrasV.map(tile), datos: datosV.map(tile), showDatos: datosV.length > 0,
       dows: DOWS, monthCells: monthCells,
       showMonth: !s.kept && !s.month, monthDone: s.kept || s.month, monthMsg: s.kept ? 'Seguís con los mismos focos en enero.' : 'Elegí los focos del mes (en la app, ahí se cambian).',

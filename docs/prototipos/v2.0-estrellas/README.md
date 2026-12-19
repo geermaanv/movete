@@ -103,12 +103,16 @@ Los números de las tarjetas de estadísticas pasan de 24 a 15 px (igual que el 
 ## Últimos 12 meses y estadísticas del mes (2.0.5)
 La tarjeta "Últimos 12 meses" muestra una columna por mes (meses en el eje horizontal) con su valor general (%) escrito arriba. Las 4 estadísticas del mes son: valor general, contra el mes anterior, el más constante y el que más creció.
 
-## Plan del día, avisos y sorpresa (propuesta, 2026-12-17)
+## Plan del día, avisos y sorpresa (REEMPLAZADO por el corazón verde, 2026-12-19)
 - **Plan:** tarjeta "Propuesta para llegar a verde hoy" arriba de los focos; no aparece si el día ya está en verde. Propone 2 focos y 3 extras, los de mayor tasa ese día de la semana según el historial de Loop (21-sep a 14-dic, `plan.json`). Los domingos (días buenos por debajo de 40%) propone algo suave que apunta a amarillo. Los hábitos hechos se tiñen de verde y el check va a la derecha del nombre. No es una lista de tareas: dice "cualquier combinación de 5 puntos sirve".
 - **Avisarme:** interruptor apagado por defecto, con su explicación siempre visible. Texto: "Hasta 2 avisos por día, a las 9:00 y a las 18:00." (la regla de apagarse solos tras 3 ignorados queda en la lógica, sin texto).
 - **Sorpresa:** se sacó por ahora (decisión del dueño, 2026-12-17).
 - **Tweaks:** plan (con/sin) y día del plan (para ver jueves o domingo).
 - **Límite:** el día de la semana describe pero no predice mejor que el promedio (acierta 40 de 85 contra 44 de "siempre lo mismo"). Por eso el plan se presenta como camino probable, no como pronóstico. Se medirá con semanas alternadas (con plan, sin plan).
 
-## Plan compacto (propuesta, 2026-12-17)
+## Plan compacto (REEMPLAZADO por el corazón verde, 2026-12-19)
 Desde la primera marca del día, la tarjeta del plan se compacta sola: título, "n de 5" con una flecha y 5 segmentos que se pintan de verde con los puntos reales del día (cualquier combinación cuenta, no solo lo propuesto). Tocar el encabezado la abre o la cierra; esa elección se respeta mientras dure la sesión. Abierta muestra pastillas, explicación y "Avisarme".
+
+## Corazón verde (propuesta, 2026-12-19)
+Reemplaza la tarjeta del plan, que el dueño dejó de usar a los 3 días por obvia. Un corazón verde (♥) aparece antes del nombre en UNA tarjeta de hábito por día (el check queda a la derecha). Criterio: el hábito se hace bien ese día de la semana (tasa >= 40% en el historial de Loop, `plan.json`) y hace 3 días o más que no se hace; el elegido cambia según el día. El orden de las tarjetas no cambia. Al hacer el hábito, el corazón salta y pasa a verde más oscuro; no se reasigna a otro hábito ese día. Idea para la app: se apaga solo si se ignora 7 días seguidos. Pendiente de decisión del dueño: mantener o quitar los avisos de las 9:00 y 18:00.
+- **Tweaks:** corazón (con/sin) y día (para ver cómo cambia).
