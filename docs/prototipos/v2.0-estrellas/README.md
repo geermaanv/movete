@@ -122,4 +122,4 @@ El corazón inicial no sobresalía. Tweak `realce` para comparar: 1 halo verde q
 
 ## Festejos variables (propuesta, 2026-12-19)
 Al llegar a verde sale un festejo distinto cada día. Catálogo de 8: confeti, globos, estrellas, fuegos artificiales, ola de color, cometa, luciérnagas, burbujas. El del día se elige por la fecha (los 7 días de la semana dan 7 distintos). En un día celeste (7 puntos) el mismo festejo es más grande. Raro: "día dorado" (lluvia dorada y frase propia), pensado para 1 de cada 10 verdes. Con cada hábito marcado hay un destello corto en la tarjeta. Tweaks: `festejo` (automático o cada uno), `día`, `escenario` (verde, celeste). El botón "repetir festejo" es solo del prototipo.
-Nota: el confeti anterior estaba calculado en el prototipo pero nunca se dibujó, y la app tampoco lo tiene: el único festejo actual es la frase y el respiro de la tarjeta.
+Nota: la app ya tiene confeti (`Confeti` en `Hoy2Screen.tsx`: 18 piezas al llegar a verde, 44 en dos pasadas al llegar a celeste). Este prototipo no lo dibujaba; ahora el confeti es uno de los 8 festejos y el resto son nuevos. Una nota anterior de este README decía lo contrario por error.
