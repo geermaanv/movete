@@ -49,7 +49,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npx tsc --noEmit
-          for f in v14_motivacion v15_editor v20_dia v20_estado v20_estadisticas v21_plan; do npx tsx pruebas/$f.ts; done
+          for f in v14_motivacion v15_editor v20_dia v20_estado v20_estadisticas v21_corazon v21_festejos; do npx tsx pruebas/$f.ts; done
           node pruebas/proto14_test.js
           node pruebas/proto20_test.js
 
