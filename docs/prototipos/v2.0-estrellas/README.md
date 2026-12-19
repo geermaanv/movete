@@ -119,3 +119,7 @@ Reemplaza la tarjeta del plan, que el dueño dejó de usar a los 3 días por obv
 
 ## Realce del corazón (6 variantes, 2026-12-19)
 El corazón inicial no sobresalía. Tweak `realce` para comparar: 1 halo verde que respira y borde grueso; 2 corazón grande blanco en círculo verde, con latido; 3 la tarjeta sube al primer lugar de su grupo; 4 tarjeta distinta (fondo verde claro, sombra, un poco más grande); 5 línea de dato ("hace 5 días", en focos también "67% los jueves"); 6 el corazón es una insignia en una esquina que cambia según el día. También `combo 1+2+3+5` (por defecto) y `las seis juntas`.
+
+## Festejos variables (propuesta, 2026-12-19)
+Al llegar a verde sale un festejo distinto cada día. Catálogo de 8: confeti, globos, estrellas, fuegos artificiales, ola de color, cometa, luciérnagas, burbujas. El del día se elige por la fecha (los 7 días de la semana dan 7 distintos). En un día celeste (7 puntos) el mismo festejo es más grande. Raro: "día dorado" (lluvia dorada y frase propia), pensado para 1 de cada 10 verdes. Con cada hábito marcado hay un destello corto en la tarjeta. Tweaks: `festejo` (automático o cada uno), `día`, `escenario` (verde, celeste). El botón "repetir festejo" es solo del prototipo.
+Nota: el confeti anterior estaba calculado en el prototipo pero nunca se dibujó, y la app tampoco lo tiene: el único festejo actual es la frase y el respiro de la tarjeta.

@@ -54,7 +54,7 @@ sv.focos[0].tap(); sv = sk.renderVals(); ok(sv.pts === 0 && sv.focos[0].isSkip &
 sv.focos[0].tap(); sv = sk.renderVals(); ok(!sv.focos[0].isSkip && !sv.focos[0].isNo && !sv.focos[0].isOk, 'cuarto toque: sin marcar');
 const fondos = [0, 1, 2, 3].map(function (k) { return mk({ escenario: ['sin marcar', '2 estrellas', '3 estrellas (buen día)', '4 estrellas (excelente)'][k], pantalla: 'Hoy' }).renderVals().bg; });
 ok(new Set(fondos).size === 4, 'el fondo cambia con el nivel');
-const pl = mk({ escenario: '4 estrellas (excelente)', pantalla: 'Hoy' }).renderVals(); ok(pl.phrase === 'Hoy es un excelente día' && pl.party && pl.confetti.length > 20, 'frase y más confeti en excelente');
+const pl = mk({ escenario: '4 estrellas (excelente)', pantalla: 'Hoy' }).renderVals(); ok(pl.phrase === 'Hoy es un excelente día' && pl.fxOn && pl.fx.length > 20, 'frase y festejo grande en excelente');
 ok(mk({ escenario: '2 estrellas', pantalla: 'Hoy' }).renderVals().phrase === 'Hoy vamos 3 hábitos', 'frase de avance con la cuenta de hábitos');
 ok(mk({ escenario: '3 estrellas (buen día)', pantalla: 'Hoy' }).renderVals().phrase === 'Hoy es un buen día', 'frase de buen día');
 ok(mk({ escenario: 'sin marcar', pantalla: 'Hoy' }).renderVals().phrase === 'Hoy', 'sin marcar: Hoy');
@@ -227,5 +227,21 @@ ok(cv.isLista && !cv.showMonth, '"Cambiar" abre la lista y el repaso desaparece'
   const esq = new Set(dias.map((d) => { const x = todos(con('6 lugar cambia', d)).find((y) => y.heartOn); return x ? x.hAbsStyle.replace(/animation:[^;]*;/, '') : null; }).filter(Boolean));
   ok(esq.size > 1, 'realce 6: la esquina cambia con el día (' + esq.size + ' posiciones)');
   ok(todos(con('las seis juntas', d0)).filter((x) => x.heartOn).length === 1, 'realce: las seis juntas siguen siendo un solo corazón');
+}
+// Festejos variables: uno distinto por día, más grande en celeste, raro dorado
+{
+  const dias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+  const fx = (o) => mk(Object.assign({ pantalla: 'Hoy', escenario: '3 estrellas (buen día)' }, o)).renderVals();
+  const nombres = dias.map((d) => fx({ 'día': d }).fxName);
+  ok(new Set(nombres).size === 7, 'festejo: los 7 días de la semana tienen festejo distinto (' + nombres.join(', ') + ')');
+  const todos = ['confeti', 'globos', 'estrellas', 'fuegos artificiales', 'ola de color', 'cometa', 'luciérnagas', 'burbujas', 'raro: día dorado'];
+  for (const f of todos) { const v = fx({ festejo: f }); ok(v.fxOn && v.fx.length > 3 && v.fx.every((p) => /animation:/.test(p.st)), 'festejo ' + f + ': ' + v.fx.length + ' piezas animadas'); }
+  const g = fx({ festejo: 'confeti' }).fx.length, c = fx({ festejo: 'confeti', escenario: '4 estrellas (excelente)' }).fx.length;
+  ok(c > g, 'festejo: en un día celeste es más grande (' + g + ' contra ' + c + ')');
+  ok(!fx({ escenario: '2 estrellas' }).fxOn && !fx({ escenario: 'sin marcar' }).fxBtn, 'festejo: no hay antes de llegar a verde');
+  ok(!fx({ festejo: 'sin festejo' }).fxOn, 'festejo: se puede apagar');
+  ok(fx({ festejo: 'raro: día dorado' }).phrase === 'Hoy es un día dorado', 'festejo raro: frase propia');
+  const m = mk({ pantalla: 'Hoy', escenario: '3 estrellas (buen día)', festejo: 'globos' }); const a1 = m.renderVals().fx[0].st; m.renderVals().fxRepeat(); const a2 = m.renderVals().fx[0].st;
+  ok(a1 !== a2, 'festejo: repetir reinicia la animación (cambia el nombre del keyframe)');
 }
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);
