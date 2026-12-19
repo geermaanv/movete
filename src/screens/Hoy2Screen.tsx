@@ -114,7 +114,7 @@ function Tile({ item, mark, sub, corazon, grande, onPress, onLong }: { item: Boa
     antes.current = mark;
   }, [mark, escala, destello]);
   return (
-    <Animated.View style={{ flex: 1, transform: [{ scale: escala }] }}>
+    <Animated.View style={{ flex: 1, flexBasis: 0, minWidth: 0, transform: [{ scale: escala }] }}>
       {corazon === 'activo' && !ok && <Halo />}
       <Animated.View
         pointerEvents="none"
@@ -127,6 +127,8 @@ function Tile({ item, mark, sub, corazon, grande, onPress, onLong }: { item: Boa
         accessibilityLabel={`${item.label}: ${ok ? 'hecho' : no ? 'no' : skip ? 'salteado' : 'sin marcar'}${corazon ? ', con el corazón de hoy' : ''}. Mantener apretado para ver el detalle`}
         style={({ pressed }) => ({
           flex: 1,
+          flexBasis: 0,
+          minWidth: 0,
           minHeight: grande ? 88 : 72,
           borderRadius: 12,
           borderWidth: skip ? 1.5 : corazon === 'activo' && !ok ? 2 : 1,
@@ -167,6 +169,8 @@ function TileDato({ item, hecho, valor, onPress, onLong }: { item: BoardItem; he
       accessibilityLabel={`${item.label}: ${valor || 'sin valor'}. Mantener apretado para ver el detalle`}
       style={({ pressed }) => ({
         flex: 1,
+        flexBasis: 0,
+        minWidth: 0,
         height: 48,
         borderRadius: 12,
         borderWidth: 1,
@@ -189,7 +193,7 @@ function Libre({ grande, onPress }: { grande: boolean; onPress: () => void }) {
     <Pressable
       onPress={onPress}
       accessibilityLabel="Lugar libre"
-      style={{ flex: 1, minHeight: grande ? 88 : 72, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#b9b6ab', alignItems: 'center', justifyContent: 'center' }}
+      style={{ flex: 1, flexBasis: 0, minWidth: 0, minHeight: grande ? 88 : 72, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#b9b6ab', alignItems: 'center', justifyContent: 'center' }}
     >
       <Text style={{ fontSize: 24, fontWeight: '600', color: '#8c8a83' }}>+</Text>
     </Pressable>
@@ -205,7 +209,7 @@ function Grilla<T>({ celdas, columnas, render }: { celdas: T[]; columnas: number
         <View key={r} style={{ flexDirection: 'row', gap: 8 }}>
           {f.map(render)}
           {Array.from({ length: columnas - f.length }, (_, k) => (
-            <View key={`v${k}`} style={{ flex: 1 }} />
+            <View key={`v${k}`} style={{ flex: 1, flexBasis: 0, minWidth: 0 }} />
           ))}
         </View>
       ))}
