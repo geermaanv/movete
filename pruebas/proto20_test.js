@@ -233,8 +233,9 @@ ok(cv.isLista && !cv.showMonth, '"Cambiar" abre la lista y el repaso desaparece'
   const dias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   const fx = (o) => mk(Object.assign({ pantalla: 'Hoy', escenario: '3 estrellas (buen día)' }, o)).renderVals();
   const nombres = dias.map((d) => fx({ 'día': d }).fxName);
+  ok(fx({ festejo: 'cometa' }).fxOn && fx({ festejo: 'cometa' }).fx.length >= 4, 'festejo: un valor viejo del tweak (cometa) cae en el automático y no queda vacío');
   ok(new Set(nombres).size === 7, 'festejo: los 7 días de la semana tienen festejo distinto (' + nombres.join(', ') + ')');
-  const todos = ['confeti', 'globos', 'estrellas', 'fuegos artificiales', 'ola de color', 'lluvia de meteoritos', 'luciérnagas', 'burbujas', 'raro: lluvia de monedas'];
+  const todos = ['confeti', 'globos', 'estrellas', 'fuegos artificiales', 'ola de color', 'lluvia de meteoritos', 'luciérnagas', 'burbujas', 'lluvia de ositos', 'lluvia de donas', 'lluvia de pizzas', 'lluvia de gatitos', 'lluvia de ranitas', 'lluvia de flores', 'raro: lluvia de monedas'];
   for (const f of todos) { const v = fx({ festejo: f }); ok(v.fxOn && v.fx.length >= 4 && v.fx.every((p) => /animation:/.test(p.st)), 'festejo ' + f + ': ' + v.fx.length + ' piezas animadas'); }
   const g = fx({ festejo: 'confeti' }).fx.length, c = fx({ festejo: 'confeti', escenario: '4 estrellas (excelente)' }).fx.length;
   ok(c > g, 'festejo: en un día celeste es más grande (' + g + ' contra ' + c + ')');
