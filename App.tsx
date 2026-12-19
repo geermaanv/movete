@@ -9,7 +9,7 @@ import { dayKey } from './src/logic/dates';
 import { logEvent, reconcilePlan } from './src/logic/eventlog';
 import { applyExperimentWeek } from './src/logic/experiments';
 import { applyWeekly } from './src/logic/plan';
-import { procesarAvisos, registrarToque } from './src/logic/plan2';
+import { procesarAviso, registrarToque } from './src/logic/corazon';
 import { dia2De } from './src/logic/estado2';
 import { LabScreen } from './src/screens/LabScreen';
 import { StoreProvider, useStore } from './src/logic/store';
@@ -65,7 +65,10 @@ function Main() {
     if (!ready) return;
     const d = new Date();
     reconcilePlan(d);
-    update((st) => procesarAvisos(applyExperimentWeek(applyWeekly(st, d), d), dia2De(st, dayKey(d)), d));
+    update((st) => {
+      const n = applyExperimentWeek(applyWeekly(st, d), d);
+      return procesarAviso(n, dia2De(n, dayKey(d)), dayKey(d));
+    });
   }, [ready, today, update]);
 
   useEffect(() => {
@@ -80,9 +83,9 @@ function Main() {
     const target = targetFromResponse(response);
     Notifications.clearLastNotificationResponseAsync().catch(() => {});
     if (!target) return;
-    if (target.kind === 'plan') {
-      if (target.slot) update((st) => registrarToque(st, target.slot!));
-      logEvent('aviso_respuesta', { date: target.date ?? today, accion: 'abrir_plan', entregadaTs: response.notification.date });
+    if (target.kind === 'corazon') {
+      if (target.date) update((st) => registrarToque(st, target.date!, today));
+      logEvent('aviso_respuesta', { date: target.date ?? today, accion: 'abrir_corazon', entregadaTs: response.notification.date });
       setDetail(null);
       setTab('hoy');
       return;

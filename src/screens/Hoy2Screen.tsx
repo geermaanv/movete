@@ -5,7 +5,7 @@
  * Un toque recorre hecho, salteado y sin marcar (en un día pasado solo hecho y sin marcar); mantener apretado abre el detalle.
  */
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Modal, Pressable, ScrollView, Switch, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { type BoardItem, boardItems, markOf, setMark, tileText } from '../logic/board';
 import { COLOR_NIVEL, frase, type Habito, type Nivel } from '../logic/dia';
 import { dayKey, MONTH, WEEKDAY } from '../logic/dates';
@@ -13,7 +13,7 @@ import { contestarRepaso, dia2De, hayRepasoDelMes, preguntasSoltar, responder, r
 import { type ComparativoMes, celdasMes, comparativoMes, estadisticas12Meses, estadisticasMes, ultimos12Meses } from '../logic/estadisticas2';
 import { ajustesDe } from '../logic/ajustes2';
 import { logEvent } from '../logic/eventlog';
-import { activarAvisos, propuesta } from '../logic/plan2';
+import { corazonDelDia, textoTarjeta } from '../logic/corazon';
 import { useStore } from '../logic/store';
 import { formatoValor, guardarValor, quitarValor, ultimoAntes, valorDe } from '../logic/valores2';
 import type { AppState, Mark } from '../logic/types';
@@ -37,7 +37,62 @@ function fechaLarga(k: string): string {
   return `${DIAS_CAP[d.getUTCDay()]} ${d.getUTCDate()} de ${MONTH[d.getUTCMonth()]}`;
 }
 
-function Tile({ item, mark, sub, grande, onPress, onLong }: { item: BoardItem; mark: Mark; sub: string; grande: boolean; onPress: () => void; onLong: () => void }) {
+const VERDE = '#2f9e6b';
+const VERDE_OSCURO = '#1f7a50';
+
+/** Corazón de la tarjeta: círculo verde con latido mientras el hábito no se hizo; al hacerlo salta y queda en verde oscuro. */
+function Corazon({ estado, grande }: { estado: 'activo' | 'hecho'; grande: boolean }) {
+  const [latido] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    if (estado === 'hecho') {
+      latido.setValue(0.2);
+      Animated.spring(latido, { toValue: 1, useNativeDriver: true }).start();
+      return;
+    }
+    const anim = Animated.loop(
+      Animated.sequence([
+        Animated.timing(latido, { toValue: 1.18, duration: 300, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+        Animated.timing(latido, { toValue: 1, duration: 300, useNativeDriver: true }),
+        Animated.timing(latido, { toValue: 1.12, duration: 250, useNativeDriver: true }),
+        Animated.timing(latido, { toValue: 1, duration: 250, useNativeDriver: true }),
+        Animated.delay(900),
+      ]),
+    );
+    anim.start();
+    return () => anim.stop();
+  }, [estado, latido]);
+  const d = grande ? 26 : 22;
+  return (
+    <Animated.View
+      accessibilityLabel="Corazón de hoy"
+      style={{ width: d, height: d, borderRadius: d / 2, backgroundColor: estado === 'hecho' ? VERDE_OSCURO : VERDE, alignItems: 'center', justifyContent: 'center', transform: [{ scale: latido }] }}
+    >
+      <Text style={{ color: '#ffffff', fontSize: grande ? 15 : 12, lineHeight: grande ? 18 : 15, includeFontPadding: false }}>♥</Text>
+    </Animated.View>
+  );
+}
+
+/** Halo verde que respira alrededor de la tarjeta con corazón. */
+function Halo() {
+  const [v] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const anim = Animated.loop(Animated.timing(v, { toValue: 1, duration: 2600, easing: Easing.out(Easing.quad), useNativeDriver: true }));
+    anim.start();
+    return () => anim.stop();
+  }, [v]);
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 12, borderWidth: 3, borderColor: VERDE,
+        opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0] }),
+        transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] }) }],
+      }}
+    />
+  );
+}
+
+function Tile({ item, mark, sub, corazon, grande, onPress, onLong }: { item: BoardItem; mark: Mark; sub: string; corazon: 'activo' | 'hecho' | null; grande: boolean; onPress: () => void; onLong: () => void }) {
   const ok = mark === 'ok';
   const skip = mark === 'skip';
   const no = mark === 'no';
@@ -54,18 +109,19 @@ function Tile({ item, mark, sub, grande, onPress, onLong }: { item: BoardItem; m
   }, [mark, escala]);
   return (
     <Animated.View style={{ flex: 1, transform: [{ scale: escala }] }}>
+      {corazon === 'activo' && !ok && <Halo />}
       <Pressable
         onPress={onPress}
         onLongPress={onLong}
         delayLongPress={500}
-        accessibilityLabel={`${item.label}: ${ok ? 'hecho' : no ? 'no' : skip ? 'salteado' : 'sin marcar'}. Mantener apretado para ver el detalle`}
+        accessibilityLabel={`${item.label}: ${ok ? 'hecho' : no ? 'no' : skip ? 'salteado' : 'sin marcar'}${corazon ? ', con el corazón de hoy' : ''}. Mantener apretado para ver el detalle`}
         style={({ pressed }) => ({
           flex: 1,
           minHeight: grande ? 88 : 72,
           borderRadius: 12,
-          borderWidth: skip ? 1.5 : 1,
+          borderWidth: skip ? 1.5 : corazon === 'activo' && !ok ? 2 : 1,
           borderStyle: skip ? 'dashed' : 'solid',
-          borderColor: ok ? HECHO.border : skip ? '#b9b6ab' : no ? '#c9c6bb' : '#e3e1da',
+          borderColor: ok ? HECHO.border : corazon === 'activo' ? VERDE : skip ? '#b9b6ab' : no ? '#c9c6bb' : '#e3e1da',
           backgroundColor: ok ? HECHO.bg : skip || no ? '#ece9e1' : '#ffffff',
           padding: 8,
           justifyContent: 'space-between',
@@ -73,6 +129,7 @@ function Tile({ item, mark, sub, grande, onPress, onLong }: { item: BoardItem; m
         })}
       >
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 4 }}>
+          {corazon && <Corazon estado={corazon} grande={grande} />}
           <Text numberOfLines={2} style={{ flex: 1, fontSize: grande ? 15 : 12, fontWeight: '600', color: skip || no ? '#5f5e5a' : INK }}>
             {item.label}
           </Text>
@@ -245,8 +302,6 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
   const [eligiendo, setEligiendo] = useState<string | null>(null);
   const [disparo, setDisparo] = useState(0);
   const [menu, setMenu] = useState(false);
-  // null = automático: se compacta con la primera marca del día; tocar el encabezado fija abierta o cerrada.
-  const [planAbierto, setPlanAbierto] = useState<boolean | null>(null);
   const [entrada, setEntrada] = useState<{ id: string; v: number; dia: string } | null>(null);
   // Si cambia el día con la app abierta, vuelve a hoy.
   const ultimoHoy = useRef(hoy);
@@ -272,8 +327,12 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
     nivelAntes.current = resumenHoy.nivel;
   }, [resumenHoy.nivel, esHoy]);
 
+  const corazon = esHoy ? corazonDelDia(state, dia2De(state, hoy), hoy) : null;
   const celdas = (estado: 'foco' | 'extra', tope: number) => {
     const hs: (Habito | null)[] = e.habitos.filter((h) => h.estado === estado && items.has(h.id));
+    // El hábito con corazón va primero de su grupo.
+    const i = hs.findIndex((h) => h?.id === corazon?.id);
+    if (i > 0) hs.unshift(...hs.splice(i, 1));
     while (hs.length < tope) hs.push(null);
     return hs;
   };
@@ -292,13 +351,11 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
       if (!h) return <Libre key={`l${i}`} grande={grande} onPress={openHabitos} />;
       const it = items.get(h.id)!;
       const m = markOf(state, it, sel);
-      return <Tile key={h.id} item={it} mark={m} sub={tileText(state, it, sel)} grande={grande} onPress={() => tocar(it, m)} onLong={() => openDetail(it.id)} />;
+      const conCorazon = corazon?.id === h.id;
+      const sub = conCorazon && m !== 'ok' ? textoTarjeta(corazon, grande) : tileText(state, it, sel);
+      return <Tile key={h.id} item={it} mark={m} sub={sub} corazon={conCorazon ? (m === 'ok' ? 'hecho' : 'activo') : null} grande={grande} onPress={() => tocar(it, m)} onLong={() => openDetail(it.id)} />;
     };
 
-  const plan = useMemo(() => propuesta(state, dia2De(state, hoy), hoy, hoy), [state, hoy]);
-  const avisosOn = !!state.planAvisos?.activo;
-  const planDesplegado = planAbierto ?? resumenHoy.hechos === 0;
-  const avance = Math.min(5, resumenHoy.puntos);
   const datos = e.habitos.filter((h) => h.estado === 'dato' && items.has(h.id));
   const guardar = (fn: (d: ReturnType<typeof dia2De>) => ReturnType<typeof dia2De>) => update((st) => ({ ...st, dia2: fn(dia2De(st, hoy)) }));
   const preguntas = preguntasSoltar(state, e, hoy);
@@ -369,60 +426,6 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
             </Tarjeta>
           ))}
 
-        {esHoy && plan.mostrar && (
-          <Tarjeta>
-            <Pressable
-              onPress={() => setPlanAbierto(!planDesplegado)}
-              accessibilityRole="button"
-              accessibilityState={{ expanded: planDesplegado }}
-              accessibilityLabel={planDesplegado ? 'Cerrar la propuesta' : 'Abrir la propuesta'}
-              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}
-            >
-              <Text accessibilityRole="header" style={{ flex: 1, fontSize: 15, fontWeight: '700', color: INK }}>{plan.titulo}</Text>
-              {!planDesplegado && <Text style={{ fontSize: 12, fontWeight: '600', color: INK, fontVariant: ['tabular-nums'] }}>{avance} de 5</Text>}
-              <Text style={{ fontSize: 12, fontWeight: '700', color: INK }}>{planDesplegado ? '▲' : '▼'}</Text>
-            </Pressable>
-            {!planDesplegado && (
-              <View style={{ flexDirection: 'row', gap: 4 }} accessibilityLabel={`${avance} de 5`}>
-                {[0, 1, 2, 3, 4].map((i) => (
-                  <View key={i} style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: i < avance ? '#2f9e6b' : '#e3e1da' }} />
-                ))}
-              </View>
-            )}
-            {planDesplegado && (
-              <>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {plan.items.map((x) => (
-                    <View
-                      key={x.id}
-                      style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: x.hecho ? HECHO.border : '#d9d6cc', backgroundColor: x.hecho ? HECHO.bg : '#ffffff' }}
-                    >
-                      <Text style={{ fontSize: 12, fontWeight: '600', color: INK }}>{x.nombre}</Text>
-                      {x.hecho && <Text style={{ fontSize: 12, fontWeight: '700', color: INK }}>✓</Text>}
-                    </View>
-                  ))}
-                </View>
-                <Text style={{ fontSize: 12, color: '#5f5e5a' }}>{plan.porque}</Text>
-                <View style={{ gap: 4 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <Text style={{ fontSize: 15, color: INK }}>Avisarme</Text>
-                    <Switch
-                      accessibilityLabel="Avisos del plan"
-                      value={avisosOn}
-                      onValueChange={(v) => {
-                        update((st) => activarAvisos(st, v, new Date()));
-                        logEvent('config_cambiada', { campo: 'avisos_plan', despues: v ? 'si' : 'no' });
-                      }}
-                      trackColor={{ false: '#d9d6cc', true: '#2f9e6b' }}
-                      thumbColor="#ffffff"
-                    />
-                  </View>
-                  <Text style={{ fontSize: 12, color: '#5f5e5a' }}>Hasta 2 avisos por día, a las 9:00 y a las 18:00.</Text>
-                </View>
-              </>
-            )}
-          </Tarjeta>
-        )}
         <Grilla celdas={celdas('foco', 4)} columnas={2} render={render(true)} />
         <Grilla celdas={celdas('extra', 6)} columnas={3} render={render(false)} />
         {datos.length > 0 && (

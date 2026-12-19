@@ -67,13 +67,15 @@ Brecha conocida: no se pudo ver la app ni el prototipo en pantalla; la lógica e
 
 - Investigación: `docs/investigacion/` (informes y notas con fuentes).
 
-## Plan del día y avisos (2.0.5, en la app; sin compilar)
+## Corazón verde del día (2.1, en la app; sin compilar)
 
-- Tarjeta "Propuesta para llegar a verde hoy" en Hoy (`src/logic/plan2.ts`): 2 focos y 3 extras, los de mayor tasa ese día de la semana en las últimas 12 semanas. Día tranquilo (menos de 40% de días buenos): propuesta suave que apunta a amarillo. Se oculta con el día en verde.
-- La tarjeta se compacta sola con la primera marca del día ("n de 5" y 5 segmentos con los puntos reales); tocar el encabezado la abre o la cierra.
-- Interruptor "Avisarme" (apagado por defecto): hasta 2 avisos por día, a las 9:00 y a las 18:00 (el de las 18 no sale si el día ya está en verde). Se apagan solos tras 3 ignorados seguidos.
-- Pendiente: experimento de semanas con plan y sin plan para medir si ayuda; aprender la hora de cada hábito desde las marcas; sorpresa (sacada por ahora).
+- Reemplaza la tarjeta "Propuesta para llegar a verde hoy" (2.0.5 a 2.0.7), que el dueño dejó de usar a los 3 días por obvia. Lógica en `src/logic/corazon.ts`.
+- Una tarjeta de hábito por día lleva el corazón: se hace bien ese día de la semana (40% o más de las últimas 12 semanas) y hace 3 días o más que no se hace. Cambia de un día a otro. Marcar hoy no lo mueve.
+- Realce (combo 1+2+3+5 del prototipo): borde verde con halo que respira, corazón blanco en círculo verde con latido, la tarjeta va primera de su grupo, y la línea de dato dice "hace N días" (en focos, también "% los jueves"). Al hacerlo, el corazón salta y queda verde oscuro; no pasa a otro hábito.
+- Aviso opcional (Ajustes, "Corazón del día"; activo por defecto): uno por día a las 9:00 con el dato, por ejemplo "♥ Sentadillas / Hace 5 días. Tus jueves: 67%." No sale si ya se marcó un hábito ese día. Se apaga solo tras 7 días ignorados seguidos (aviso que salió, sin toque y sin ningún hábito marcado ese día).
+- Se sacó el aviso de las 18:00 y la tarjeta del plan.
+- Pendiente: medir si el corazón cambia lo que se hace (semanas con y sin corazón).
 
 ## Ideas a futuro (no ahora)
 
-- Poder elegir que no aparezca la propuesta del plan en Hoy (ocultarla; hoy se achica sola con la primera marca y desaparece en verde).
+- Poder apagar el corazón en las tarjetas (hoy solo se apaga el aviso).

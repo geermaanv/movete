@@ -9,7 +9,7 @@ Scripts sueltos que se usaron para verificar cada versión. Corren con `npx tsx 
 - `js_test*.js`, `tb.js`, `days.json`: pruebas de la lógica de los prototipos del canvas.
 - `proto20_test.js`: prototipo 2.0 del canvas (colores, frase, lugares libres, detalle, lista, estadísticas por mes). `node pruebas/proto20_test.js`.
 - `v20_dia.ts`: lógica pura del día de la 2.0 (`src/logic/dia.ts`). `npx tsx pruebas/v20_dia.ts`.
-- `v21_plan.ts`: plan del día (propuesta para llegar a verde, día suave, se oculta en verde) y avisos opcionales (se apagan solos tras 3 ignorados). `npx tsx pruebas/v21_plan.ts`.
+- `v21_corazon.ts`: corazón verde del día (criterio, determinista, no se mueve al marcar) y aviso de las 9:00 (se apaga tras 7 días ignorados, toque o marca reinician). `npx tsx pruebas/v21_corazon.ts`.
 - `gen_plan.ts`: genera `plan.json` del prototipo con el historial de Loop.
 - `v20_estadisticas.ts`: calendario y estadísticas del mes y del año contra los números del prototipo. `npx tsx pruebas/v20_estadisticas.ts`.
 - `v20_estado.ts`: estado 2.0 (`src/logic/estado2.ts`): migración sin tocar datos, fotos de roles por día, topes, "¿lo soltás?" y repetición con el historial real (distribución [2,0,11,13,4]). `npx tsx pruebas/v20_estado.ts`.

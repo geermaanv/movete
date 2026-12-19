@@ -11,14 +11,14 @@ export interface Settings {
   habitCheckHour: number; // 21: aviso diario para marcar hábitos
 }
 
-/** Estado de los avisos del plan: se apagan solos tras 3 ignorados seguidos. */
+/** Estado del aviso del corazón: se apaga solo tras 7 días ignorados seguidos. */
 export interface PlanAvisos {
   activo: boolean;
   ignorados: number;
-  /** Avisos tocados, por franja ("2026-12-18T09"). */
+  /** Días en que se tocó el aviso (YYYY-MM-DD). */
   tocados: string[];
-  /** Hasta cuándo se contaron los avisos (epoch ms). */
-  procesado: number;
+  /** Último día cerrado ya contado (YYYY-MM-DD). */
+  procesado: string;
 }
 
 export type HabitKind = 'hacer' | 'evitar';
@@ -121,7 +121,7 @@ export interface AppState {
   order?: string[];
   /** 2.0: estado de cada hábito (foco, extra, incorporado, abandonado), foto de roles por día y respuestas. */
   dia2?: Estado2;
-  /** Avisos opcionales del plan del día (2.1): 9:00 y 18:00. */
+  /** Aviso opcional del corazón del día (2.1): uno por día, 9:00. */
   planAvisos?: PlanAvisos;
   /** 2.0: valores cargados de los hábitos de tipo Valor: casilla ("h:<id>") → día → valor. */
   valores?: Record<string, Record<string, number>>;

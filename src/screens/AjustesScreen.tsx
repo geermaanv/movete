@@ -1,8 +1,10 @@
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, Switch, Text, View } from 'react-native';
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { UNLOCK_ORDER, UNLOCK_WEEKS } from '../logic/plan';
 import { addDays, dayKey, formatDay } from '../logic/dates';
+import { activarAviso, avisoActivo } from '../logic/corazon';
 import { activeOfKind } from '../logic/experiments';
+import { logEvent } from '../logic/eventlog';
 import { shareFile } from '../logic/export';
 import { useStore } from '../logic/store';
 import type { Settings } from '../logic/types';
@@ -58,6 +60,24 @@ export function AjustesScreen({ now }: { now: Date }) {
           </View>
         )}
         {weekly?.template === 'noche' && <Text style={[s.muted, { marginTop: 8 }]}>El experimento del Lab decide qué semanas no hay aviso.</Text>}
+      </View>
+
+      <Text style={s.h2}>Corazón del día</Text>
+      <View style={s.card}>
+        <View style={s.between}>
+          <Text style={s.text}>Avisarme</Text>
+          <Switch
+            accessibilityLabel="Aviso del corazón"
+            value={avisoActivo(state)}
+            onValueChange={(v) => {
+              update((x) => activarAviso(x, v, dayKey(new Date())));
+              logEvent('config_cambiada', { campo: 'aviso_corazon', despues: v ? 'si' : 'no' });
+            }}
+            trackColor={{ false: '#d9d6cc', true: '#2f9e6b' }}
+            thumbColor="#ffffff"
+          />
+        </View>
+        <Text style={[s.muted, { marginTop: 8 }]}>Un aviso por día, a las 9:00, con el hábito del corazón. No sale si ya marcaste un hábito. Se apaga solo si no lo usás 7 días seguidos.</Text>
       </View>
 
       <Text style={s.h2}>Modo viaje</Text>

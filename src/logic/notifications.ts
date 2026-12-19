@@ -5,8 +5,8 @@ import { addDays, dayKey, parseDayKey } from './dates';
 import { planDecisions } from './decisions';
 import type { DecisionPoint } from './events';
 import { unitHash } from './experiments';
-import { dia2De } from './estado2';
-import { HORAS_AVISO, franja, propuesta, tasasPorDia, textoAviso } from './plan2';
+import { dia2De, resumenDelDia } from './estado2';
+import { HORA_AVISO, avisoActivo, corazonDelDia, textoAviso } from './corazon';
 import type { AppState } from './types';
 
 export const CHANNEL_ID = 'snacks';
@@ -14,8 +14,10 @@ export const CHANNEL_ID = 'snacks';
 export const EVENING = 'noche';
 /** Aviso de hábitos de la v1.2: se trata igual que el de la noche. */
 export const HABIT_CHECK = 'habitos';
-/** Avisos opcionales del plan del día (9:00 y 18:00). */
-export const PLAN = 'plan';
+/** Aviso opcional del corazón del día (9:00). */
+export const CORAZON = 'corazon';
+/** Avisos del plan de la 2.0.5 a 2.0.7: si queda alguno pendiente, se trata como el del corazón. */
+const PLAN_VIEJO = 'plan';
 
 export async function setupNotifications(): Promise<boolean> {
   Notifications.setNotificationHandler({
@@ -74,39 +76,36 @@ export async function rescheduleAll(state: AppState, now = new Date()): Promise<
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(p.at), channelId: CHANNEL_ID },
     });
   }
-  if (state.planAvisos?.activo) await programarPlan(state, now);
+  if (avisoActivo(state)) await programarCorazon(state, now);
   return points;
 }
 
-/** Hasta 2 avisos por día (9:00 y 18:00) con la propuesta del día. El de las 18 no sale si el día ya está en verde. */
-async function programarPlan(state: AppState, now: Date) {
+/** Un aviso por día a las 9:00 con el dato del corazón, para hoy y los 2 días siguientes. Hoy no sale si ya se marcó un hábito. */
+async function programarCorazon(state: AppState, now: Date) {
   const hoy = dayKey(now);
   const e = dia2De(state, hoy);
-  const tasas = tasasPorDia(state, e, hoy);
   for (let d = 0; d < 3; d++) {
     const fecha = dayKey(addDays(now, d));
-    const p = propuesta(state, e, fecha, hoy, tasas);
-    if (p.items.length === 0) continue;
-    for (const h of HORAS_AVISO) {
-      const when = parseDayKey(fecha);
-      when.setHours(h, 0, 0, 0);
-      if (when <= now) continue;
-      if (fecha === hoy && !p.mostrar) continue;
-      const { title, body } = textoAviso(p);
-      await Notifications.scheduleNotificationAsync({
-        content: { title, body, data: { type: PLAN, date: fecha, slot: franja(fecha, h) } },
-        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: when, channelId: CHANNEL_ID },
-      });
-    }
+    const when = parseDayKey(fecha);
+    when.setHours(HORA_AVISO, 0, 0, 0);
+    if (when <= now) continue;
+    if (fecha === hoy && resumenDelDia(state, e, fecha).hechos > 0) continue;
+    const c = corazonDelDia(state, e, fecha);
+    if (!c) continue;
+    const { title, body } = textoAviso(c);
+    await Notifications.scheduleNotificationAsync({
+      content: { title, body, data: { type: CORAZON, date: fecha } },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: when, channelId: CHANNEL_ID },
+    });
   }
 }
 
-export type NotificationTarget = { kind: 'noche' | 'plan'; date?: string; slot?: string } | null;
+export type NotificationTarget = { kind: 'noche' | 'corazon'; date?: string } | null;
 
 export function targetFromResponse(r: Notifications.NotificationResponse): NotificationTarget {
   const data = r.notification.request.content.data as Record<string, unknown> | undefined;
   if (!data) return null;
-  if (data.type === PLAN) return { kind: 'plan', date: typeof data.date === 'string' ? data.date : undefined, slot: typeof data.slot === 'string' ? data.slot : undefined };
+  if (data.type === CORAZON || data.type === PLAN_VIEJO) return { kind: 'corazon', date: typeof data.date === 'string' ? data.date : undefined };
   if (data.type === EVENING || data.type === HABIT_CHECK) return { kind: 'noche', date: typeof data.date === 'string' ? data.date : undefined };
   // Avisos por hora pendientes de la v1.2: abren el tablero.
   if (typeof data.date === 'string') return { kind: 'noche', date: data.date };
