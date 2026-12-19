@@ -234,13 +234,13 @@ ok(cv.isLista && !cv.showMonth, '"Cambiar" abre la lista y el repaso desaparece'
   const fx = (o) => mk(Object.assign({ pantalla: 'Hoy', escenario: '3 estrellas (buen día)' }, o)).renderVals();
   const nombres = dias.map((d) => fx({ 'día': d }).fxName);
   ok(new Set(nombres).size === 7, 'festejo: los 7 días de la semana tienen festejo distinto (' + nombres.join(', ') + ')');
-  const todos = ['confeti', 'globos', 'estrellas', 'fuegos artificiales', 'ola de color', 'cometa', 'luciérnagas', 'burbujas', 'raro: día dorado'];
-  for (const f of todos) { const v = fx({ festejo: f }); ok(v.fxOn && v.fx.length > 3 && v.fx.every((p) => /animation:/.test(p.st)), 'festejo ' + f + ': ' + v.fx.length + ' piezas animadas'); }
+  const todos = ['confeti', 'globos', 'estrellas', 'fuegos artificiales', 'ola de color', 'lluvia de meteoritos', 'luciérnagas', 'burbujas', 'raro: lluvia de monedas'];
+  for (const f of todos) { const v = fx({ festejo: f }); ok(v.fxOn && v.fx.length >= 4 && v.fx.every((p) => /animation:/.test(p.st)), 'festejo ' + f + ': ' + v.fx.length + ' piezas animadas'); }
   const g = fx({ festejo: 'confeti' }).fx.length, c = fx({ festejo: 'confeti', escenario: '4 estrellas (excelente)' }).fx.length;
   ok(c > g, 'festejo: en un día celeste es más grande (' + g + ' contra ' + c + ')');
   ok(!fx({ escenario: '2 estrellas' }).fxOn && !fx({ escenario: 'sin marcar' }).fxBtn, 'festejo: no hay antes de llegar a verde');
   ok(!fx({ festejo: 'sin festejo' }).fxOn, 'festejo: se puede apagar');
-  ok(fx({ festejo: 'raro: día dorado' }).phrase === 'Hoy es un día dorado', 'festejo raro: frase propia');
+  ok(fx({ festejo: 'raro: lluvia de monedas' }).phrase === 'Hoy llueven monedas', 'festejo raro: monedas con frase propia');
   const m = mk({ pantalla: 'Hoy', escenario: '3 estrellas (buen día)', festejo: 'globos' }); const a1 = m.renderVals().fx[0].st; m.renderVals().fxRepeat(); const a2 = m.renderVals().fx[0].st;
   ok(a1 !== a2, 'festejo: repetir reinicia la animación (cambia el nombre del keyframe)');
 }
