@@ -128,3 +128,6 @@ Ajuste tras la primera prueba (2026-12-19): más piezas en todos (confeti 80/140
 
 ## Festejos con piezas variables (2026-12-19)
 Además del tipo de movimiento hay lluvias con distintas piezas: ositos, donas, pizzas, gatitos, ranitas, flores y monedas (emojis del sistema; sin imágenes ni personajes con derechos). El automático elige entre 14 festejos según el día. El cometa solitario no se veía: un valor viejo del tweak dejaba el festejo vacío, ahora cae en el automático, y los meteoritos subieron a 40 estelas (64 en celeste), de 170 px. Verificado renderizando los festejos en un navegador (Playwright) sobre el fondo verde y el celeste.
+
+## Dos estados: hecho o no hecho (propuesta, 2026-12-22)
+Pedido del dueño: sacar "salteado". Cada casilla de hábito está en no hecho (por defecto, cruz roja arriba a la derecha, tarjeta blanca) o en hecho (verde, con check). Tocar alterna entre los dos, hoy y en días pasados. Desaparece el estado gris y el salteado. Los datos (peso, cintura) no cambian.
