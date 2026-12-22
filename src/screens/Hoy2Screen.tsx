@@ -2,7 +2,7 @@
  * Hoy de la 2.0 (pasos 2 y 4 del pedido): focos y extras, fondo y frase según el día, tarjetas de arriba solo
  * cuando corresponden, calendario del mes (se elige un día para verlo o corregirlo) y estadísticas del mes y del año.
  * Diseño: docs/prototipos/v2.0-estrellas. Reglas: docs/estrategia/definicion-de-hecho.md.
- * Un toque recorre hecho, salteado y sin marcar (en un día pasado solo hecho y sin marcar); mantener apretado abre el detalle.
+ * Dos estados: no hecho (tarjeta blanca) y hecho. Un toque alterna; mantener apretado abre el detalle.
  */
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
@@ -21,9 +21,6 @@ import type { AppState, Mark } from '../logic/types';
 
 const HECHO = { bg: '#bfe3cf', border: '#6fb78f' };
 const INK = '#1d1d1b';
-// Hoy: sin marcar, hecho, no, salteado. En un día pasado no hay salteado.
-const NEXT_HOY: Record<string, Mark> = { '': 'ok', ok: 'no', no: 'skip', skip: '' };
-const NEXT_PASADO: Record<string, Mark> = { '': 'ok', ok: 'no', no: '', skip: '' };
 const MESES_CAP = MONTH.map((m) => m[0].toUpperCase() + m.slice(1));
 const DIAS_CAP = WEEKDAY.map((m) => m[0].toUpperCase() + m.slice(1));
 const PRIMER_MES = { anio: 2026, mes: 0 };
@@ -95,8 +92,6 @@ function Halo() {
 
 function Tile({ item, mark, sub, corazon, grande, onPress, onLong }: { item: BoardItem; mark: Mark; sub: string; corazon: 'activo' | 'hecho' | null; grande: boolean; onPress: () => void; onLong: () => void }) {
   const ok = mark === 'ok';
-  const skip = mark === 'skip';
-  const no = mark === 'no';
   // Alegría: el check "salta" un instante al marcar (una vez por marca).
   const [escala] = useState(() => new Animated.Value(1));
   const antes = useRef(mark);
@@ -124,17 +119,16 @@ function Tile({ item, mark, sub, corazon, grande, onPress, onLong }: { item: Boa
         onPress={onPress}
         onLongPress={onLong}
         delayLongPress={500}
-        accessibilityLabel={`${item.label}: ${ok ? 'hecho' : no ? 'no' : skip ? 'salteado' : 'sin marcar'}${corazon ? ', con el corazón de hoy' : ''}. Mantener apretado para ver el detalle`}
+        accessibilityLabel={`${item.label}: ${ok ? 'hecho' : 'no hecho'}${corazon ? ', con el corazón de hoy' : ''}. Mantener apretado para ver el detalle`}
         style={({ pressed }) => ({
           flex: 1,
           flexBasis: 0,
           minWidth: 0,
           minHeight: grande ? 88 : 72,
           borderRadius: 12,
-          borderWidth: skip ? 1.5 : corazon === 'activo' && !ok ? 2 : 1,
-          borderStyle: skip ? 'dashed' : 'solid',
-          borderColor: ok ? HECHO.border : corazon === 'activo' ? VERDE : skip ? '#b9b6ab' : no ? '#c9c6bb' : '#e3e1da',
-          backgroundColor: ok ? HECHO.bg : skip || no ? '#ece9e1' : '#ffffff',
+          borderWidth: corazon === 'activo' && !ok ? 2 : 1,
+          borderColor: ok ? HECHO.border : corazon === 'activo' ? VERDE : '#e3e1da',
+          backgroundColor: ok ? HECHO.bg : '#ffffff',
           padding: 8,
           justifyContent: 'space-between',
           opacity: pressed ? 0.85 : 1,
@@ -142,15 +136,15 @@ function Tile({ item, mark, sub, corazon, grande, onPress, onLong }: { item: Boa
       >
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 4 }}>
           {corazon && <Corazon estado={corazon} grande={grande} />}
-          <Text numberOfLines={2} style={{ flex: 1, fontSize: grande ? 15 : 12, fontWeight: '600', color: skip || no ? '#5f5e5a' : INK }}>
+          <Text numberOfLines={2} style={{ flex: 1, fontSize: grande ? 15 : 12, fontWeight: '600', color: INK }}>
             {item.label}
           </Text>
-          {(ok || no || skip) && (
-            <Text style={{ fontSize: grande ? 22 : 16, lineHeight: grande ? 22 : 16, fontWeight: '700', color: no ? '#c2412c' : skip ? '#5f5e5a' : INK }}>{ok ? '✓' : no ? '✕' : '–'}</Text>
+          {ok && (
+            <Text style={{ fontSize: grande ? 22 : 16, lineHeight: grande ? 22 : 16, fontWeight: '700', color: INK }}>✓</Text>
           )}
         </View>
         {!!sub && (
-          <Text numberOfLines={1} style={{ fontSize: 12, color: skip ? '#5f5e5a' : INK, opacity: ok ? 1 : 0.85, fontVariant: ['tabular-nums'] }}>
+          <Text numberOfLines={1} style={{ fontSize: 12, color: INK, opacity: ok ? 1 : 0.85, fontVariant: ['tabular-nums'] }}>
             {sub}
           </Text>
         )}
@@ -358,7 +352,7 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
   };
 
   const tocar = (it: BoardItem, actual: Mark) => {
-    const a = (esHoy ? NEXT_HOY : NEXT_PASADO)[actual] ?? '';
+    const a: Mark = actual === 'ok' ? '' : 'ok';
     update((st) => {
       const n = setMark(st, it, sel, a, new Date());
       return { ...n, dia2: tomarFoto(dia2De(n, hoy), sel) };

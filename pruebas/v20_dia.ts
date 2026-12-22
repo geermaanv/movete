@@ -29,7 +29,7 @@ ok(antes.puntos === 5 && antes.nivel === 3, 'ayer: 2 focos y 1 extra = 5, buen d
 const hoyCambiado: HabitoDia[] = ayer.map((h) => (h.id === 'a' ? { ...h, rol: 'extra' as const } : h));
 ok(resumenDia(hoyCambiado).puntos === 4, 'con otro rol el mismo día daría otro puntaje (por eso se guarda la foto)');
 ok(resumenDia(ayer).puntos === antes.puntos, 'el día ya calculado con su foto no cambia');
-ok(resumenDia([{ id: 'a', rol: 'foco', hecho: true, salteado: true }]).puntos === 0, 'salteado no suma');
+ok(resumenDia([{ id: 'a', rol: 'foco', hecho: false }]).puntos === 0, 'no hecho no suma');
 
 // Frases
 ok(frase(0, 0) === 'Hoy' && frase(1, 2) === 'Hoy vamos 2 hábitos' && frase(0, 1) === 'Hoy vamos 1 hábito' && frase(3, 5) === 'Hoy es un buen día' && frase(4, 7) === 'Hoy es un excelente día', 'frases del título');

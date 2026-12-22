@@ -1,7 +1,7 @@
 // Prueba de la lógica v1.4 en la app (dato del día, hitos, tarjetas, métricas, anclas).
 // Uso: npx tsx pruebas/v14_motivacion.ts
 import { defaultState } from '../src/logic/plan';
-import { boardItems, dayBoard, setMark, okDays, tileText, yearStat } from '../src/logic/board';
+import { boardItems, dayBoard, markOf, setMark, okDays, tileText, yearStat } from '../src/logic/board';
 import { counterLook, dayTarget, detailMetrics, hoyCards, nextHitos, reveal, typicalDay, tipFor, nextHitoOf, factsOf } from '../src/logic/motivacion';
 import { diffEvents } from '../src/logic/events';
 import { addDaysKey } from '../src/logic/dates';
@@ -38,25 +38,16 @@ ok(!!dato && dato.bg === '#2f9e6b' && /Fuente/.test(dato.src) && /de los último
 ok(diffEvents(prev, s).some((e) => e.tipo === 'dato_destapado'), 'evento dato_destapado');
 ok(reveal(s, today) === s, 'el dato no cambia una vez destapado');
 
-// Un "no" muestra la tarjeta.
-const noIt = items[items.length - 1];
-s = reveal(setMark(s, noIt, today, 'no', now), today);
-const cn = hoyCards(s, today).find((c) => c.kind === 'no');
-ok(!!cn && cn.kicker === 'Un día que no', 'tarjeta Un día que no: ' + cn?.mine);
-ok(tipFor(s, noIt, today, 'no').kicker === 'Un día que no' && tipFor(s, items[0], today, 'ok').kicker === 'Para sostenerlo', 'dato del detalle según la marca');
+// Dos estados: ya no hay "un día que no".
+ok(tipFor(s, items[0], today, 'ok').kicker === 'Para sostenerlo', 'dato del detalle');
 
 // Todo verde: segundo dato y contador negro.
 for (const it of items) s = reveal(setMark(s, it, today, 'ok', now), today);
 b = dayBoard(s, today, items);
 const c2 = hoyCards(s, today);
 ok(b.allGreen && counterLook(b, target).bg === '#1d1d1b' && counterLook(b, target).text.startsWith('✓'), 'contador negro con ✓ en todo verde');
-ok(c2.some((c) => c.kind === 'dato2' && c.bg === '#1d1d1b') && !c2.some((c) => c.kind === 'no'), 'segundo dato; sin "un día que no": ' + c2.map((c) => c.kicker).join(' | '));
+ok(c2.some((c) => c.kind === 'dato2' && c.bg === '#1d1d1b'), 'segundo dato: ' + c2.map((c) => c.kicker).join(' | '));
 
-// Ayer "no" → tarjeta hoy si esa casilla no está en verde hoy.
-let y = setMark(defaultState(), items[0], addDaysKey(today, -1), 'no', now);
-ok(hoyCards(y, today).some((c) => c.kind === 'no'), 'el "no" de ayer se ve hoy');
-y = setMark(y, items[0], today, 'ok', now);
-ok(!hoyCards(y, today).some((c) => c.kind === 'no'), '...y no si hoy ya está en verde');
 
 // Comienzo: lunes.
 ok(hoyCards(defaultState(), '2026-12-14').some((c) => c.kind === 'inicio') && !hoyCards(defaultState(), today).some((c) => c.kind === 'inicio'), 'Comienzo el lunes, no el martes');
@@ -94,8 +85,9 @@ ok(diffEvents(defaultState(), a1).some((e) => e.tipo === 'ancla'), 'evento ancla
   ok(tileText(s0, sq0, today) === `21 / ${y0.pct}% - ${y0.n}`, 'casilla: ' + tileText(s0, sq0, today));
   const s1 = setMark(s0, sq0, today, 'ok', now);
   ok(yearStat(s1, sq0, today).n === y0.n + 1, 'marcar hoy suma una vez');
-  const s2 = setMark(s0, sq0, addDaysKey(today, -1), 'skip', now);
-  ok(yearStat(s2, sq0, today).pct >= y0.pct, 'un salteado no baja el %');
+  // Las marcas viejas "no" y "salteado" se leen como no hecho y cuentan en el %.
+  const viejo = { ...s0, marks: { ...(s0.marks ?? {}), [sq0.id]: { [addDaysKey(today, -1)]: 'skip' as const } } };
+  ok(markOf(viejo, sq0, addDaysKey(today, -1)) === '' && yearStat(viejo, sq0, today).pct <= y0.pct, 'una marca vieja de salteado se lee como no hecho (cuenta en el %)');
   ok(/^\d+% - \d+$/.test(tileText(s0, boardItems(s0).find((i) => i.label.startsWith('Pasos'))!, today)), 'hábito sin cantidad: solo % - veces');
   ok(/^\d+% - \d+$/.test(tileText(s0, boardItems(s0).find((i) => i.label === 'Sin pan')!, today)), 'sin "evitar" en la casilla: ' + tileText(s0, boardItems(s0).find((i) => i.label === 'Sin pan')!, today));
 }

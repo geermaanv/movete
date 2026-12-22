@@ -58,19 +58,19 @@ let s1 = s0;
 for (const id of ['ex:sentadilla', 'h:loop_56', 'h:loop_26', 'h:loop_32', 'h:loop_43']) s1 = setMark(s1, itemById(s1, id)!, hoy, 'ok', new Date(hoy + 'T12:00:00'));
 const rs = resumenDelDia(s1, e, hoy);
 ok(rs.puntos === 7 && rs.nivel === 4, '2 focos y 3 extras marcados dan 7 puntos y celeste (' + rs.puntos + ')');
-s1 = setMark(s1, itemById(s1, 'h:loop_50')!, hoy, 'skip');
-ok(resumenDelDia(s1, e, hoy).puntos === 7 && habitosDelDia(s1, e, hoy).find((h) => h.id === 'h:loop_50')?.salteado === true, 'salteado no suma ni resta');
+s1 = setMark(s1, itemById(s1, 'h:loop_50')!, hoy, '');
+ok(resumenDelDia(s1, e, hoy).puntos === 7 && habitosDelDia(s1, e, hoy).find((h) => h.id === 'h:loop_50')?.hecho === false, 'no hecho no suma ni resta');
 ok(boardItems(s0).length > 0, 'el tablero sigue leyendo igual');
 
-// Ciclo del toque de Hoy 2.0: sin marcar -> hecho -> salteado -> sin marcar, con foto de roles del día
+// Toque de Hoy: alterna no hecho y hecho, con foto de roles del día
 {
   const it = itemById(s0, 'h:loop_26')!, dia = '2026-12-18', ahora = new Date(dia + 'T12:00:00');
-  const sig: Record<string, 'ok' | 'no' | 'skip' | ''> = { '': 'ok', ok: 'no', no: 'skip', skip: '' };
+  const sig: Record<string, 'ok' | ''> = { '': 'ok', ok: '' };
   let st = s0;
   const marcas: string[] = [];
-  for (let i = 0; i < 4; i++) { st = setMark(st, it, dia, sig[markOf(st, it, dia)], ahora); marcas.push(markOf(st, it, dia) || 'vacío'); }
-  ok(marcas.join() === 'ok,no,skip,vacío', 'el toque recorre hecho, no, salteado y sin marcar (' + marcas.join() + ')');
-  ok(resumenDelDia(setMark(s0, it, dia, 'no', ahora), dia2De(s0, dia), dia).hechos === 0, '"no" no suma puntos');
+  for (let i = 0; i < 3; i++) { st = setMark(st, it, dia, sig[markOf(st, it, dia)], ahora); marcas.push(markOf(st, it, dia) || 'vacío'); }
+  ok(marcas.join() === 'ok,vacío,ok', 'el toque alterna hecho y no hecho (' + marcas.join() + ')');
+  ok(resumenDelDia(setMark(s0, it, dia, '', ahora), dia2De(s0, dia), dia).hechos === 0, 'no hecho no suma puntos');
   const f = tomarFoto(dia2De(st, dia), dia);
   ok(f.fotos[dia]['h:loop_26'] === 'extra' && Object.keys(f.fotos[dia]).length === 9, 'la foto del día guarda los 9 roles');
   ok(tomarFoto(f, dia) === f, 'tomar la foto dos veces no la cambia');

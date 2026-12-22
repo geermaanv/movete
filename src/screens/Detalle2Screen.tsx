@@ -145,7 +145,7 @@ export function Detalle2Screen({ itemId, now, close }: { itemId: string; now: Da
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
           {log.map((m, i) => (
-            <View key={i} style={{ width: 20, height: 20, borderRadius: 5, backgroundColor: m === 'ok' ? HECHO.bg : '#ece9e1', borderWidth: 1, borderColor: m === 'ok' ? HECHO.border : '#ece9e1', borderStyle: m === 'skip' ? 'dashed' : 'solid' }} />
+            <View key={i} style={{ width: 20, height: 20, borderRadius: 5, backgroundColor: m === 'ok' ? HECHO.bg : '#ece9e1', borderWidth: 1, borderColor: m === 'ok' ? HECHO.border : '#ece9e1' }} />
           ))}
         </View>
       </Tarjeta>

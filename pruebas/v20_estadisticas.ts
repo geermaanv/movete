@@ -50,4 +50,15 @@ const a12 = estadisticas12Meses(s, e, hoy);
 ok(a12.veces === año.veces && a12.valorGeneral === año.valorGeneral, 'los 12 meses de diciembre 2026 coinciden con el año 2026');
 const g2 = ultimos12Meses(s, e, '2027-01-10');
 ok(g2[0].mes === 1 && g2[0].anio === 2026 && g2[11].mes === 0 && g2[11].anio === 2027, 'en enero 2027 el gráfico va de febrero 2026 a enero 2027');
+// Un día "salteado" de una versión anterior cuenta como no hecho: no saca días del % del hábito.
+{
+  const id = 'ex:sentadilla';
+  const marcas: Record<string, 'skip'> = {};
+  for (let d = 1; d <= 10; d++) marcas['2026-12-' + String(d).padStart(2, '0')] = 'skip';
+  const conSaltos = { ...s, marks: { ...(s.marks ?? {}), [id]: marcas } };
+  const a = estadisticasMes(s, e, 2026, 11, hoy).porHabito[id].pct;
+  const b = estadisticasMes(conSaltos, e, 2026, 11, hoy).porHabito[id].pct;
+  ok(b <= a, 'marcas viejas de salteado no cambian el % (antes ' + Math.round(a) + ', ahora ' + Math.round(b) + ')');
+  ok(estadisticasMes(conSaltos, e, 2026, 11, hoy).dias === 15, 'el % se calcula sobre los 15 días, sin descontar salteados');
+}
 console.log(fails ? '\n' + fails + ' fallas' : '\ntodo OK'); process.exit(fails ? 1 : 0);

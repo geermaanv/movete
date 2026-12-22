@@ -21,8 +21,9 @@ console.log('  sentadilla hoy (de Loop?):', before);
 let s1 = st;
 const seq: string[] = [];
 let m = markOf(s1, sq, '2026-12-20');
-for (let i = 0; i < 4; i++) { m = NEXT_MARK[m]; s1 = setMark(s1, sq, '2026-12-20', m, now); seq.push(markOf(s1, sq, '2026-12-20') || 'vacío'); }
-ok(seq.join('>') === 'ok>no>skip>vacío', `ciclo ejercicio ${seq.join('>')}`);
+for (let i = 0; i < 3; i++) { m = NEXT_MARK[m]; s1 = setMark(s1, sq, '2026-12-20', m, now); seq.push(markOf(s1, sq, '2026-12-20') || 'vacío'); }
+ok(seq.join('>') === 'ok>vacío>ok', `ciclo ejercicio de dos estados ${seq.join('>')}`);
+s1 = setMark(s1, sq, '2026-12-20', '', now);
 ok(s1.logs.length === 0 && !s1.marks?.['ex:sentadilla'], 'al volver a vacío no queda nada');
 const s2 = setMark(st, sq, '2026-12-20', 'ok', now);
 ok(s2.logs.length === 1 && s2.logs[0].sets[0].amount === 21 && s2.logs[0].source === 'tablero', 'hecho = snack de 21');
@@ -31,8 +32,8 @@ ok(s2.logs.length === 1 && s2.logs[0].sets[0].amount === 21 && s2.logs[0].source
 const h = items.find((i) => i.kind === 'habito')!;
 let s3 = setMark(st, h, '2026-12-20', 'ok', now);
 ok(s3.habits.find((x) => `h:${x.id}` === h.id)!.days.includes('2026-12-20'), 'hábito ok guarda el día');
-s3 = setMark(s3, h, '2026-12-20', 'no', now);
-ok(!s3.habits.find((x) => `h:${x.id}` === h.id)!.days.includes('2026-12-20') && s3.marks![h.id]['2026-12-20'] === 'no', 'hábito no: saca día y marca');
+s3 = setMark(s3, h, '2026-12-20', '', now);
+ok(!s3.habits.find((x) => `h:${x.id}` === h.id)!.days.includes('2026-12-20') && markOf(s3, h, '2026-12-20') === '', 'hábito a no hecho: saca el día');
 
 // día importado de Loop: vacío forzado
 const loopDay = (st.habits.find((x) => `h:${x.id}` === h.id)!.days.slice(-1)[0]);
@@ -42,11 +43,10 @@ ok(markOf(s4, h, loopDay) === '', 'hábito de Loop a vacío');
 // todo verde
 let s5 = st;
 for (const it of items) s5 = setMark(s5, it, '2026-12-21', 'ok', now);
-s5 = setMark(s5, items[5], '2026-12-21', 'skip', now);
 const b = dayBoard(s5, '2026-12-21');
-ok(b.allGreen && b.closed && b.ok === 11 && b.counted === 11, `todo verde con un salteado (${b.ok} de ${b.counted})`);
-const b2 = dayBoard(setMark(s5, items[2], '2026-12-21', 'no', now), '2026-12-21');
-ok(!b2.allGreen && b2.closed, 'con un no: cerrado, no todo verde');
+ok(b.allGreen && b.closed && b.ok === 11 && b.counted === 11, `todo verde (${b.ok} de ${b.counted})`);
+const b2 = dayBoard(setMark(s5, items[2], '2026-12-21', '', now), '2026-12-21');
+ok(!b2.allGreen, 'con uno no hecho: no todo verde');
 
 // aviso de la noche
 let p = planDecisions(st, now);
@@ -77,7 +77,7 @@ const sim = (s0: AppState) => {
   for (let w = 0; w < 12; w++) for (let d = 0; d < 7; d++) {
     const date = addDaysKey('2026-12-21', w * 7 + d);
     const c = weekCondition(e, date);
-    its.forEach((it, i) => { s = setMark(s, it, date, ((i * 7 + d * 3) % 10) < (c === 0 ? 8 : 5) ? 'ok' : 'no', now); });
+    its.forEach((it, i) => { s = setMark(s, it, date, ((i * 7 + d * 3) % 10) < (c === 0 ? 8 : 5) ? 'ok' : '', now); });
   }
   return s;
 };

@@ -83,6 +83,12 @@ Brecha conocida: no se pudo ver la app ni el prototipo en pantalla; la lógica e
 - Emojis del sistema, sin imágenes ni personajes con derechos.
 - Pendiente: ver cómo se ven en el teléfono (las animaciones y los emojis dependen del dispositivo).
 
+## Dos estados: hecho o no hecho (2.0.9)
+
+- Cada casilla de hábito está en no hecho (tarjeta blanca, sin nada) o hecho (verde con ✓). Un toque alterna, hoy y en días pasados. Se eliminan el salteado, el "no" y el fondo gris.
+- Para el % no hay salteado: un día no hecho cuenta (el % de un hábito es veces hechas sobre todos los días). Las marcas viejas "no" y "salteado" se leen como no hecho; no se borra ningún dato. Hoy sin hacer todavía no baja el % del año en la tarjeta hasta que se hace.
+- Se quitó la tarjeta "Un día que no" de las motivaciones viejas.
+
 ## Ideas a futuro (no ahora)
 
 - Poder apagar el corazón en las tarjetas (hoy solo se apaga el aviso).

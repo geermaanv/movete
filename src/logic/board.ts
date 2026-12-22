@@ -1,6 +1,6 @@
 /**
  * Tablero de hoy (v1.3): una casilla por ejercicio activo y por hábito.
- * Cada casilla es binaria, estilo Loop: vacío → hecho → no → salteado → vacío.
+ * Cada casilla tiene dos estados: no hecho (vacío) o hecho.
  * Puro: sin React ni almacenamiento.
  *
  * "Hecho" no se guarda aparte: en los ejercicios es un snack del día con ese ejercicio
@@ -21,8 +21,8 @@ export interface BoardItem {
   label: string;
 }
 
-export const NEXT_MARK: Record<Mark, Mark> = { '': 'ok', ok: 'no', no: 'skip', skip: '' };
-export const MARK_LABEL: Record<Mark, string> = { '': 'Sin marcar', ok: 'Hecho', no: 'No', skip: 'Salteado' };
+export const NEXT_MARK: Record<Mark, Mark> = { '': 'ok', ok: '' };
+export const MARK_LABEL: Record<Mark, string> = { '': 'No hecho', ok: 'Hecho' };
 
 export function exItemId(exerciseId: string): string {
   return `ex:${exerciseId}`;
@@ -95,8 +95,7 @@ function okFromData(state: AppState, item: BoardItem, date: string): boolean {
 export function markOf(state: AppState, item: BoardItem, date: string): Mark {
   if (okFromUser(state, item, date)) return 'ok';
   const stored = state.marks?.[item.id]?.[date];
-  if (stored === 'vacio') return '';
-  if (stored === 'no' || stored === 'skip') return stored;
+  if (stored === 'vacio' || stored === 'no' || stored === 'skip') return '';
   return okFromLoop(item, date) ? 'ok' : '';
 }
 
@@ -161,7 +160,6 @@ export function setMark(state: AppState, item: BoardItem, date: string, mark: Ma
     }
   }
   // 2) Marca guardada.
-  if (mark === 'no' || mark === 'skip') return withStored(next, item.id, date, mark);
   next = withStored(next, item.id, date, null);
   // Días importados de Loop no se pueden borrar: "vacío" forzado.
   if (mark === '' && okFromData(next, item, date)) next = withStored(next, item.id, date, 'vacio');
@@ -183,14 +181,13 @@ export function okDays(state: AppState, item: BoardItem): Set<string> {
 
 /**
  * Cómo viene en el año: veces en verde desde el 1 de enero y % sobre los días que cuentan
- * (los salteados no cuentan; hoy cuenta solo si ya está marcado).
+ * (hoy cuenta solo si ya está hecho).
  */
 export function yearStat(state: AppState, item: BoardItem, today: string): { pct: number; n: number } {
   const jan1 = `${today.slice(0, 4)}-01-01`;
   let n = 0;
   for (const d of okDays(state, item)) if (d >= jan1 && d <= today) n++;
   let days = Math.round((Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1, +today.slice(8, 10)) - Date.UTC(+today.slice(0, 4), 0, 1)) / 864e5) + 1;
-  for (const [d, m] of Object.entries(state.marks?.[item.id] ?? {})) if (m === 'skip' && d >= jan1 && d <= today) days--;
   if (markOf(state, item, today) === '') days--;
   return { pct: days > 0 ? Math.round((100 * n) / days) : 0, n };
 }
@@ -205,7 +202,7 @@ export interface DayBoard {
   date: string;
   marks: Mark[];
   ok: number;
-  /** Casillas que cuentan (las salteadas no). */
+  /** Casillas del día. */
   counted: number;
   empty: number;
   /** Todo lo que cuenta en verde. */
@@ -217,7 +214,7 @@ export interface DayBoard {
 export function dayBoard(state: AppState, date: string, items = boardItems(state)): DayBoard {
   const marks = items.map((it) => markOf(state, it, date));
   const ok = marks.filter((m) => m === 'ok').length;
-  const counted = marks.filter((m) => m !== 'skip').length;
+  const counted = marks.length;
   const empty = marks.filter((m) => m === '').length;
   return { date, marks, ok, counted, empty, allGreen: counted > 0 && ok === counted, closed: empty === 0 };
 }
@@ -238,7 +235,7 @@ export function allGreenDays(state: AppState, today: string, n = 30): number {
 
 /**
  * Puntaje estilo Loop (0–100), frecuencia diaria: m = 0,5^(1/13); puntaje = previo·m + hecho·(1−m).
- * Los días salteados no mueven el puntaje; hoy sin marcar no cuenta en contra.
+ * Hoy sin hacer no cuenta en contra.
  */
 export function loopScore(state: AppState, item: BoardItem, today: string, lookback = 400): number {
   const m = Math.pow(0.5, 1 / 13);
@@ -246,7 +243,7 @@ export function loopScore(state: AppState, item: BoardItem, today: string, lookb
   for (let i = lookback; i >= 0; i--) {
     const d = addDaysKey(today, -i);
     const mk = markOf(state, item, d);
-    if (mk === 'skip' || (i === 0 && mk === '')) continue;
+    if (i === 0 && mk === '') continue;
     score = score * m + (mk === 'ok' ? 1 - m : 0);
   }
   return Math.round(score * 100);

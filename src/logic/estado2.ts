@@ -73,7 +73,7 @@ export function habitosDelDia(state: AppState, e: Estado2, fecha: string): Habit
     const it = items.get(id);
     if (!it) continue;
     const m = markOf(state, it, fecha);
-    out.push({ id, rol: roles[id], hecho: m === 'ok', salteado: m === 'skip' });
+    out.push({ id, rol: roles[id], hecho: m === 'ok' });
   }
   return out;
 }

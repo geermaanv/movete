@@ -65,8 +65,10 @@ export type Technique = 'limpia' | 'regular';
 export type SnackSource = 'aviso' | 'aviso_1min' | 'aviso_3min' | 'aviso_pospuesto' | 'app' | 'otro' | 'tablero';
 
 /** Estado de una casilla del tablero (v1.3). "ok" no se guarda acá: sale de los snacks o de los días del hábito. */
+/** "no" y "skip" quedan solo para leer datos viejos: se leen como no hecho. */
 export type StoredMark = 'no' | 'skip' | 'vacio';
-export type Mark = 'ok' | 'no' | 'skip' | '';
+/** Dos estados: hecho o no hecho (''). Las marcas viejas "no" y "salteado" se leen como no hecho. */
+export type Mark = 'ok' | '';
 
 export interface SnackLog {
   id: string;

@@ -42,12 +42,11 @@ export function nivel(p: number): Nivel {
   return p >= 7 ? 4 : p >= 5 ? 3 : p >= 3 ? 2 : p >= 2 ? 1 : 0;
 }
 
-/** Un hábito en un día: su rol ese día (foto del día) y si se hizo. Salteado no suma ni resta. */
+/** Un hábito en un día: su rol ese día (foto del día) y si se hizo. */
 export interface HabitoDia {
   id: string;
   rol: Rol;
   hecho: boolean;
-  salteado?: boolean;
 }
 
 export interface ResumenDia {
@@ -60,7 +59,7 @@ export interface ResumenDia {
 
 /** El día se calcula con los roles que cada hábito tenía ese día; cambiar roles después no recalcula días pasados. */
 export function resumenDia(habitos: HabitoDia[]): ResumenDia {
-  const hechos = habitos.filter((h) => h.hecho && !h.salteado);
+  const hechos = habitos.filter((h) => h.hecho);
   const focosHechos = hechos.filter((h) => h.rol === 'foco').length;
   const extrasHechos = hechos.filter((h) => h.rol === 'extra').length;
   const p = puntos(focosHechos, extrasHechos);

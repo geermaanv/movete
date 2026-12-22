@@ -2,7 +2,7 @@
  * Motivación (v1.4): dato del día, hitos, "cómo sostener" y métricas del detalle.
  * Puro: sin React ni almacenamiento. Decisiones en ROADMAP.md (sección v1.4).
  */
-import { AUTO, factsFor, factsKey, type Hito, type ItemFacts, SOST_ARMAR, SOST_INICIO, SOST_NO, type Sost } from '../data/motivacion';
+import { AUTO, factsFor, factsKey, type Hito, type ItemFacts, SOST_ARMAR, SOST_INICIO, type Sost } from '../data/motivacion';
 import { addDaysKey, MONTH, parseDayKey } from './dates';
 import { type BoardItem, boardItems, dayBoard, type DayBoard, markOf, okDays } from './board';
 import type { AppState, Mark } from './types';
@@ -92,7 +92,7 @@ function last30(days: Set<string>, today: string): number {
 }
 
 export interface MotivCard {
-  kind: 'hito' | 'dato' | 'dato2' | 'no' | 'inicio';
+  kind: 'hito' | 'dato' | 'dato2' | 'inicio';
   bg: string;
   fg: string;
   kicker: string;
@@ -106,7 +106,6 @@ export function hoyCards(state: AppState, today: string): MotivCard[] {
   const items = boardItems(state);
   const board = dayBoard(state, today, items);
   const cards: MotivCard[] = [];
-  const dn = dayNumber(today);
 
   items.forEach((it, i) => {
     if (board.marks[i] !== 'ok') return;
@@ -123,19 +122,6 @@ export function hoyCards(state: AppState, today: string): MotivCard[] {
   const dato2 = rv?.dato2 ? items.find((x) => x.id === rv.dato2) : undefined;
   const f2 = dato2 && factsOf(state, dato2);
   if (board.allGreen && dato2 && f2) cards.push({ kind: 'dato2', bg: '#1d1d1b', fg: '#ffffff', kicker: 'Todo verde · segundo dato', mine: mineOf(dato2), fact: f2.fact, src: `Fuente: ${f2.src}` });
-
-  // Un día que no: hoy, o ayer si esa casilla todavía no está en verde hoy.
-  let noIdx = board.marks.indexOf('no');
-  if (noIdx < 0) {
-    const y = dayBoard(state, addDaysKey(today, -1), items);
-    noIdx = y.marks.findIndex((m, i) => m === 'no' && board.marks[i] !== 'ok');
-  }
-  if (noIdx >= 0) {
-    const it = items[noIdx];
-    const f = SOST_NO[(dn + noIdx) % SOST_NO.length];
-    const before = [...okDays(state, it)].filter((d) => d < today).length;
-    cards.push({ kind: 'no', bg: '#ece9e1', fg: '#1d1d1b', kicker: 'Un día que no', mine: before ? `${it.label}: ${before} días en verde siguen ahí.` : '', fact: f.fact, src: `Fuente: ${f.src}` });
-  }
 
   const d = parseDayKey(today);
   if (d.getDay() === 1 || d.getDate() === 1) cards.push({ kind: 'inicio', bg: '#ffffff', fg: '#1d1d1b', kicker: 'Comienzo', mine: '', fact: SOST_INICIO.fact, src: `Fuente: ${SOST_INICIO.src}` });
@@ -176,7 +162,7 @@ export function leftText(n: number): string {
 export function tipFor(state: AppState, item: BoardItem, today: string, mark: Mark): { kicker: string } & Sost {
   const idx = boardItems(state).findIndex((x) => x.id === item.id);
   const k = dayNumber(today) + Math.max(0, idx);
-  return mark === 'no' ? { kicker: 'Un día que no', ...SOST_NO[k % SOST_NO.length] } : { kicker: 'Para sostenerlo', ...SOST_ARMAR[k % SOST_ARMAR.length] };
+  return { kicker: 'Para sostenerlo', ...SOST_ARMAR[k % SOST_ARMAR.length] };
 }
 
 // ---------- Métricas del detalle ----------
@@ -189,7 +175,7 @@ export interface DetailMetrics {
   /** Lunes a domingo, últimos 4 meses (o desde el primer verde). */
   weekdays: { label: string; rate: number }[];
   weekdayText: string;
-  /** Tramos más largos en verde (un día salteado no corta ni suma). */
+  /** Tramos más largos en verde. */
   runs: { from: string; n: number }[];
 }
 
@@ -207,7 +193,7 @@ export function detailMetrics(state: AppState, item: BoardItem, today: string): 
     const d = addDaysKey(today, -i);
     const mk = markOf(state, item, d);
     marks[d] = mk;
-    if (!(mk === 'skip' || (i === 0 && mk === ''))) score = score * m + (mk === 'ok' ? 1 - m : 0);
+    if (!(i === 0 && mk === '')) score = score * m + (mk === 'ok' ? 1 - m : 0);
     scoreAt[d] = score;
   }
   const vsMonth = Math.round((scoreAt[today] - scoreAt[addDaysKey(today, -30)]) * 100);
@@ -248,7 +234,7 @@ export function detailMetrics(state: AppState, item: BoardItem, today: string): 
     if (mk === 'ok') {
       if (!run) from = d;
       run++;
-    } else if (mk !== 'skip' && run) {
+    } else if (run) {
       runs.push({ from, n: run });
       run = 0;
     }

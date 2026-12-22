@@ -1,7 +1,7 @@
 /**
  * Calendario y estadísticas de la 2.0 (paso 4 del pedido). Puro.
  * Los números salen de las marcas reales del tablero, igual que el prototipo (docs/prototipos/v2.0-estrellas).
- * Salteado no cuenta en el % de ese hábito (criterio de Loop).
+ * Un día no hecho cuenta en el % (no hay salteado).
  */
 import { boardItems, markOf } from './board';
 import { addDaysKey } from './dates';
@@ -13,7 +13,7 @@ export interface Estadisticas {
   /** Días del período con datos (desde el inicio del período hasta hoy). */
   dias: number;
   veces: number;
-  /** Días del período con todos los focos del día hechos (los salteados no se exigen). */
+  /** Días del período con todos los focos del día hechos (todos los focos del día). */
   diasFocos: number;
   /** Promedio del % de cada hábito. */
   valorGeneral: number;
@@ -41,26 +41,23 @@ export function estadisticas(state: AppState, e: Estado2, desde: string, hasta: 
   const habs = activos(e);
   const items = new Map(boardItems({ ...state, order: undefined }).map((i) => [i.id, i]));
   const veces: Record<string, number> = {};
-  const saltos: Record<string, number> = {};
   let dias = 0;
   let buenos = 0;
   let diasFocos = 0;
   for (let d = desde; d <= hasta; d = addDaysKey(d, 1)) {
     dias++;
     if (esDiaBueno(resumenDelDia(state, e, d).nivel)) buenos++;
-    const focos = habitosDelDia(state, e, d).filter((h) => h.rol === 'foco' && !h.salteado);
+    const focos = habitosDelDia(state, e, d).filter((h) => h.rol === 'foco');
     if (focos.length > 0 && focos.every((h) => h.hecho)) diasFocos++;
     for (const h of habs) {
       const it = items.get(h.id);
       if (!it) continue;
       const m = markOf(state, it, d);
       if (m === 'ok') veces[h.id] = (veces[h.id] ?? 0) + 1;
-      else if (m === 'skip') saltos[h.id] = (saltos[h.id] ?? 0) + 1;
     }
   }
   const pct = (id: string) => {
-    const base = dias - (saltos[id] ?? 0);
-    return base > 0 ? (100 * (veces[id] ?? 0)) / base : 0;
+    return dias > 0 ? (100 * (veces[id] ?? 0)) / dias : 0;
   };
   const total = habs.reduce((a, h) => a + (veces[h.id] ?? 0), 0);
   const general = habs.length ? habs.reduce((a, h) => a + pct(h.id), 0) / habs.length : 0;
