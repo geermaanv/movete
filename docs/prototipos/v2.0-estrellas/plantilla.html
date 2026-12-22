@@ -490,7 +490,7 @@ class Component extends DCLogic {
     var RF = { halo: all6 || combo || rz === '1 halo', big: all6 || combo || rz === '2 corazón grande', up: all6 || combo || rz === '3 subir arriba', card: all6 || rz === '4 tarjeta distinta', dato: all6 || combo || rz === '5 dato', move: all6 || rz === '6 lugar cambia' };
     var CORN = [{ top: '-9px', left: '-7px' }, { top: '-9px', right: '-7px' }, { bottom: '-9px', right: '-7px' }, { bottom: '-9px', left: '-7px' }][cdia % 4];
     var tile = function (it) {
-      var on = done.indexOf(it.id) >= 0, sk = false, no = !on && cfgOf(it.id).tipo !== 'val', n = (YEAR[it.id] || 0) + (on && isToday ? 1 : 0), dias = YEAR.dias + (isToday ? 1 : 0);
+      var on = done.indexOf(it.id) >= 0, sk = false, no = false, n = (YEAR[it.id] || 0) + (on && isToday ? 1 : 0), dias = YEAR.dias + (isToday ? 1 : 0);
       var cf = cfgOf(it.id), qty = cf.tipo === 'num' ? cf.cant + (cf.unit === 's' ? ' s' : '') : '';
       var line = [qty, Math.round(100 * n / dias) + '% - ' + n].filter(Boolean).join(' / ');
       if (cf.tipo === 'val') { var cur = valOn(it.id, sel), lastv = lastBefore(it.id, sel + '~'); line = cur !== undefined ? fmtV(cur, cf.unit) : lastv ? fmtV(lastv.v, cf.unit) : ''; }
@@ -504,7 +504,7 @@ class Component extends DCLogic {
       return { heartInl: isH && !RF.move, heartAbs: hAbs, hs: hs, hAbsStyle: hAbsStyle, hanim: hanim, hbg: RF.big ? (hDone ? '#1f7a50' : '#2f9e6b') : 'none', hfg: RF.big ? '#ffffff' : (hDone ? '#1f7a50' : '#2f9e6b'), htf: RF.big ? 'translate(5.5 5.5) scale(0.54)' : '', extra: hExtra, heartOn: hOn, heartDone: hDone, name: it.name, sub: line, subOp: on ? '1' : '0.85', isOk: on, isSkip: sk, isNo: no,
         bg: on ? HECHO.bg : card ? '#eefaf3' : '#ffffff', fg: '#1d1d1b',
         border: on ? '1px solid ' + HECHO.border : halo ? '2px solid #2f9e6b' : card ? '1px solid #6fb78f' : '1px solid #e3e1da',
-        aria: it.name + (on ? ': hecho' : ': no hecho') + '. Mantener apretado para ver el detalle',
+        aria: it.name + (on ? ': hecho' : ': sin hacer') + '. Mantener apretado para ver el detalle',
         anim: halo ? 'halo 2.6s ease-out infinite' : on && isToday && alg.indexOf('respiro') >= 0 ? 'breath 1.4s ease-in-out 1, destello .8s ease-out 1' : 'none',
         down: function () { self._lpFired = false; clearTimeout(self._lp); self._lp = setTimeout(function () { self._lpFired = true; save({ detail: it.id }); }, 500); },
         up: function () { clearTimeout(self._lp); },
@@ -512,7 +512,7 @@ class Component extends DCLogic {
         tap: function () {
           if (self._lpFired) { self._lpFired = false; return; }
           if (cf.tipo === 'val') { var c0 = valOn(it.id, sel), l0 = lastBefore(it.id, sel); save({ entry: it.id, entryV: c0 !== undefined ? c0 : l0 ? l0.v : (cf.unit === 'kg' ? 70 : 80) }); return; }
-          // Dos estados: no hecho (por defecto, con la cruz roja) y hecho. Tocar alterna.
+          // Dos estados: no hecho (tarjeta blanca, sin nada) y hecho. Tocar alterna.
           var d2 = done.filter(function (x) { return x !== it.id; });
           if (!on) d2 = d2.concat([it.id]);
           if (isToday) save({ done: d2, heart: heartId === it.id ? it.id : s.heart }); else { var p2 = Object.assign({}, past); p2[sel] = d2; save({ past: p2 }); }

@@ -46,11 +46,11 @@ ok(hv.asks.length === 2 && hv.answers === '' && hv.showPending, '2 preguntas en 
 hv.asks[0].no(); hv = h.renderVals(); ok(hv.asks.length === 1 && hv.answers === 'Respondiste 1 vez a "¿lo soltás?".', '"Todavía no" cuenta una respuesta');
 hv.asks[0].yes(); hv = h.renderVals(); ok(hv.asks[0].choosing === true && hv.answers.startsWith('Respondiste 2 veces'), '"Sí" abre Incorporado o Abandonado y cuenta');
 hv.asks[0].aband(); hv = h.renderVals(); ok(hv.archived.some(x => x.name === 'Tai Chi' && x.why === 'abandonado'), 'queda archivado con el motivo');
-// 7. Dos estados: no hecho (por defecto, cruz roja) y hecho; sin salteado
+// 7. Dos estados: no hecho (tarjeta blanca, sin nada) y hecho; sin salteado ni cruz
 const sk = mk({ escenario: 'sin marcar', pantalla: 'Hoy' }); let sv = sk.renderVals();
-ok(sv.focos.concat(sv.extras).every((x) => x.isNo && !x.isOk && !x.isSkip && x.bg === '#ffffff'), 'por defecto todas las casillas están no hechas (cruz roja), sin gris ni salteado');
-sv.focos[0].tap(); sv = sk.renderVals(); ok(sv.pts === 2 && sv.focos[0].isOk && !sv.focos[0].isNo, 'primer toque: hecho');
-sv.focos[0].tap(); sv = sk.renderVals(); ok(sv.pts === 0 && sv.focos[0].isNo && !sv.focos[0].isOk, 'segundo toque: vuelve a no hecho, no suma');
+ok(sv.focos.concat(sv.extras).every((x) => !x.isNo && !x.isOk && !x.isSkip && x.bg === '#ffffff'), 'por defecto todas las casillas están en blanco, sin cruz ni gris ni salteado');
+sv.focos[0].tap(); sv = sk.renderVals(); ok(sv.pts === 2 && sv.focos[0].isOk, 'primer toque: hecho');
+sv.focos[0].tap(); sv = sk.renderVals(); ok(sv.pts === 0 && !sv.focos[0].isNo && !sv.focos[0].isOk && sv.focos[0].bg === '#ffffff', 'segundo toque: vuelve al blanco, no suma');
 sv.focos[0].tap(); sv = sk.renderVals(); ok(sv.focos[0].isOk, 'tercer toque: hecho otra vez (solo alterna)');
 const fondos = [0, 1, 2, 3].map(function (k) { return mk({ escenario: ['sin marcar', '2 estrellas', '3 estrellas (buen día)', '4 estrellas (excelente)'][k], pantalla: 'Hoy' }).renderVals().bg; });
 ok(new Set(fondos).size === 4, 'el fondo cambia con el nivel');
