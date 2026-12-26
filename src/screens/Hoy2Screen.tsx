@@ -162,9 +162,7 @@ function TileDato({ item, hecho, valor, onPress, onLong }: { item: BoardItem; he
       delayLongPress={500}
       accessibilityLabel={`${item.label}: ${valor || 'sin valor'}. Mantener apretado para ver el detalle`}
       style={({ pressed }) => ({
-        flex: 1,
-        flexBasis: 0,
-        minWidth: 0,
+        width: '100%',
         height: 48,
         borderRadius: 12,
         borderWidth: 1,
@@ -443,10 +441,8 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
         <Grilla celdas={celdas('foco', 4)} columnas={2} render={render(true)} />
         <Grilla celdas={celdas('extra', 6)} columnas={3} render={render(false)} />
         {datos.length > 0 && (
-          <Grilla
-            celdas={datos}
-            columnas={3}
-            render={function celdaDato(h) {
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4, rowGap: 8 }}>
+            {datos.map((h) => {
               const it = items.get(h.id)!;
               const aj = ajustesDe(state, h.id);
               const unidad = aj?.unidad ?? '';
@@ -454,17 +450,19 @@ export function Hoy2Screen({ now, openDetail, abrir }: { now: Date; openDetail: 
               const ult = cargado !== undefined ? cargado : ultimoAntes(state, h.id, sel)?.valor;
               const inicio = ult ?? (unidad === 'kg' ? 70 : 80);
               return (
-                <TileDato
-                  key={h.id}
-                  item={it}
-                  hecho={cargado !== undefined}
-                  valor={ult !== undefined ? formatoValor(ult, unidad) : ''}
-                  onPress={() => setEntrada({ id: h.id, v: inicio, dia: sel })}
-                  onLong={() => openDetail(it.id)}
-                />
+                // Celda de un tercio exacto (en %), igual que una columna de extras, aunque la fila no esté completa.
+                <View key={h.id} style={{ width: '33.3333%', paddingHorizontal: 4 }}>
+                  <TileDato
+                    item={it}
+                    hecho={cargado !== undefined}
+                    valor={ult !== undefined ? formatoValor(ult, unidad) : ''}
+                    onPress={() => setEntrada({ id: h.id, v: inicio, dia: sel })}
+                    onLong={() => openDetail(it.id)}
+                  />
+                </View>
               );
-            }}
-          />
+            })}
+          </View>
         )}
         {entrada && entrada.dia === sel && items.get(entrada.id) && (
           <Tarjeta>
