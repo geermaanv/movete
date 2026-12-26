@@ -69,7 +69,7 @@ ok(r.total === 3 && r.porHabito.med === 2 && r.porHabito.chi === 1, 'se cuentan 
 declare const require: (m: string) => { readFileSync: (p: string, e: string) => string };
 declare const __dirname: string;
 const readFileSync = require('fs').readFileSync;
-const dias = JSON.parse(readFileSync(__dirname + '/../docs/prototipos/v2.0-estrellas/estrellas.json', 'utf8')) as Record<string, [number, number]>;
+const dias = JSON.parse(readFileSync(__dirname + '/fixtures/loop-2026-12-15/estrellas.json', 'utf8')) as Record<string, [number, number]>;
 const ult30 = Object.keys(dias).filter((k) => k >= '2026-11-16' && k <= '2026-12-15').sort();
 ok(ult30.length === 30, 'hay 30 días del 16-nov al 15-dic');
 ok(ult30.every((k) => nivel(dias[k][0]) === dias[k][1]), 'el nivel calculado coincide con el del análisis en cada día');

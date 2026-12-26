@@ -358,7 +358,7 @@ button{font:inherit;cursor:pointer;user-select:none}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"escenario":{"editor":"enum","options":["sin marcar","2 estrellas","3 estrellas (buen día)","4 estrellas (excelente)"],"default":"3 estrellas (buen día)"},"alegría":{"editor":"enum","options":["frase","frase y respiro","frase, respiro y confeti"],"default":"frase, respiro y confeti"},"valores":{"editor":"enum","options":["peso y cintura","sin"],"default":"peso y cintura"},"corazón":{"editor":"enum","options":["con corazón","sin corazón"],"default":"con corazón"},"realce":{"editor":"enum","options":["actual","1 halo","2 corazón grande","3 subir arriba","4 tarjeta distinta","5 dato","6 lugar cambia","combo 1+2+3+5","las seis juntas"],"default":"combo 1+2+3+5"},"festejo":{"editor":"enum","options":["automático (según el día)","confeti","globos","estrellas","fuegos artificiales","ola de color","lluvia de meteoritos","luciérnagas","burbujas","lluvia de ositos","lluvia de donas","lluvia de pizzas","lluvia de gatitos","lluvia de ranitas","lluvia de flores","raro: lluvia de monedas","sin festejo"],"default":"automático (según el día)"},"día":{"editor":"enum","options":["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"],"default":"Miércoles"},"pantalla":{"editor":"enum","options":["Hoy","Hábitos"],"default":"Hoy"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"escenario":{"editor":"enum","options":["sin marcar","2 estrellas","3 estrellas (buen día)","4 estrellas (excelente)"],"default":"3 estrellas (buen día)"},"alegría":{"editor":"enum","options":["frase","frase y respiro","frase, respiro y confeti"],"default":"frase, respiro y confeti"},"valores":{"editor":"enum","options":["peso y cintura","sin"],"default":"peso y cintura"},"corazón":{"editor":"enum","options":["con corazón","sin corazón"],"default":"con corazón"},"realce":{"editor":"enum","options":["actual","1 halo","2 corazón grande","3 subir arriba","4 tarjeta distinta","5 dato","6 lugar cambia","combo 1+2+3+5","las seis juntas"],"default":"combo 1+2+3+5"},"festejo":{"editor":"enum","options":["automático (según el día)","confeti","globos","estrellas","fuegos artificiales","ola de color","lluvia de meteoritos","luciérnagas","burbujas","lluvia de ositos","lluvia de donas","lluvia de pizzas","lluvia de gatitos","lluvia de ranitas","lluvia de flores","raro: lluvia de monedas","sin festejo"],"default":"automático (según el día)"},"día":{"editor":"enum","options":["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"],"default":"Sábado"},"pantalla":{"editor":"enum","options":["Hoy","Hábitos"],"default":"Hoy"},"$preview":{"width":390,"height":844}}'>
 var STARS = __STARS__;
 var YEAR = __YEAR__;
 var PLAN = __PLAN__;
@@ -418,7 +418,7 @@ var SETT = {
   yoga: { tipo: 'yn', grupo: 'físico', after: '' }, ruido: { tipo: 'yn', grupo: 'descanso', after: '' }, despacio: { tipo: 'yn', grupo: 'alimentación', after: '' }
 };
 var MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-var HOY = '2026-12-16';
+var HOY = '2026-12-26';
 var HABS = ['sentadillas', 'bici', 'pasos', 'malasana', 'lectura', 'sinpan', 'yoga', 'ruido', 'despacio'];
 var NAMES = { sentadillas: 'Sentadillas', bici: 'Bici Fija', pasos: 'Daily Steps', malasana: 'Malasana', lectura: 'Daily Reading', sinpan: 'No Bread', yoga: 'Yoga Flow', ruido: 'White Noise', despacio: 'Comer Despacio' };
 var DOWS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
@@ -433,8 +433,8 @@ class Component extends DCLogic {
     var s = this.state.key === key ? this.state : { key: key, done: (SCEN[scen] || []).slice(), screen: pant, month: false, kept: false, ask: { med: 'ask', chi: 'ask' }, answers: 0 };
     var conV = (this.props['valores'] ?? 'peso y cintura') !== 'sin', VALS = s.vals || VALS0;
     var todayDone = s.done, sel = s.sel || HOY, isToday = sel === HOY, past = s.past || {};
-    var dayIdx = Math.round((Date.UTC(+sel.slice(0,4), +sel.slice(5,7) - 1, +sel.slice(8,10)) - Date.UTC(2026, 10, 16)) / 86400000);
-    var pastOf = function (d) { if (past[d]) return past[d]; var i = Math.round((Date.UTC(+d.slice(0,4), +d.slice(5,7) - 1, +d.slice(8,10)) - Date.UTC(2026, 10, 16)) / 86400000); return Object.keys(REG).filter(function (h) { return REG[h].charAt(i) === '1'; }); };
+    var dayIdx = Math.round((Date.UTC(+sel.slice(0,4), +sel.slice(5,7) - 1, +sel.slice(8,10)) - Date.UTC(2026, 10, 26)) / 86400000);
+    var pastOf = function (d) { if (past[d]) return past[d]; var i = Math.round((Date.UTC(+d.slice(0,4), +d.slice(5,7) - 1, +d.slice(8,10)) - Date.UTC(2026, 10, 26)) / 86400000); return Object.keys(REG).filter(function (h) { return REG[h].charAt(i) === '1'; }); };
     var done = isToday ? todayDone : pastOf(sel), skip = isToday ? (s.skip || []) : [], gone = s.gone || INIT_GONE, mOff = s.mOff || 0, detail = s.detail || '';
     var arch = s.arch || INIT_ARCH;
     var cfgAll = s.cfg || {};
@@ -477,7 +477,7 @@ class Component extends DCLogic {
     };
     // Corazón verde: 1 hábito por día, que cambia. Criterio: lo hacés bien ese día de la semana pero hace 3 días o más que no lo hacés. Solo hoy.
     var DIAS_C = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-    var cdia = DIAS_C.indexOf(this.props['día'] ?? 'Miércoles'); if (cdia < 0) cdia = 3;
+    var cdia = DIAS_C.indexOf(this.props['día'] ?? 'Sábado'); if (cdia < 0) cdia = 6;
     var desde = function (id) { var r = REG[id]; if (!r) return 99; var i = r.lastIndexOf('1'); return i < 0 ? 99 : 30 - i; };
     var heartId = null;
     if (isToday && (this.props['corazón'] ?? 'con corazón') === 'con corazón') {
@@ -639,7 +639,7 @@ class Component extends DCLogic {
     var serie = isValDetail ? Object.keys(VALS[detail] || {}).sort().slice(-26).map(function (k) { return VALS[detail][k]; }) : [];
     var vmin = Math.min.apply(null, serie.concat([1e9])), vmax = Math.max.apply(null, serie.concat([-1e9]));
     var chartPoints = serie.map(function (v, i) { return (6 + (serie.length > 1 ? i * 288 / (serie.length - 1) : 144)).toFixed(1) + ',' + (102 - (v - vmin) / ((vmax - vmin) || 1) * 94).toFixed(1); }).join(' ');
-    var lastD = isValDetail ? lastBefore(detail, HOY) : null, agoD = isValDetail ? lastBefore(detail, new Date(Date.UTC(2026, 10, 17)).toISOString().slice(0, 10)) : null;
+    var lastD = isValDetail ? lastBefore(detail, HOY) : null, agoD = isValDetail ? lastBefore(detail, new Date(Date.UTC(2026, 10, 27)).toISOString().slice(0, 10)) : null;
     var dStatsV = !lastD ? [] : [{ v: fmtV(lastD.v, dcv.unit), k: 'último valor' }, { v: agoD ? (lastD.v - agoD.v >= 0 ? '+' : '−') + Math.abs(lastD.v - agoD.v).toFixed(1).replace('.', ',') + ' ' + dcv.unit : '-', k: 'en 30 días' }];
     var valChip = function (arr, key, cur) { return arr.map(function (x) { var on = cur === x.v; return { t: x.t, on: on, bg: on ? '#1d1d1b' : '#ffffff', fg: on ? '#ffffff' : '#1d1d1b', border: on ? '1px solid #1d1d1b' : '1px solid #d9d6cc', tap: (function (v) { var o = {}; o[key] = v; return setCfg(o); })(x.v) }; }); };
     return {

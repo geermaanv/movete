@@ -6,7 +6,7 @@ import { defaultState } from '../src/logic/plan';
 import { migrar } from '../src/logic/estado2';
 import { comparativoMes, celdasMes, estadisticas12Meses, estadisticasAnio, estadisticasMes, ultimos12Meses } from '../src/logic/estadisticas2';
 
-const leer = (f: string) => JSON.parse(require('fs').readFileSync(__dirname + '/../docs/prototipos/v2.0-estrellas/' + f, 'utf8'));
+const leer = (f: string) => JSON.parse(require('fs').readFileSync(__dirname + '/fixtures/loop-2026-12-15/' + f, 'utf8'));
 let fails = 0;
 const ok = (c: boolean, m: string) => { if (!c) { fails++; console.log('FALLA', m); } else console.log('OK  ', m); };
 

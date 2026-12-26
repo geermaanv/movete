@@ -131,3 +131,10 @@ Además del tipo de movimiento hay lluvias con distintas piezas: ositos, donas, 
 
 ## Dos estados: hecho o no hecho (propuesta, 2026-12-22)
 Pedido del dueño: sacar "salteado" y simplificar. Cada casilla de hábito está en no hecho (tarjeta blanca, sin cruz ni nada) o en hecho (verde, con check). Tocar alterna entre los dos, hoy y en días pasados. Desaparecen el estado gris, la cruz roja y el salteado. Los datos (peso, cintura) no cambian. Una primera versión mostraba una cruz roja en el no hecho; el dueño prefirió el blanco liso.
+
+## Datos reales hasta el 25/12/2026
+
+- Los JSON (`estrellas`, `anio`, `meses`, `registro`, `plan`) ahora salen del export de la app (`datos/estado-2026-12-26.json`) con `npx tsx pruebas/gen_prototipo.ts`. Ese script reemplaza a `herramientas/analisis/estrellas_json.py` y `pruebas/gen_plan.ts`, y usa la misma lógica de la app (`markOf`).
+- Hoy del prototipo: sábado 26/12. El registro cubre del 26/11 al 25/12; el año cuenta 359 días.
+- Los datos de Loop hasta el 15/12 quedan en `pruebas/fixtures/loop-2026-12-15/` para las pruebas `v20_dia` y `v20_estadisticas`, que dependen de esos valores.
+- Cambio respecto de Loop: el export de la app trae algunos días hechos más hasta el 15/12 (sentadillas, pasos, lectura, sin pan: 1 más cada uno) y el 15/12 con 6 puntos en vez de 0.
