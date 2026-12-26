@@ -398,16 +398,8 @@ var HIST = [{ id: 'nz', name: 'No Azúcar++', sub: '' }, { id: 'ayuno', name: 'A
 var INIT_GONE = ['nz', 'ayuno', 'kettle'];
 var INIT_ARCH = [{ id: 'nz', name: 'No Azúcar++', why: 'incorporado' }, { id: 'ayuno', name: 'Ayuno >12h', why: 'incorporado' }, { id: 'kettle', name: 'Kettlebell', why: 'abandonado' }];
 var CATALOGO = { sentadillas: true, malasana: true };
-// Valores de ejemplo (no son datos reales): un registro por semana de enero a diciembre.
-var VALS0 = (function () {
-  var o = { peso: {}, cintura: {} };
-  for (var i = 0; i < 50; i++) {
-    var d = new Date(Date.UTC(2026, 0, 4 + 7 * i)).toISOString().slice(0, 10);
-    o.peso[d] = Math.round((86 - 0.07 * i + ((i * 7) % 5 - 2) * 0.1) * 10) / 10;
-    o.cintura[d] = Math.round((96 - 0.12 * i + ((i * 3) % 4 - 1.5) * 0.25) * 2) / 2;
-  }
-  return o;
-})();
+// Valores reales del export del 26/12/2026 (datos/estado-2026-12-26.json): peso y cintura.
+var VALS0 = { peso: { '2026-12-19': 84.4 }, cintura: { '2026-12-17': 95.5, '2026-12-19': 94.5 } };
 var GROUPS = ['físico', 'mente', 'alimentación', 'descanso'];
 var SETT = {
   sentadillas: { tipo: 'num', unit: 'rep', cant: 21, inc: 1, min: 5, grupo: 'físico', after: '' },
